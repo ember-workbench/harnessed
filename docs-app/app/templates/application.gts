@@ -39,7 +39,7 @@ function title(name: string): string {
     <nav aria-label="Site">
       <GuidePalette />
       <a href="https://ember-workbench.dev/harnessed/">Home</a>
-      <a href="https://github.com/joegaudet/harnessed">GitHub</a>
+      <a href="https://github.com/ember-workbench/harnessed">GitHub</a>
     </nav>
   </header>
 

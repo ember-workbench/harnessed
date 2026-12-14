@@ -1,0 +1,58 @@
+{
+  "name": "@harnessed-ts/cli",
+  "version": "0.13.2",
+  "description": "Copy the Ember driver and the QUnit and Chai bridges of Harnessed into your Ember app, and update them: shadcn's `add`, for test harnesses.",
+  "keywords": [
+    "testing",
+    "harness",
+    "ember",
+    "shadcn",
+    "cli"
+  ],
+  "license": "MIT",
+  "contributors": [
+    {
+      "name": "Joe Gaudet",
+      "url": "https://github.com/joegaudet"
+    },
+    {
+      "name": "Jay Seo",
+      "url": "https://github.com/jayseo5953"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/harnessed.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://ember-workbench.dev/harnessed/guide/getting-started/copy.md",
+  "bugs": "https://github.com/joegaudet/harnessed/issues",
+  "type": "module",
+  "bin": {
+    "harnessed": "./bin/harnessed.mjs"
+  },
+  "exports": {
+    ".": "./lib/copy.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "registry",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "node lib/build-registry.mjs",
+    "prepack": "node lib/build-registry.mjs",
+    "clean": "rm -rf registry",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

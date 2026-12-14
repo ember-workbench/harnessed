@@ -11,6 +11,7 @@ const PAGES = [
   'getting-started/support-matrix.md',
   'getting-started/see-it-run.md',
   'getting-started/installation.md',
+  'getting-started/copy.md',
   'writing-harnesses/selectors.md',
   'writing-harnesses/queries.md',
   'writing-harnesses/component-harnesses.md',

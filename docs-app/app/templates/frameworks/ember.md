@@ -6,6 +6,14 @@ npm i -D @testing-library/dom @testing-library/user-event
 npm i -D @babel/plugin-proposal-decorators @babel/plugin-transform-typescript @babel/plugin-transform-class-static-block
 ```
 
+Or copy the source of the driver and the QUnit assertions into your app, in place of
+`@harnessed-ts/ember` and `@harnessed-ts/qunit`, so that you can change them
+([Copy the source](../getting-started/copy.md)):
+
+```bash
+npx @harnessed-ts/cli add ember qunit
+```
+
 Add `@harnessed-ts/core/babel` to the app's Babel config (see
 [Required setup](../getting-started/installation.md#required-setup)). Then build envs with
 `ember()`. Queries resolve through the shared resolver. Clicks and fills go through

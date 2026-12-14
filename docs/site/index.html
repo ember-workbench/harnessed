@@ -106,7 +106,14 @@
             <span class="prompt" aria-hidden="true">$</span>
             <code>npm i -D @harnessed-ts/core @harnessed-ts/dom</code>
           </div>
-          <p class="install-note">Then add the driver package for your runner.</p>
+          <div class="install">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code>npx @harnessed-ts/cli add ember</code>
+          </div>
+          <p class="install-note">
+            Then install the driver package for your runner. In an Ember app, you can also copy the
+            source of the driver in and own it.
+          </p>
           <p class="fine-print" id="fine-print">
             * Each item with a solid border below has run the conformance suite. An item with a
             dashed border has not run it yet.
@@ -400,6 +407,32 @@ const form = await LoginFormHarness.render(LoginForm) // Angular</code></pre>
           <a href="guide/writing-harnesses/rendering.md">Render a harness</a>
           in the guide lists the setup for each runner.
         </p>
+        <p>
+          As with shadcn, you can own the code. <code>npx @harnessed-ts/cli add ember</code> copies
+          the source of the Ember driver into <code>tests/harnessed/</code>, so that you can change
+          how it clicks, fills and settles. The copy still uses <code>@harnessed-ts/core</code>, and
+          <code>LoginFormHarness</code> does not change.
+        </p>
+        <div class="grid">
+          <article>
+            <header>Copy it in</header>
+            <pre><code class="language-bash">$ npx @harnessed-ts/cli add ember
+Created tests/harnessed/ember/index.ts
+Created tests/harnessed/ember/env.ts
+Created tests/harnessed/ember/driver-id.ts
+Created tests/harnessed/ember/ember-query.ts
+Created tests/harnessed/ember/navigation.ts
+Created tests/harnessed/ember/render.ts</code></pre>
+          </article>
+          <article>
+            <header>Your copy, with the same harness</header>
+            <pre><code class="language-typescript">import { ember } from 'my-app/tests/harnessed/ember'
+
+const form = new LoginFormHarness(ember())
+await form.signInAs('ada@example.com', 'hunter2')
+await form.error.should.be.null()</code></pre>
+          </article>
+        </div>
       </section>
 
       <section id="mocking">
@@ -916,6 +949,10 @@ await checkout.goto({ token })</code></pre>
           <pre><code class="language-typescript">import { mock, setupMocks } from '@harnessed-ts/ember/mock'
 setupMocks(hooks)
 await mock(ember()).use(UsersApi)</code></pre>
+          <p>
+            To change the driver or the assertions, <a href="#copy">copy their source in</a>:
+            <code>npx @harnessed-ts/cli add ember qunit</code>.
+          </p>
         </details>
 
         <details id="setup-angular">
@@ -1082,6 +1119,35 @@ export default { ...emberRenderer, ...harnessed() } satisfies Preview</code></pr
           <pre><code class="language-typescript">// .storybook/preview.ts: harnessed() from '@harnessed-ts/storybook/mock'
 export const Loaded = { parameters: { harnessed: { mocks: [UsersApi] } } }</code></pre>
         </details>
+
+        <h3 id="copy">Or copy the source in</h3>
+        <p>
+          To change the Ember driver or the QUnit and Chai assertions, copy their source into your
+          app with the <code>@harnessed-ts/cli</code> CLI. The CLI is shadcn's <code>add</code> for
+          test harnesses, with its options. It writes the copies into <code>tests/harnessed/</code>,
+          and installs the npm packages that they import, such as
+          <code>@harnessed-ts/resolve</code>. To update a copy, run <code>add</code> again. It shows
+          what changed, and updates the copies that you did not change. It never overwrites your
+          edits without asking.
+        </p>
+        <div class="grid">
+          <pre><code class="language-bash"># copy them in
+npx @harnessed-ts/cli add ember qunit
+# later: what changed
+npx @harnessed-ts/cli add ember --diff
+# take the new version
+npx @harnessed-ts/cli add ember --overwrite</code></pre>
+          <pre><code class="language-json">// harnessed.json: where the copies are,
+// and a hash of each file that add wrote
+{
+  "path": "tests/harnessed",
+  "files": { "ember/ember-query.ts": "43f1…" }
+}</code></pre>
+        </div>
+        <p>
+          The guide's <a href="guide/getting-started/copy.md">Copy the source</a> page has the
+          parts, the options and the update steps.
+        </p>
       </section>
 
       <section id="use-cases">
@@ -1219,6 +1285,11 @@ Then('the total is {string}', async ({ world }, total) =&gt; {
                 <strong><code>@harnessed-ts/skills</code></strong
                 >: installs the usage skill, which tells a coding agent how to test with harnesses
                 and <code>.should</code> matchers. Run <code>npx harnessed-skills</code>.
+              </li>
+              <li>
+                <strong><code>@harnessed-ts/cli</code></strong
+                >: copies the source of the Ember driver and the QUnit and Chai assertions into your
+                app, as shadcn/ui does. Run <code>npx @harnessed-ts/cli add ember</code>.
               </li>
             </ul>
             <p><a href="guide/tooling/eslint-plugin.md">Read the guide →</a></p>

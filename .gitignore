@@ -13,3 +13,6 @@ playwright/.cache/
 
 # vitest
 coverage/
+
+# Built by packages/cli/lib/build-registry.mjs (the build and prepack scripts of @harnessed-ts/cli).
+packages/cli/registry/

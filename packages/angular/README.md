@@ -136,6 +136,6 @@ write a harness once and run it at every level of your own app's tests. The two
 do not interoperate, and can sit side by side in one suite.
 
 Full guide: the
-[harnessed README](https://github.com/joegaudet/harnessed#using-with-angular).
+[harnessed README](https://github.com/ember-workbench/harnessed#using-with-angular).
 
 MIT © Joe Gaudet, Jay Seo

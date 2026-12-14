@@ -18,9 +18,9 @@ import '@harnessed-ts/playwright/matchers'
 const form = new LoginFormHarness(pw(page))
 ```
 
-**Mocking:** `import { mock, withMocks } from '@harnessed-ts/playwright/mock'` mocks through `page.route` and `page.routeWebSocket`; `withMocks(test)` adds a `mocks` fixture. See [Mocking APIs](https://github.com/joegaudet/harnessed#mocking-apis).
+**Mocking:** `import { mock, withMocks } from '@harnessed-ts/playwright/mock'` mocks through `page.route` and `page.routeWebSocket`; `withMocks(test)` adds a `mocks` fixture. See [Mocking APIs](https://github.com/ember-workbench/harnessed#mocking-apis).
 
 Full guide, the cross-driver guarantees, and the API: the
-[harnessed README](https://github.com/joegaudet/harnessed#readme).
+[harnessed README](https://github.com/ember-workbench/harnessed#readme).
 
 MIT © Joe Gaudet, Jay Seo

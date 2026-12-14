@@ -32,6 +32,6 @@ in a cross-origin frame works too. Component tests (`@nightwatch/react`) and
 Gherkin (`@harnessed-ts/gherkin/nightwatch`) build the env the same way.
 
 Needs Nightwatch 3. Full guide, the cross-driver guarantees, and the API: the
-[harnessed README](https://github.com/joegaudet/harnessed#readme).
+[harnessed README](https://github.com/ember-workbench/harnessed#readme).
 
 MIT © Joe Gaudet, Jay Seo

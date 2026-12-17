@@ -62,6 +62,7 @@
           <li><a href="guide/">Guide</a></li>
           <li><a href="#runners">Runners</a></li>
           <li class="wide-only"><a href="#mocking">Mocking</a></li>
+          <li class="wide-only"><a href="#design">Design</a></li>
           <li class="wide-only"><a href="#use-cases">Use cases</a></li>
           <li class="wide-only"><a href="#try">Try it</a></li>
           <li><a href="https://github.com/ember-workbench/harnessed">GitHub</a></li>
@@ -463,6 +464,51 @@ expect(await profile.error()).toBe('500')</code></pre>
           </li>
         </ul>
         <p><a href="guide/mocking/mocking-apis.md">Mocking APIs, in full</a>.</p>
+      </section>
+
+      <section id="design">
+        <p class="eyebrow">Design matching</p>
+        <h2>
+          One matcher for the whole screen<a
+            class="section-link"
+            href="#design"
+            aria-label="Link to “One matcher for the whole screen”"
+            >#</a
+          >
+        </h2>
+        <p>
+          A harness knows its host. <code>matchDesign</code> renders the design in the same state
+          and at the same size. Then it compares each <code>data-region</code>: its place, its size,
+          its text and its pixels. A failure names the region, so a reviewer reads "the retry button
+          moved 14 px", not only a red image.
+        </p>
+        <pre><code class="language-typescript">import '@harnessed-ts/playwright/design'
+
+await card.placeOrder()
+await expect(card).toMatchDesign('ui/checkout.html#pay=declined', {
+  mask: ['orderNumber'], // checks the place, not the text
+})
+await card.should.be.inState('declined')</code></pre>
+        <ul>
+          <li>
+            <strong>Strict by default</strong>: each region may differ in 1% of its pixels and move
+            2 px. Change the limits for one call or for the suite.
+          </li>
+          <li>
+            <strong>Proof in the report</strong>: the design, the screen and the diff go into the
+            Playwright report, with a JSON record of each region.
+          </li>
+          <li>
+            <strong>The state of a machine</strong>: <code>toBeInState</code> reads
+            <code>data-machine</code> and <code>data-state</code>, which Switchyard sets in test
+            builds.
+          </li>
+          <li>
+            <strong>The same words in Gherkin</strong>:
+            <code>Then the "order card" matches the design "…"</code>, from one shared step.
+          </li>
+        </ul>
+        <p><a href="guide/writing-harnesses/design-matching.md">Design matching, in full</a>.</p>
       </section>
 
       <section id="see-it-run">

@@ -20,6 +20,8 @@ const form = new LoginFormHarness(pw(page))
 
 **Mocking:** `import { mock, withMocks } from '@harnessed-ts/playwright/mock'` mocks through `page.route` and `page.routeWebSocket`; `withMocks(test)` adds a `mocks` fixture. See [Mocking APIs](https://github.com/ember-workbench/harnessed#mocking-apis).
 
+**Design matching:** `import '@harnessed-ts/playwright/design'` adds `expect(card).toMatchDesign('ui/checkout.html#pay=declined')` and `card.should.matchDesign(…)`. Each `data-region` of the design must be in the same place, at the same size, with the same text, and its pixels may differ by at most 1%. The design, the screen and the diff go into the Playwright report. See [Design matching](https://ember-workbench.dev/harnessed/guide/writing-harnesses/design-matching.md).
+
 Full guide, the cross-driver guarantees, and the API: the
 [harnessed README](https://github.com/ember-workbench/harnessed#readme).
 

@@ -937,6 +937,56 @@ test('checks out', async ({ page }) =&gt; {
           <p>Mocking the API:</p>
           <pre><code class="language-typescript">import { mock } from '@harnessed-ts/playwright/mock'
 await mock(pw(page)).use(UsersApi)</code></pre>
+          <details>
+            <summary>Use an external Chromium browser</summary>
+            <p>
+              Connect Playwright to a dedicated test browser. Pass <code>pw(hostedPage)</code> to
+              the same harness class that you use with the default <code>page</code> fixture.
+            </p>
+            <p>
+              Store the complete browser-level CDP endpoint in <code>TEST_BROWSER_CDP</code>. Treat
+              it as a secret if it contains credentials. A
+              <a href="https://cloudbrowser.tv/virtual-browser">Cloudbrowser virtual browser</a>
+              can supply this endpoint.
+            </p>
+            <p>Save this as <code>hosted-test.ts</code>:</p>
+            <pre><code class="language-typescript">import { chromium, test as base, type Browser, type Page } from '@playwright/test'
+
+export const test = base.extend&lt;{ hostedPage: Page }&gt;({
+  hostedPage: async ({}, use) =&gt; {
+    const endpoint = process.env.TEST_BROWSER_CDP
+    if (!endpoint) throw new Error('Set TEST_BROWSER_CDP to a test browser endpoint')
+
+    let browser: Browser
+    try {
+      browser = await chromium.connectOverCDP(endpoint, { timeout: 10000 })
+    } catch {
+      throw new Error('Could not attach to the test browser')
+    }
+
+    try {
+      const context = await browser.newContext({ serviceWorkers: 'block' })
+      try {
+        await use(await context.newPage())
+      } finally {
+        await context.close()
+      }
+    } finally {
+      await browser.close()
+    }
+  },
+})</code></pre>
+            <p>
+              Import <code>test</code> from <code>./hosted-test</code> in your hosted spec. The
+              fixture closes its test context and disconnects after each test.
+            </p>
+            <p>
+              The external browser must be able to reach your app URL. Its loopback address points
+              to its own machine. For a backend-free test, fulfill the document with
+              <code>hostedPage.route()</code>. Install API mocks on
+              <code>pw(hostedPage)</code> before navigation.
+            </p>
+          </details>
         </details>
 
         <details id="setup-ember">

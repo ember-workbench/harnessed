@@ -39,3 +39,9 @@ See [Should assertions](../writing-harnesses/should-assertions.md).
 
 **Mocking:** call `mock(pw(page))` from `@harnessed-ts/playwright/mock` before `goto()`. See
 [Mocking APIs](../mocking/mocking-apis.md).
+
+## Use an external Chromium browser
+
+Use the [external Chromium fixture](https://ember-workbench.dev/harnessed/#setup-playwright)
+to run the same harness against a page from a dedicated test browser. The browser must be
+able to reach your app URL. Install API mocks on `pw(hostedPage)` before navigation.

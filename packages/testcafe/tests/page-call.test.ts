@@ -54,16 +54,16 @@ interface Call {
 }
 
 function call(op: PageOp, given: Call = {}): PageResult | Promise<PageResult> {
-  return pageCall(
-    NAME,
-    given.source ?? null,
+  return pageCall({
+    name: NAME,
+    source: given.source ?? null,
     op,
-    given.scope ?? [],
-    SELECTOR,
-    OPTIONS,
-    given.arg,
-    given.lookup ?? 'now',
-  )
+    scope: given.scope ?? [],
+    selector: SELECTOR,
+    options: OPTIONS,
+    arg: given.arg,
+    lookup: given.lookup ?? 'now',
+  })
 }
 
 async function read(op: PageOp, target: Element | null, given: Call = {}): Promise<PageResult> {
@@ -134,11 +134,8 @@ describe('pageCall single-target reads', () => {
   it('answers null for resolve, and the resolver file target', async () => {
     expect((await read('resolve', node())).value).toBeNull()
     const target = node({ localName: 'input' })
-    install(
-      pageWith(
-        resolverFor(target, { fileTarget: n => (n === target ? 'file' : 'other') } as never),
-      ),
-    )
+    const fileTarget = (n: Element): string => (n === target ? 'file' : 'other')
+    install(pageWith(resolverFor(target, { fileTarget } as unknown as Partial<PageApi>)))
     expect((await call('fileTarget')).value).toBe('file')
   })
 

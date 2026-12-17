@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Order: the design</title>
+    <link rel="stylesheet" href="./order.css" />
+  </head>
+  <!-- The design. The hash picks a state: #pay=declined, and a variant: &look=moved. -->
+  <body>
+    <section class="card" data-design-root>
+      <div class="head" data-region="head">
+        <span data-region="number">Order 4821</span><span>$86.40</span>
+      </div>
+      <div class="line" data-region="total"><span>3 items</span><b>$86.40</b></div>
+      <p class="notice" data-region="notice" data-when="pay:declined">The card was declined</p>
+      <button class="btn" data-region="action" type="button" data-when="pay:unpaid">
+        Place order
+      </button>
+      <button class="btn" data-region="action" type="button" data-when="pay:declined">
+        Try the card again
+      </button>
+    </section>
+    <script>
+      const hash = new URLSearchParams(location.hash.slice(1))
+      const pay = hash.get('pay') || 'unpaid'
+      if (hash.get('look')) document.body.classList.add(hash.get('look'))
+      for (const el of document.querySelectorAll('[data-when]'))
+        if (el.dataset.when !== 'pay:' + pay) el.remove()
+    </script>
+  </body>
+</html>

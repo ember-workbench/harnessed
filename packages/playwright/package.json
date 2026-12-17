@@ -52,6 +52,11 @@
       "import": "./dist/bdd.js",
       "require": "./dist/bdd.cjs"
     },
+    "./design": {
+      "types": "./dist/design.d.ts",
+      "import": "./dist/design.js",
+      "require": "./dist/design.cjs"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -66,7 +71,8 @@
   "dependencies": {
     "@harnessed-ts/core": "workspace:^",
     "@harnessed-ts/gherkin": "workspace:^",
-    "@harnessed-ts/mock": "workspace:^"
+    "@harnessed-ts/mock": "workspace:^",
+    "@harnessed-ts/should": "workspace:^"
   },
   "peerDependencies": {
     "@playwright/test": ">=1.43"

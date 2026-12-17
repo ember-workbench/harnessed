@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Order: the app</title>
+    <link rel="stylesheet" href="./order.css" />
+  </head>
+  <!-- The built screen. A real app needs no data-region: the spec maps one region to a harness query. -->
+  <body data-testid="page-order">
+    <section class="card" data-testid="order-card" data-machine="payment" data-state="unpaid">
+      <div class="head" data-region="head">
+        <span data-region="number">Order 4821</span><span>$86.40</span>
+      </div>
+      <div class="line" data-region="total"><span>3 items</span><b>$86.40</b></div>
+      <p class="notice" data-testid="order-notice" hidden>The card was declined</p>
+      <button class="btn" data-region="action" data-testid="order-action" type="button">
+        Place order
+      </button>
+    </section>
+    <script>
+      const params = new URLSearchParams(location.search)
+      const card = document.querySelector('[data-testid="order-card"]')
+      const button = card.querySelector('button')
+      if (params.get('number'))
+        card.querySelector('[data-region="number"]').textContent = 'Order ' + params.get('number')
+      if (params.get('total'))
+        card.querySelector('[data-region="total"] b').textContent = params.get('total')
+      button.addEventListener('click', () => {
+        card.dataset.state = 'declined'
+        card.querySelector('.notice').hidden = false
+        button.textContent = 'Try the card again'
+      })
+    </script>
+  </body>
+</html>

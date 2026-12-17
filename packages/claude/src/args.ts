@@ -71,32 +71,38 @@ function valueOf(argv: readonly string[], index: number): string {
   return value
 }
 
+type BooleanOption = 'dryRun' | 'overwriteConfig' | 'help'
+
+/** The flags that take no value, and the option each one turns on. */
+const BOOLEAN_FLAGS: Record<string, BooleanOption> = {
+  '--dry-run': 'dryRun',
+  '--overwrite-config': 'overwriteConfig',
+  '-h': 'help',
+  '--help': 'help',
+}
+
 /** The CLI's arguments. Throws, with a message fit for the terminal, on a bad one. */
 export function parseArgs(argv: readonly string[]): ParsedArgs {
   const layout: Partial<RenderContext> = {}
-  let dryRun = false
-  let overwriteConfig = false
-  let help = false
+  const options = { dryRun: false, overwriteConfig: false, help: false }
   const positional: string[] = []
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]!
     const key = Object.hasOwn(VALUE_FLAGS, arg) ? VALUE_FLAGS[arg] : undefined
+    const option = Object.hasOwn(BOOLEAN_FLAGS, arg) ? BOOLEAN_FLAGS[arg] : undefined
     if (key !== undefined) {
       layout[key] = valueOf(argv, index)
       index += 1
-      continue
-    }
-    if (arg === '--runners') {
+    } else if (arg === '--runners') {
       layout.runners = parseRunners(valueOf(argv, index))
       index += 1
-      continue
+    } else if (option !== undefined) {
+      options[option] = true
+    } else {
+      positional.push(arg)
     }
-    if (arg === '--dry-run') dryRun = true
-    else if (arg === '--overwrite-config') overwriteConfig = true
-    else if (arg === '-h' || arg === '--help') help = true
-    else positional.push(arg)
   }
 
-  return { command: positional[0] ?? 'install', layout, dryRun, overwriteConfig, help }
+  return { command: positional[0] ?? 'install', layout, ...options }
 }

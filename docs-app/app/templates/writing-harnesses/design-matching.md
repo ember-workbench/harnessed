@@ -97,6 +97,10 @@ await card.should.be.inState('declined', 'payment')
 expect(await machineState(card)).toBe('declined')
 ```
 
+A parallel machine lists one leaf state for each region, with spaces between them:
+`data-state="payment.refund.failed fulfilment.delivered"`. `toBeInState` passes for one leaf, or
+for a parent of a leaf. `payment.refund` and `fulfilment.delivered` both pass.
+
 ## Gherkin
 
 The shared steps give each repo the same words:

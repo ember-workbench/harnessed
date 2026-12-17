@@ -119,6 +119,19 @@ test('machineState reads data-state of the machine host', async ({ page }) => {
   await card.should.be.inState('declined')
 })
 
+test('toBeInState matches one leaf, or a parent, of a parallel machine', async ({ page }) => {
+  const card = await openCard(page)
+  await page
+    .getByTestId('order-card')
+    .evaluate(el => el.setAttribute('data-state', 'payment.refund.failed fulfilment.delivered'))
+  await expect(card).toBeInState('fulfilment.delivered')
+  await expect(card).toBeInState('payment.refund')
+  await expect(card).toBeInState('payment')
+  await expect(card).not.toBeInState('payment.ref')
+  await expect(card).not.toBeInState('payment.refund.failed fulfilment')
+  await card.should.be.inState('payment.refund.failed')
+})
+
 test('a design ref resolves against the page, a folder or a URL', () => {
   const page = 'http://localhost:5177/design/order.html'
   expect(resolveDesign('order.mock.html#pay=unpaid', undefined, page)).toBe(

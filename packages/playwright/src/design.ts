@@ -343,6 +343,17 @@ export async function machineState(subject: Assertable, machine?: string): Promi
   return (await inner.count()) === 0 ? null : inner.getAttribute('data-state')
 }
 
+/**
+ * True when `actual`, the `data-state` of a machine, holds `state`. A parallel
+ * machine lists one leaf for each region, with spaces between them. `state`
+ * matches a leaf, or a parent of a leaf: `payment` matches `payment.refund.failed`.
+ */
+export function holdsState(actual: string | null, state: string): boolean {
+  if (actual === null) return false
+  if (actual === state) return true
+  return actual.split(/\s+/).some(leaf => leaf === state || leaf.startsWith(`${state}.`))
+}
+
 export const designMatchers = {
   async toMatchDesign(
     subject: Assertable,
@@ -360,7 +371,7 @@ export const designMatchers = {
 
   async toBeInState(subject: Assertable, state: string, machine?: string): Promise<MatcherResult> {
     const actual = await machineState(subject, machine)
-    const pass = actual === state
+    const pass = holdsState(actual, state)
     const which = machine === undefined ? 'the machine' : `the machine "${machine}"`
     return {
       pass,

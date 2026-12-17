@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/storybook",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Harnesses in Storybook: drive play() functions through a harness, and open stories as fixtures from any runner that can navigate. React and Ember.",
   "keywords": [
     "testing",

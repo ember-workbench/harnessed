@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/nightwatch",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Nightwatch driver for @harnessed-ts/core: the shared resolver injected into the page, selenium-webdriver actions, and frames entered from outside the page.",
   "keywords": [
     "testing",

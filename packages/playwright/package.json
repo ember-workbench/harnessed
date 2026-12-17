@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/playwright",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Playwright driver for @harnessed-ts/core, plus API stubbing and BDD world helpers.",
   "keywords": [
     "testing",

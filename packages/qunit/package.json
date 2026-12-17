@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/qunit",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "QUnit assertions for harnesses: `await assert.harness(banner).isAbsent()`, for ember-qunit and any QUnit suite.",
   "keywords": [
     "testing",

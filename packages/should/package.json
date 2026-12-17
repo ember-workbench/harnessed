@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/should",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Should-style assertions for harnesses: `await form.should.error.be.null()` under every runner.",
   "keywords": [
     "testing",

@@ -1,6 +1,6 @@
 import type { PageApiOptions } from '@harnessed-ts/resolve/inject'
 import { afterEach, describe, expect, it } from 'vitest'
-import { pageCall } from '../src/page-functions'
+import { browserPlatform, currentHref, pageCall, pickTarget } from '../src/page-functions'
 import type { PageResult } from '../src/page-functions'
 
 const NAME = '__harnessedTest'
@@ -50,5 +50,13 @@ describe('pageCall visible / hidden', () => {
     installResolver(refused)
     expect(() => ask('visible')).toThrow(/cannot have "level"/)
     expect(() => ask('hidden')).toThrow(/cannot have "level"/)
+  })
+})
+
+describe('the functions that run in the page', () => {
+  // TestCafe compiles an object spread to `_objectSpread`, a helper outside the function, so the
+  // page throws "_objectSpread is not defined".
+  it.each([pageCall, pickTarget, currentHref, browserPlatform])('%o has no object spread', fn => {
+    expect(fn.toString()).not.toMatch(/[{,]\s*\.\.\./)
   })
 })

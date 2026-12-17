@@ -333,7 +333,8 @@ export function pageCall(request: PageRequest): PageResult | Promise<PageResult>
 
   const answer = direct()[op as DirectOp] as (() => PageResult) | undefined
   if (answer !== undefined) return answer()
-  return withTarget({ ...reads(), ...acts() }[op as TargetOp])
+  // `Object.assign`, not a spread: TestCafe compiles a spread to a helper that the page does not have.
+  return withTarget(Object.assign(reads(), acts())[op as TargetOp])
 }
 
 /** The operations that answer about a list, or about whether a node is there. */

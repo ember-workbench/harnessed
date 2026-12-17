@@ -259,4 +259,14 @@ describe('the page script, operation by operation', () => {
     expect(value).toMatchObject({ origin: { x: 2, y: 2 }, visible: false })
     expect((value as { element: unknown }).element).toBe(refOf(window))
   })
+  // The old `switch` had no case for an operation that it did not know, so the reply had no
+  // value. A name that every object has (`constructor`, `toString`) is such an operation too.
+  it.each(['nope', 'constructor', 'toString', 'hasOwnProperty', 'valueOf', '__proto__'])(
+    'answers undefined for the operation %s, which the page script does not have',
+    async op => {
+      const { client } = open('<p data-testid="t">x</p>')
+      const value = await callPage(client, client.top(), op as PageOp, [], testId('t'), 0)
+      expect(value).toBeUndefined()
+    },
+  )
 })

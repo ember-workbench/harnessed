@@ -211,8 +211,13 @@ export async function pageScript(
     const { name = 'Error', message = String(error) } = (error ?? {}) as Partial<Error>
     return { kind: 'error', name, message }
   }
+  // An own key of a string only: `constructor` and `toString` are keys of each object, and they
+  // are not operations. An operation that is not known gives no value. The page script closes
+  // over nothing, so this test is inline.
+  const run =
+    typeof op === 'string' && Object.prototype.hasOwnProperty.call(ops, op) ? ops[op] : undefined
   try {
-    return { kind: 'ok', value: await ops[op]?.(), url: location.href }
+    return { kind: 'ok', value: await run?.(), url: location.href }
   } catch (error) {
     return failure(error)
   }

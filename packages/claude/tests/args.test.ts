@@ -25,4 +25,60 @@ describe('the CLI arguments', () => {
     expect(USAGE).toMatch(/--runners <list>/)
     expect(USAGE).toMatch(/vitest-browser/)
   })
+
+  it('maps each value flag to its layout setting', () => {
+    const { layout } = parseArgs([
+      'install',
+      '--components',
+      'c',
+      '--pages',
+      'p',
+      '--harnesses',
+      'h',
+      '--widget-harnesses',
+      'wh',
+      '--page-harnesses',
+      'ph',
+      '--test-id-attr',
+      'attr',
+      '--widget-testid',
+      'w-<kebab>',
+      '--page-testid',
+      'p-<kebab>',
+    ])
+    expect(layout).toEqual({
+      components: 'c',
+      pages: 'p',
+      harnesses: 'h',
+      widgetHarnesses: 'wh',
+      pageHarnesses: 'ph',
+      testIdAttribute: 'attr',
+      widgetTestId: 'w-<kebab>',
+      pageTestId: 'p-<kebab>',
+    })
+  })
+
+  it('reads the boolean flags, the help flags and the command', () => {
+    expect(parseArgs([])).toEqual({
+      command: 'install',
+      layout: {},
+      dryRun: false,
+      overwriteConfig: false,
+      help: false,
+    })
+    const parsed = parseArgs(['--dry-run', 'other', '--overwrite-config', '-h'])
+    expect(parsed).toMatchObject({
+      command: 'other',
+      dryRun: true,
+      overwriteConfig: true,
+      help: true,
+    })
+    expect(parseArgs(['--help']).help).toBe(true)
+  })
+
+  it('takes the next argument as a value, even when it looks like a flag', () => {
+    const { layout, dryRun } = parseArgs(['--pages', '--dry-run'])
+    expect(layout.pages).toBe('--dry-run')
+    expect(dryRun).toBe(false)
+  })
 })

@@ -54,6 +54,18 @@ export function detectTestIdAttribute(root: string): string {
   return 'data-testid'
 }
 
+const SOURCE_FILE = /\.(tsx?|jsx?|vue|svelte|gts|gjs|hbs)$/
+
+/** The first needle in a file, in priority order. A file that cannot be read has none. */
+function needleInFile(path: string, needles: string[]): string | undefined {
+  try {
+    const contents = readFileSync(path, 'utf8')
+    return needles.find(needle => contents.includes(needle))
+  } catch {
+    return undefined
+  }
+}
+
 function firstNeedle(dir: string, needles: string[], depth: number): string | undefined {
   if (depth > 3) return undefined
   let entries
@@ -65,20 +77,12 @@ function firstNeedle(dir: string, needles: string[], depth: number): string | un
   for (const entry of entries) {
     if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue
     const full = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      const found = firstNeedle(full, needles, depth + 1)
-      if (found !== undefined) return found
-      continue
-    }
-    if (!/\.(tsx?|jsx?|vue|svelte|gts|gjs|hbs)$/.test(entry.name)) continue
-    try {
-      const contents = readFileSync(full, 'utf8')
-      // Candidates are in priority order, so the first hit in this file wins.
-      const hit = needles.find(needle => contents.includes(needle))
-      if (hit !== undefined) return hit
-    } catch {
-      continue
-    }
+    const found = entry.isDirectory()
+      ? firstNeedle(full, needles, depth + 1)
+      : SOURCE_FILE.test(entry.name)
+        ? needleInFile(full, needles)
+        : undefined
+    if (found !== undefined) return found
   }
   return undefined
 }

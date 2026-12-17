@@ -39,6 +39,9 @@ export type PageReply =
   | { kind: 'ok'; value: unknown; url: string }
   | { kind: 'error'; name: string; message: string }
 
+/** The page script's handlers, one for each operation it answers. */
+type Ops<K extends PageOp> = Record<K, () => unknown>
+
 /** Raised in the page by the shared resolver: strictness, index and frame rules. */
 export class PageError extends Error {
   constructor(name: string, message: string) {
@@ -65,6 +68,7 @@ export type ElementRef = { 'element-6066-11e4-a52e-4f735466cecf': string }
  * only ever returned as object properties, each at most once — WebDriver BiDi
  * serialises an element repeated in a result, or one inside an array, as `{}`.
  */
+// skillsaw-exempt CQ-PARAM: Public API. A change of the parameters breaks the callers.
 export async function pageScript(
   name: string,
   op: PageOp,
@@ -76,7 +80,13 @@ export async function pageScript(
   const api = (window as unknown as Record<string, PageApi | undefined>)[name]
   // Navigation replaces the window, and the resolver with it.
   if (api === undefined) return { kind: 'missing' }
-  const one = () => api.one(null, scope, selector, options)
+  const one = async <T extends Element = Element>() =>
+    (await api.one(null, scope, selector, options)) as T
+  // `allNow` applies `nth` and answers at once; the caller decides what more
+  // than one match means, with the whole scope chain in hand.
+  const now = () => api.allNow(null, scope, selector, options)
+  const chosen = (element: HTMLSelectElement) =>
+    [...(element.selectedOptions ?? [])].map(option => option.value)
   /**
    * A frame link must land on an iframe. When it does not, walking through the
    * same link with the shared resolver raises its FrameEntryError, so the
@@ -94,135 +104,116 @@ export async function pageScript(
       visible: found !== null && api.visible(found),
     }
   }
-  try {
-    let value: unknown
-    switch (op) {
-      case 'frame':
-        value = await iframe(await one())
-        break
-      case 'frameNow':
-        value = await iframe(api.oneNow(null, scope, selector, options))
-        break
-      case 'element':
-        value = { element: await one() }
-        break
-      case 'probe': {
-        // `allNow` applies `nth` and answers at once; the caller decides what
-        // more than one match means, with the whole scope chain in hand.
-        const matches = api.allNow(null, scope, selector, options)
-        value = { count: matches.length, element: matches.length === 1 ? matches[0] : null }
-        break
+  const locate = (): Ops<
+    'frame' | 'frameNow' | 'element' | 'probe' | 'visible' | 'count' | 'texts'
+  > => ({
+    frame: async () => iframe(await one()),
+    frameNow: async () => iframe(api.oneNow(null, scope, selector, options)),
+    element: async () => ({ element: await one() }),
+    probe: () => {
+      const matches = now()
+      return { count: matches.length, element: matches.length === 1 ? matches[0] : null }
+    },
+    // `probe`'s answer, with the layout check made in the same round-trip.
+    visible: () => {
+      const matches = now()
+      return {
+        count: matches.length,
+        visible: matches.length === 1 && api.visible(matches[0] as Element),
       }
-      case 'visible': {
-        // `probe`'s answer, with the layout check made in the same round-trip.
-        const matches = api.allNow(null, scope, selector, options)
-        value = {
-          count: matches.length,
-          visible: matches.length === 1 && api.visible(matches[0] as Element),
-        }
-        break
+    },
+    count: () => api.count(null, scope, selector, options),
+    texts: async () => {
+      const matches = await api.all(null, scope, selector, options)
+      const index = (selector as { nth?: number }).nth
+      const listed = index === undefined ? matches : matches.slice(index, index + 1)
+      return listed.map(element => element.textContent ?? '')
+    },
+  })
+  const read = (): Ops<
+    'text' | 'value' | 'attribute' | 'enabled' | 'checked' | 'selected' | 'select' | 'box'
+  > => ({
+    text: async () => (await one()).textContent ?? '',
+    value: async () => (await one<HTMLInputElement>()).value ?? '',
+    attribute: async () => (await one()).getAttribute(arg ?? ''),
+    enabled: async () => {
+      const element = await one<HTMLInputElement>()
+      // The property, and the closest `:disabled`, both see an ancestor
+      // fieldset's `disabled`; the element's own attribute does not.
+      return {
+        disabled: element.disabled === true || element.closest(':disabled') !== null,
+        aria: element.getAttribute('aria-disabled'),
       }
-      case 'count':
-        value = await api.count(null, scope, selector, options)
-        break
-      case 'texts': {
-        const matches = await api.all(null, scope, selector, options)
-        const index = (selector as { nth?: number }).nth
-        const listed = index === undefined ? matches : matches.slice(index, index + 1)
-        value = listed.map(element => element.textContent ?? '')
-        break
+    },
+    checked: async () => {
+      const element = await one<HTMLInputElement>()
+      return {
+        element,
+        aria: element.getAttribute('aria-checked'),
+        native: Boolean(element.checked),
       }
-      case 'text':
-        value = (await one()).textContent ?? ''
-        break
-      case 'value':
-        value = ((await one()) as HTMLInputElement).value ?? ''
-        break
-      case 'attribute':
-        value = (await one()).getAttribute(arg ?? '')
-        break
-      case 'enabled': {
-        const element = (await one()) as HTMLInputElement
-        // The property, and the closest `:disabled`, both see an ancestor
-        // fieldset's `disabled`; the element's own attribute does not.
-        value = {
-          disabled: element.disabled === true || element.closest(':disabled') !== null,
-          aria: element.getAttribute('aria-disabled'),
-        }
-        break
+    },
+    selected: async () => chosen(await one<HTMLSelectElement>()),
+    select: async () => {
+      const element = await one<HTMLSelectElement>()
+      return {
+        element,
+        multiple: element.multiple,
+        selected: chosen(element),
+        // What each option can be chosen by: its value, or the label it shows.
+        options: [...(element.options ?? [])].map(option => ({
+          value: option.value,
+          label: option.label.trim(),
+        })),
       }
-      case 'checked': {
-        const element = (await one()) as HTMLInputElement
-        value = {
-          element,
-          aria: element.getAttribute('aria-checked'),
-          native: Boolean(element.checked),
-        }
-        break
+    },
+    // In this document's viewport; the driver adds the frames' origins.
+    box: async () => api.box(await one()),
+  })
+  const act = (): Ops<'clear' | 'upload' | 'focus' | 'blur'> => ({
+    clear: async () => {
+      const element = await one<HTMLInputElement>()
+      // WebDriver sets these input types' values directly: they take no typing.
+      const direct = ['range', 'date', 'datetime-local', 'month', 'week', 'time', 'color']
+      element.focus()
+      // Selected, so one Backspace deletes it all: a real edit, which fires the
+      // input events a controlled component listens for.
+      if (typeof element.select === 'function') element.select()
+      else window.getSelection()?.selectAllChildren(element)
+      return {
+        element,
+        direct: element.localName === 'input' && direct.includes(element.type),
+        filled: (element.value ?? element.textContent ?? '') !== '',
       }
-      case 'selected': {
-        const element = (await one()) as HTMLSelectElement
-        value = [...(element.selectedOptions ?? [])].map(option => option.value)
-        break
+    },
+    upload: async () => {
+      const element = await one()
+      const control = element.localName === 'label' ? (element as HTMLLabelElement).control : null
+      // The input itself, where a label is the target: WebDriver types paths into the input.
+      const input = (control ?? element) as HTMLInputElement
+      return {
+        element: input,
+        target: api.fileTarget(element),
+        filled: (input.files?.length ?? 0) > 0,
       }
-      case 'select': {
-        const element = (await one()) as HTMLSelectElement
-        value = {
-          element,
-          multiple: element.multiple,
-          selected: [...(element.selectedOptions ?? [])].map(option => option.value),
-          // What each option can be chosen by: its value, or the label it shows.
-          options: [...(element.options ?? [])].map(option => ({
-            value: option.value,
-            label: option.label.trim(),
-          })),
-        }
-        break
-      }
-      case 'clear': {
-        const element = (await one()) as HTMLInputElement
-        // WebDriver sets these input types' values directly: they take no typing.
-        const direct = ['range', 'date', 'datetime-local', 'month', 'week', 'time', 'color']
-        element.focus()
-        // Selected, so one Backspace deletes it all: a real edit, which fires the
-        // input events a controlled component listens for.
-        if (typeof element.select === 'function') element.select()
-        else window.getSelection()?.selectAllChildren(element)
-        value = {
-          element,
-          direct: element.localName === 'input' && direct.includes(element.type),
-          filled: (element.value ?? element.textContent ?? '') !== '',
-        }
-        break
-      }
-      case 'box':
-        // In this document's viewport; the driver adds the frames' origins.
-        value = api.box(await one())
-        break
-      case 'upload': {
-        const element = await one()
-        const control = element.localName === 'label' ? (element as HTMLLabelElement).control : null
-        // The input itself, where a label is the target: WebDriver types paths into the input.
-        const input = (control ?? element) as HTMLInputElement
-        value = {
-          element: input,
-          target: api.fileTarget(element),
-          filled: (input.files?.length ?? 0) > 0,
-        }
-        break
-      }
-      case 'focus':
-        ;((await one()) as HTMLElement).focus()
-        value = null
-        break
-      case 'blur':
-        ;((await one()) as HTMLElement).blur()
-        value = null
-        break
-    }
-    return { kind: 'ok', value, url: location.href }
-  } catch (error) {
+    },
+    focus: async () => {
+      ;(await one<HTMLElement>()).focus()
+      return null
+    },
+    blur: async () => {
+      ;(await one<HTMLElement>()).blur()
+      return null
+    },
+  })
+  const ops: Ops<PageOp> = { ...locate(), ...read(), ...act() }
+  const failure = (error: unknown): PageReply => {
     const { name = 'Error', message = String(error) } = (error ?? {}) as Partial<Error>
     return { kind: 'error', name, message }
+  }
+  try {
+    return { kind: 'ok', value: await ops[op]?.(), url: location.href }
+  } catch (error) {
+    return failure(error)
   }
 }

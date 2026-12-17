@@ -2,10 +2,27 @@ import '@harnessed-ts/playwright/design'
 import '@harnessed-ts/should/register'
 import { pw } from '@harnessed-ts/playwright'
 import { compareDesign, machineState, resolveDesign } from '@harnessed-ts/playwright/design'
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import type { OrderCardHarness } from '../fixture/harnesses/OrderCard.harness'
 import { OrderPage } from '../fixture/harnesses/pages/order.page'
+
+const FIXTURE = new URL('../fixture/design/', import.meta.url)
+const TYPES: Record<string, string> = { html: 'text/html', css: 'text/css' }
+
+// The design pages are static files, the same for each framework port. The framework runs serve
+// their own app, so the context serves these files itself.
+test.beforeEach(async ({ context }) => {
+  await context.route('**/design/*', async route => {
+    const name = new URL(route.request().url()).pathname.split('/').pop() ?? ''
+    if (!/^order(\.mock)?\.(html|css)$/.test(name)) return route.fallback()
+    await route.fulfill({
+      body: readFileSync(new URL(name, FIXTURE)),
+      contentType: TYPES[name.split('.').pop()!],
+    })
+  })
+})
 
 /**
  * matchDesign takes screenshots, so it is Playwright-only, like matcher registration.

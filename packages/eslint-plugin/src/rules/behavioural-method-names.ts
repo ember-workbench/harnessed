@@ -1,4 +1,5 @@
 import type { Rule } from 'eslint'
+import type { ClassMember } from '../shared'
 import {
   classMembers,
   dirOptionSchema,
@@ -70,6 +71,16 @@ function containsWords(haystack: string[], needle: string[]): boolean {
   return false
 }
 
+/** A public method, or a public field that holds a function (`submit = async () => {}`). */
+function isPublicMethod(member: ClassMember): boolean {
+  const value = member.value as { type?: string } | null | undefined
+  const isFunctionField =
+    FIELD_TYPES.has(member.type) &&
+    (value?.type === 'ArrowFunctionExpression' || value?.type === 'FunctionExpression')
+  const isMethod = METHOD_TYPES.has(member.type) && member.kind !== 'constructor'
+  return (isMethod || isFunctionField) && isPublicMember(member)
+}
+
 /**
  * A heuristic, so a warning. A public harness method named for a mechanic —
  * `clickSubmit()`, `fillEmailInput()` — describes how the web build happens to
@@ -112,37 +123,31 @@ const rule: Rule.RuleModule = {
 
     function checkClass(node: Rule.Node): void {
       if (!extendsHarnessBase(node)) return
-      const members = classMembers(node)
-      for (const member of members) {
-        // A field holding a function (`submit = async () => {}`) is a method too.
-        const value = member.value as { type?: string } | null | undefined
-        const isFunctionField =
-          FIELD_TYPES.has(member.type) &&
-          (value?.type === 'ArrowFunctionExpression' || value?.type === 'FunctionExpression')
-        const isMethod = METHOD_TYPES.has(member.type) && member.kind !== 'constructor'
-        if (!isMethod && !isFunctionField) continue
-        if (!isPublicMember(member)) continue
+      for (const member of classMembers(node)) {
+        if (!isPublicMethod(member)) continue
         const name = memberName(member)
-        if (name === undefined || allow.has(name)) continue
+        if (name !== undefined && !allow.has(name)) checkName(member, name)
+      }
+    }
 
-        const nameWords = words(name)
-        const verb = verbs.find(candidate => startsWithWords(nameWords, candidate.words))
-        if (verb !== undefined) {
-          context.report({
-            node: member.key as unknown as Rule.Node,
-            messageId: 'mechanicalVerb',
-            data: { name, verb: verb.verb },
-          })
-          continue
-        }
-        const noun = nouns.find(candidate => containsWords(nameWords, candidate.words))
-        if (noun !== undefined) {
-          context.report({
-            node: member.key as unknown as Rule.Node,
-            messageId: 'domNoun',
-            data: { name, noun: noun.noun },
-          })
-        }
+    function checkName(member: ClassMember, name: string): void {
+      const nameWords = words(name)
+      const verb = verbs.find(candidate => startsWithWords(nameWords, candidate.words))
+      if (verb !== undefined) {
+        context.report({
+          node: member.key as unknown as Rule.Node,
+          messageId: 'mechanicalVerb',
+          data: { name, verb: verb.verb },
+        })
+        return
+      }
+      const noun = nouns.find(candidate => containsWords(nameWords, candidate.words))
+      if (noun !== undefined) {
+        context.report({
+          node: member.key as unknown as Rule.Node,
+          messageId: 'domNoun',
+          data: { name, noun: noun.noun },
+        })
       }
     }
 

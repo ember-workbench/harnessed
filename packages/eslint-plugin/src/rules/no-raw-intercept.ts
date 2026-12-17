@@ -28,6 +28,18 @@ function nameOf(node: unknown): string | undefined {
   return undefined
 }
 
+/** The runner hook of `subject.method(…)`, or `undefined`. */
+function memberInterceptOf(method: string, subject: string): string | undefined {
+  if (PLAYWRIGHT_ROUTES.has(method) && PLAYWRIGHT_SUBJECTS.has(subject)) {
+    return `${subject}.${method}`
+  }
+  if (method === 'intercept' && subject === 'cy') return 'cy.intercept'
+  if (method === 'setRequestInterception') return `${subject}.setRequestInterception`
+  // WebdriverIO's; `cy.mock` is harnessed's own command.
+  if (method === 'mock' && subject === 'browser') return 'browser.mock'
+  return undefined
+}
+
 /** The runner hook a call reaches for, named as the message shows it, or `undefined`. */
 function rawInterceptOf(node: Node): string | undefined {
   const callee = node['callee'] as Node
@@ -39,13 +51,7 @@ function rawInterceptOf(node: Node): string | undefined {
   const method = nameOf({ type: 'MemberExpression', property: callee['property'] })
   const subject = nameOf(callee['object'])
   if (method === undefined || subject === undefined) return undefined
-  if (PLAYWRIGHT_ROUTES.has(method) && PLAYWRIGHT_SUBJECTS.has(subject))
-    return `${subject}.${method}`
-  if (method === 'intercept' && subject === 'cy') return 'cy.intercept'
-  if (method === 'setRequestInterception') return `${subject}.setRequestInterception`
-  // WebdriverIO's; `cy.mock` is harnessed's own command.
-  if (method === 'mock' && subject === 'browser') return 'browser.mock'
-  return undefined
+  return memberInterceptOf(method, subject)
 }
 
 /**

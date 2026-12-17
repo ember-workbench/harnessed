@@ -276,25 +276,31 @@ export function validateSchema(
   if (schema === false) return [` at ${at || '/'}: no value is allowed here`]
   if (value === null && schema.nullable === true) return []
 
-  const issues = combinatorIssues(doc, schema, value, at)
+  // The recursion into a part or a child is made here and nowhere else, so a level of the
+  // value costs one frame of the stack, as it did when this was one function: a deep body
+  // still validates.
+  const issues: string[] = []
+  for (const part of schema.allOf ?? []) issues.push(...validateSchema(doc, part, value, at))
+  issues.push(...combinatorIssues(doc, schema, value, at))
   const typeIssue = typeProblem(schema, value, at)
   if (typeIssue !== undefined) return [...issues, typeIssue]
-  return [...issues, ...valueIssues(schema, value, at), ...shapeIssues(doc, schema, value, at)]
+  issues.push(...valueIssues(schema, value, at))
+  for (const step of shapeSteps(schema, value, at)) {
+    if (typeof step === 'string') issues.push(step)
+    else issues.push(...validateSchema(doc, step.schema, step.value, step.at))
+  }
+  return issues
 }
 
-/** The keywords of the kind of the value: string, number, array or object. */
-function shapeIssues(
-  doc: OpenApiDocument,
-  schema: SchemaObject,
-  value: unknown,
-  at: string,
-): string[] {
+/** A message, or a part of the value that is still to be validated against its own schema. */
+type Step = string | { schema: Schema; value: unknown; at: string }
+
+/** The keywords of the kind of the value, in order: messages, and the children to validate. */
+function shapeSteps(schema: SchemaObject, value: unknown, at: string): Step[] {
   if (typeof value === 'string') return stringIssues(schema, value, at)
   if (typeof value === 'number') return numberIssues(schema, value, at)
-  if (Array.isArray(value)) return arrayIssues(doc, schema, value, at)
-  if (typeOf(value) === 'object') {
-    return objectIssues(doc, schema, value as Record<string, unknown>, at)
-  }
+  if (Array.isArray(value)) return arraySteps(schema, value, at)
+  if (typeOf(value) === 'object') return objectSteps(schema, value as Record<string, unknown>, at)
   return []
 }
 
@@ -303,7 +309,7 @@ const issueAt =
   (message: string): string =>
     ` at ${at || '/'}: ${message}`
 
-/** The `allOf`, `anyOf`, `oneOf` and `not` keywords, in that order. */
+/** The `anyOf`, `oneOf` and `not` keywords, in that order. `allOf` is read before them. */
 function combinatorIssues(
   doc: OpenApiDocument,
   schema: SchemaObject,
@@ -313,7 +319,6 @@ function combinatorIssues(
   const here = issueAt(at)
   const passes = (part: Schema): boolean => validateSchema(doc, part, value, at).length === 0
   const issues: string[] = []
-  for (const part of schema.allOf ?? []) issues.push(...validateSchema(doc, part, value, at))
   if (schema.anyOf !== undefined && !schema.anyOf.some(passes)) {
     issues.push(here('matches none of anyOf'))
   }
@@ -349,7 +354,7 @@ function valueIssues(schema: SchemaObject, value: unknown, at: string): string[]
   return issues
 }
 
-function stringIssues(schema: SchemaObject, value: string, at: string): string[] {
+function stringIssues(schema: SchemaObject, value: string, at: string): Step[] {
   const here = issueAt(at)
   const issues: string[] = []
   if (schema.minLength !== undefined && value.length < schema.minLength) {
@@ -368,7 +373,7 @@ function stringIssues(schema: SchemaObject, value: string, at: string): string[]
   return issues
 }
 
-function numberIssues(schema: SchemaObject, value: number, at: string): string[] {
+function numberIssues(schema: SchemaObject, value: number, at: string): Step[] {
   const here = issueAt(at)
   const issues: string[] = []
   if (schema.minimum !== undefined && value < schema.minimum) {
@@ -386,14 +391,9 @@ function numberIssues(schema: SchemaObject, value: number, at: string): string[]
   return issues
 }
 
-function arrayIssues(
-  doc: OpenApiDocument,
-  schema: SchemaObject,
-  value: unknown[],
-  at: string,
-): string[] {
+function arraySteps(schema: SchemaObject, value: unknown[], at: string): Step[] {
   const here = issueAt(at)
-  const issues: string[] = []
+  const issues: Step[] = []
   if (schema.minItems !== undefined && value.length < schema.minItems) {
     issues.push(here(`fewer than ${schema.minItems} items`))
   }
@@ -403,20 +403,15 @@ function arrayIssues(
   const items = schema.items
   if (items !== undefined && !Array.isArray(items)) {
     value.forEach((item, index) =>
-      issues.push(...validateSchema(doc, items, item, `${at}/${index}`)),
+      issues.push({ schema: items, value: item, at: `${at}/${index}` }),
     )
   }
   return issues
 }
 
-function objectIssues(
-  doc: OpenApiDocument,
-  schema: SchemaObject,
-  record: Record<string, unknown>,
-  at: string,
-): string[] {
+function objectSteps(schema: SchemaObject, record: Record<string, unknown>, at: string): Step[] {
   const here = issueAt(at)
-  const issues: string[] = []
+  const issues: Step[] = []
   for (const key of schema.required ?? []) {
     if (!(key in record)) issues.push(here(`missing required property "${key}"`))
   }
@@ -425,11 +420,11 @@ function objectIssues(
   for (const [key, item] of Object.entries(record)) {
     const declared = properties[key]
     if (declared !== undefined) {
-      issues.push(...validateSchema(doc, declared, item, `${at}/${key}`))
+      issues.push({ schema: declared, value: item, at: `${at}/${key}` })
     } else if (additional === false) {
       issues.push(here(`unexpected property "${key}"`))
     } else if (typeof additional === 'object') {
-      issues.push(...validateSchema(doc, additional, item, `${at}/${key}`))
+      issues.push({ schema: additional, value: item, at: `${at}/${key}` })
     }
   }
   return issues

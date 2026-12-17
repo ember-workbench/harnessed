@@ -112,3 +112,46 @@ describe('validateSchema', () => {
     expect(check({ required: ['a'] }, [])).toEqual([])
   })
 })
+
+describe('validateSchema on a deep value', () => {
+  // The one function used one frame of the stack for each level of the value. A split into
+  // helpers must not make a deep body fail with a RangeError.
+  const nest = (wrap: (inner: unknown) => unknown, levels: number, core: unknown = {}): unknown => {
+    let value = core
+    for (let level = 0; level < levels; level += 1) value = wrap(value)
+    return value
+  }
+
+  it('validates nested objects', () => {
+    const schema: Record<string, unknown> = { type: 'object' }
+    schema.properties = { a: schema }
+    expect(
+      check(
+        schema as Schema,
+        nest(inner => ({ a: inner }), 1500),
+      ),
+    ).toEqual([])
+  })
+
+  it('validates nested arrays', () => {
+    const schema: Record<string, unknown> = { type: 'array' }
+    schema.items = schema
+    expect(
+      check(
+        schema as Schema,
+        nest(inner => [inner], 1500, []),
+      ),
+    ).toEqual([])
+  })
+
+  it('validates nested objects under allOf', () => {
+    const schema: Record<string, unknown> = { type: 'object' }
+    schema.allOf = [{ type: 'object', properties: { a: schema } }]
+    expect(
+      check(
+        schema as Schema,
+        nest(inner => ({ a: inner }), 1300),
+      ),
+    ).toEqual([])
+  })
+})

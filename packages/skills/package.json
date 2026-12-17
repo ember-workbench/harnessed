@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/skills",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Installs the harnessed agent skill, which tells a coding agent how to test with harnesses and should matchers, into the .claude/ directory of a repo.",
   "keywords": [
     "claude",

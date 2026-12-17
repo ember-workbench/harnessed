@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/conformance",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "The cross-driver certification suite: one set of behavioural specs every @harnessed-ts driver must pass.",
   "type": "module",
   "scripts": {

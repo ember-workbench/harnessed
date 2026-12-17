@@ -11,7 +11,7 @@
     "@harnessed-ts/conformance": "workspace:^",
     "@harnessed-ts/playwright": "workspace:^",
     "@playwright/test": "^1.64.1",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.11",
     "test-app-ember-vite": "workspace:*",
     "typescript": "^6.0.3"
   }

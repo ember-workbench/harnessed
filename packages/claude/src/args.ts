@@ -85,18 +85,17 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     if (key !== undefined) {
       layout[key] = valueOf(argv, index)
       index += 1
-    } else if (arg === '--runners') {
+      continue
+    }
+    if (arg === '--runners') {
       layout.runners = parseRunners(valueOf(argv, index))
       index += 1
-    } else if (arg === '--dry-run') {
-      dryRun = true
-    } else if (arg === '--overwrite-config') {
-      overwriteConfig = true
-    } else if (arg === '-h' || arg === '--help') {
-      help = true
-    } else {
-      positional.push(arg)
+      continue
     }
+    if (arg === '--dry-run') dryRun = true
+    else if (arg === '--overwrite-config') overwriteConfig = true
+    else if (arg === '-h' || arg === '--help') help = true
+    else positional.push(arg)
   }
 
   return { command: positional[0] ?? 'install', layout, dryRun, overwriteConfig, help }

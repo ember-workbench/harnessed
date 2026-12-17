@@ -61,6 +61,8 @@ function assetsDir(): string {
 interface Sink {
   result: InstallResult
   dryRun: boolean
+  root: string
+  assets: string
 }
 
 function write(path: string, contents: string, sink: Sink): void {
@@ -79,8 +81,7 @@ function write(path: string, contents: string, sink: Sink): void {
 function buildContext(
   root: string,
   existing: ReturnType<typeof loadConfig>,
-  options: InstallOptions,
-  chosenRunners: Runner[] | undefined,
+  overrides: Partial<RenderContext>,
 ): RenderContext {
   return {
     ...detectLayout(root),
@@ -98,17 +99,12 @@ function buildContext(
       pageTestId: existing?.testIdPattern?.page,
       testIdAttribute: existing?.testIdAttribute,
     }),
-    ...options.layout,
-    ...(chosenRunners === undefined ? {} : { runners: chosenRunners }),
+    ...overrides,
   }
 }
 
-function writeSkillAndRules(
-  root: string,
-  assets: string,
-  context: RenderContext,
-  sink: Sink,
-): void {
+function writeSkillAndRules(context: RenderContext, sink: Sink): void {
+  const { root, assets } = sink
   const skillTemplate = readFileSync(join(assets, 'skills/harness/SKILL.md'), 'utf8')
   write(join(root, '.claude/skills/harness/SKILL.md'), renderSkill(skillTemplate, context), sink)
 
@@ -121,7 +117,8 @@ function writeSkillAndRules(
 }
 
 /** Writes the harness templates and a worked test for each runner the repo uses. */
-function writeExamples(root: string, assets: string, context: RenderContext, sink: Sink): string[] {
+function writeExamples(context: RenderContext, sink: Sink): string[] {
+  const { root, assets } = sink
   for (const template of [
     'component-harness-template.ts',
     'page-harness-template.ts',
@@ -149,18 +146,18 @@ function writeExamples(root: string, assets: string, context: RenderContext, sin
 }
 
 /** Removes the stale example files that exist, and records each one in `removed`. */
-function removeStale(root: string, stale: string[], sink: Sink): void {
+function removeStale(stale: string[], sink: Sink): void {
   for (const name of stale) {
-    const path = join(root, '.claude/skills/harness/examples', name)
+    const path = join(sink.root, '.claude/skills/harness/examples', name)
     if (!existsSync(path)) continue
     if (!sink.dryRun) rmSync(path)
     sink.result.removed.push(path)
   }
 }
 
-function writeConfig(root: string, context: RenderContext, options: InstallOptions, sink: Sink) {
-  const configPath = join(root, 'harnessed.config.ts')
-  if (existsSync(configPath) && options.overwriteConfig !== true) {
+function writeConfig(context: RenderContext, overwrite: boolean | undefined, sink: Sink): void {
+  const configPath = join(sink.root, 'harnessed.config.ts')
+  if (existsSync(configPath) && overwrite !== true) {
     // The config is the repo's to own; only the generated docs are ours.
     sink.result.skipped.push(configPath)
   } else {
@@ -184,7 +181,10 @@ export function install(options: InstallOptions = {}): InstallResult {
     options.layout?.runners === undefined ? undefined : toRunners(options.layout.runners)
 
   const existing = loadConfig(root)
-  const context = buildContext(root, existing, options, chosenRunners)
+  const context = buildContext(root, existing, {
+    ...options.layout,
+    ...(chosenRunners === undefined ? {} : { runners: chosenRunners }),
+  })
 
   const result: InstallResult = {
     context,
@@ -194,23 +194,22 @@ export function install(options: InstallOptions = {}): InstallResult {
     usedExistingConfig: existing !== undefined,
     runners: context.runners ?? [],
   }
-  const sink: Sink = { result, dryRun: options.dryRun ?? false }
+  const sink: Sink = { result, dryRun: options.dryRun ?? false, root, assets }
 
-  writeSkillAndRules(root, assets, context, sink)
-  const examples = writeExamples(root, assets, context, sink)
+  writeSkillAndRules(context, sink)
+  const examples = writeExamples(context, sink)
 
   // The example of a runner the repo has since dropped. Left behind, it
   // documents a runner the skill no longer mentions.
   removeStale(
-    root,
     allExampleFiles().filter(example => !examples.includes(example)),
     sink,
   )
   // A template an earlier version wrote and this one renamed. Left behind, it
   // sits beside its replacement and contradicts it.
-  removeStale(root, ['route-harness-template.ts'], sink)
+  removeStale(['route-harness-template.ts'], sink)
 
-  writeConfig(root, context, options, sink)
+  writeConfig(context, options.overwriteConfig, sink)
 
   return result
 }

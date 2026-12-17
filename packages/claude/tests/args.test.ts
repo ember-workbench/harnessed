@@ -81,4 +81,14 @@ describe('the CLI arguments', () => {
     expect(layout.pages).toBe('--dry-run')
     expect(dryRun).toBe(false)
   })
+
+  it('reads an argument that is not a string as a positional one, not as a flag', () => {
+    const odd = [['--help'], { toString: () => '--dry-run' }] as unknown as string[]
+    const parsed = parseArgs(odd)
+    expect(parsed.help).toBe(false)
+    expect(parsed.dryRun).toBe(false)
+    expect(parsed.command).toEqual(['--help'])
+    const flagValue = parseArgs([['--components'], 'x'] as unknown as string[])
+    expect(flagValue.layout).toEqual({})
+  })
 })

@@ -89,8 +89,10 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]!
-    const key = Object.hasOwn(VALUE_FLAGS, arg) ? VALUE_FLAGS[arg] : undefined
-    const option = Object.hasOwn(BOOLEAN_FLAGS, arg) ? BOOLEAN_FLAGS[arg] : undefined
+    const key =
+      typeof arg === 'string' && Object.hasOwn(VALUE_FLAGS, arg) ? VALUE_FLAGS[arg] : undefined
+    const option =
+      typeof arg === 'string' && Object.hasOwn(BOOLEAN_FLAGS, arg) ? BOOLEAN_FLAGS[arg] : undefined
     if (key !== undefined) {
       layout[key] = valueOf(argv, index)
       index += 1

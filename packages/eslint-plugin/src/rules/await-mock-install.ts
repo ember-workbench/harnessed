@@ -74,6 +74,20 @@ function routeRoot(call: Node): Node | undefined {
   return undefined
 }
 
+/** Whether `object.name(…)` installs a harnessed mock. */
+function installsMock(name: string, object: Node, scope: Scope.Scope): boolean {
+  const graphql =
+    GRAPHQL_METHODS.has(name) &&
+    object.type === 'MemberExpression' &&
+    property(object) === 'graphql' &&
+    isMock(object['object'] as Node, scope)
+  return (
+    graphql ||
+    (name === 'reply' && isMock(routeRoot(object), scope)) ||
+    (INSTALLS.has(name) && isMock(object, scope))
+  )
+}
+
 /**
  * Registering a mock returns a promise that resolves once the runner is
  * intercepting. Left floating, a request fired straight after can go
@@ -95,26 +109,23 @@ const rule: Rule.RuleModule = {
     },
   },
   create(context) {
+    /** The method a bare, unawaited call statement installs a mock with, if it does. */
+    function floatingInstall(statement: Rule.Node): string | undefined {
+      const expression = (statement as unknown as Node)['expression'] as Node
+      if (expression.type !== 'CallExpression') return undefined
+      const callee = expression['callee'] as Node
+      if (callee.type !== 'MemberExpression') return undefined
+      const name = property(callee)
+      if (name === undefined) return undefined
+      const scope = context.sourceCode.getScope(statement)
+      const object = callee['object'] as Node
+      return installsMock(name, object, scope) ? name : undefined
+    }
+
     return {
       ExpressionStatement(statement) {
-        const expression = (statement as unknown as Node)['expression'] as Node
-        if (expression.type !== 'CallExpression') return
-        const callee = expression['callee'] as Node
-        if (callee.type !== 'MemberExpression') return
-        const name = property(callee)
-        if (name === undefined) return
-        const scope = context.sourceCode.getScope(statement)
-        const object = callee['object'] as Node
-        const graphql =
-          GRAPHQL_METHODS.has(name) &&
-          object.type === 'MemberExpression' &&
-          property(object) === 'graphql' &&
-          isMock(object['object'] as Node, scope)
-        const floating =
-          graphql ||
-          (name === 'reply' && isMock(routeRoot(object), scope)) ||
-          (INSTALLS.has(name) && isMock(object, scope))
-        if (floating) {
+        const name = floatingInstall(statement)
+        if (name !== undefined) {
           context.report({ node: statement, messageId: 'floating', data: { call: `.${name}()` } })
         }
       },

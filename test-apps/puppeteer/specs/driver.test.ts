@@ -64,6 +64,18 @@ describe('puppeteer driver', () => {
     expect(await keys.attribute('data-last')).toBe('true:ArrowLeft')
   })
 
+  it('holds no modifier after a chord that it cannot press', async () => {
+    const page = session.page()
+    await page.setContent(
+      `<input aria-label="Keys" onkeydown="this.dataset.last = event.shiftKey + ':' + event.key">`,
+    )
+    const keys = createQuery(puppeteer(page), [], role('textbox', { name: 'Keys' }))
+    await expect(keys.press('Shift+NoSuchKey')).rejects.toThrow('NoSuchKey')
+    await expect(keys.press('Shift+NoSuchKey+a')).rejects.toThrow('NoSuchKey')
+    await keys.press('ArrowLeft')
+    expect(await keys.attribute('data-last')).toBe('false:ArrowLeft')
+  })
+
   it('selects an option by its label as well as its value', async () => {
     const page = session.page()
     await page.setContent(

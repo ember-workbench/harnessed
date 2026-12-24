@@ -81,6 +81,24 @@ const BOOLEAN_FLAGS: Record<string, BooleanOption> = {
   '--help': 'help',
 }
 
+/** What the table holds for the argument. Only an own key of a string counts. */
+function lookUp<T>(table: Record<string, T>, arg: unknown): T | undefined {
+  return typeof arg === 'string' && Object.hasOwn(table, arg) ? table[arg] : undefined
+}
+
+/** Reads the flag at `index` with its value into `layout`. False when it takes no value. */
+function readValueFlag(
+  argv: readonly string[],
+  index: number,
+  layout: Partial<RenderContext>,
+): boolean {
+  const key = lookUp(VALUE_FLAGS, argv[index])
+  if (key !== undefined) layout[key] = valueOf(argv, index)
+  else if (argv[index] === '--runners') layout.runners = parseRunners(valueOf(argv, index))
+  else return false
+  return true
+}
+
 /** The CLI's arguments. Throws, with a message fit for the terminal, on a bad one. */
 export function parseArgs(argv: readonly string[]): ParsedArgs {
   const layout: Partial<RenderContext> = {}
@@ -88,18 +106,13 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   const positional: string[] = []
 
   for (let index = 0; index < argv.length; index += 1) {
+    if (readValueFlag(argv, index, layout)) {
+      index += 1
+      continue
+    }
     const arg = argv[index]!
-    const key =
-      typeof arg === 'string' && Object.hasOwn(VALUE_FLAGS, arg) ? VALUE_FLAGS[arg] : undefined
-    const option =
-      typeof arg === 'string' && Object.hasOwn(BOOLEAN_FLAGS, arg) ? BOOLEAN_FLAGS[arg] : undefined
-    if (key !== undefined) {
-      layout[key] = valueOf(argv, index)
-      index += 1
-    } else if (arg === '--runners') {
-      layout.runners = parseRunners(valueOf(argv, index))
-      index += 1
-    } else if (option !== undefined) {
+    const option = lookUp(BOOLEAN_FLAGS, arg)
+    if (option !== undefined) {
       options[option] = true
     } else if (typeof arg === 'string' && arg.startsWith('-')) {
       // Not a positional: a mistyped --dry-run must not write.

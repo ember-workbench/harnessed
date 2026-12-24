@@ -306,6 +306,11 @@ function pnpmWorkspaceGlobs(root: string): string[] | undefined {
   }
   const inline = /^packages\s*:\s*\[(.*)\]/m.exec(text)?.[1]
   if (inline !== undefined) return inline.split(',').map(unquoted).filter(Boolean)
+  return packageItems(text)
+}
+
+/** The items under `packages:`, one to a line, up to the next top-level key. */
+function packageItems(text: string): string[] {
   const globs: string[] = []
   let inPackages = false
   for (const line of text.split(/\r?\n/)) {

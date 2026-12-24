@@ -21,6 +21,7 @@ import { openApi } from './openapi'
 import type { ExchangeValidator, OpenApiDocument, OpenApiOptions } from './openapi'
 import { toMockRequest } from './request'
 import { standardIssues } from './schema'
+import { matchesText } from './text-match'
 import { transportFor } from './transport'
 import type {
   DispatchResult,
@@ -149,6 +150,10 @@ function readFileSync(path: string): Uint8Array {
     )
   }
   return new Uint8Array(fs.readFileSync(path))
+}
+
+function messageOf(error: unknown): string {
+  return (error as Error)?.message ?? String(error)
 }
 
 function describeFilter(filter: CallFilter): string {
@@ -567,7 +572,7 @@ export class ApiMock<State = unknown> {
 
   #filter(filter: Exclude<CallFilter, MockedRoute>): (call: RecordedCall) => boolean {
     if (typeof filter === 'function') return filter
-    if (filter instanceof RegExp) return call => filter.test(call.url)
+    if (filter instanceof RegExp) return call => matchesText(call.url, filter)
     const spaced = /^([A-Z]+)\s+(\S+)$/.exec(filter.trim())
     const method = spaced?.[1]
     const pattern = compilePattern(spaced?.[2] ?? filter.trim(), this.#options.baseUrl)
@@ -621,7 +626,7 @@ export class ApiMock<State = unknown> {
     for (const validator of this.#validators) {
       if (reply === undefined)
         problems.push(...((await validator.validateRequest?.(request)) ?? []))
-      else problems.push(...((await validator.validateReply?.(request, reply)) ?? []))
+      else problems.push(...(await this.#replyProblems(validator, request, reply)))
     }
     const schema = active.definition.replySchema
     if (reply !== undefined && schema !== undefined && reply.body !== null) {
@@ -633,11 +638,37 @@ export class ApiMock<State = unknown> {
       } catch {
         value = reply.body
       }
-      problems.push(
-        ...(await standardIssues(schema, value)).map(issue => `${active.name} reply: ${issue}`),
-      )
+      const issues = await standardIssues(schema, value).catch(error => [
+        `the schema threw: ${messageOf(error)}`,
+      ])
+      problems.push(...issues.map(issue => `${active.name} reply: ${issue}`))
     }
     return problems
+  }
+
+  /** What a validator says of a reply. One that throws is a problem of its own. */
+  async #replyProblems(
+    validator: ExchangeValidator,
+    request: MockRequest,
+    reply: MockReply,
+  ): Promise<string[]> {
+    try {
+      return (await validator.validateReply?.(request, reply)) ?? []
+    } catch (error) {
+      return [`${validator.name} threw while validating the reply: ${messageOf(error)}`]
+    }
+  }
+
+  /** Whether a handler's predicates accept the request. One that throws does not, and is reported. */
+  async #accepts(active: ActiveHandler, request: MockRequest): Promise<boolean> {
+    try {
+      return await active.matchesRequest(request)
+    } catch (error) {
+      this.#fail(
+        `${active.name} threw while matching ${request.method} ${request.url.href}: ${messageOf(error)}`,
+      )
+      return false
+    }
   }
 
   async #dispatch(raw: RawRequest): Promise<DispatchResult> {
@@ -656,7 +687,11 @@ export class ApiMock<State = unknown> {
       const params = active.matchesRoute(method, url)
       if (params === null) continue
       const request = toMockRequest(raw, params, this.#state)
-      if (!(await active.matchesRequest(request))) continue
+      if (!(await this.#accepts(active, request))) continue
+      // Another request can have used it up while its predicates ran. It is counted before
+      // it answers, so that a request at the same time does not get the same `.once()`.
+      if (active.remaining <= 0) continue
+      active.remaining -= 1
 
       let reply: MockReply | undefined
       try {
@@ -676,9 +711,11 @@ export class ApiMock<State = unknown> {
         })
       }
       // `undefined` falls through, as in MSW: a handler may decline a request.
-      if (reply === undefined) continue
-      // Counted only once it answered, so a declined request does not use up a `.once()`.
-      active.remaining -= 1
+      if (reply === undefined) {
+        // A declined request does not use up a `.once()`.
+        active.remaining += 1
+        continue
+      }
 
       for (const problem of await this.#validate(request, reply, active)) this.#fail(problem)
       if (reply.file !== undefined) {

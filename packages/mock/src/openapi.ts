@@ -354,6 +354,15 @@ function valueIssues(schema: SchemaObject, value: unknown, at: string): string[]
   return issues
 }
 
+/** Patterns are Unicode, but documents also use escapes such as `\\_`, which that mode refuses. */
+function patternOf(source: string): RegExp {
+  try {
+    return new RegExp(source, 'u')
+  } catch {
+    return new RegExp(source)
+  }
+}
+
 function stringIssues(schema: SchemaObject, value: string, at: string): Step[] {
   const here = issueAt(at)
   const issues: string[] = []
@@ -363,7 +372,7 @@ function stringIssues(schema: SchemaObject, value: string, at: string): Step[] {
   if (schema.maxLength !== undefined && value.length > schema.maxLength) {
     issues.push(here(`longer than ${schema.maxLength}`))
   }
-  if (schema.pattern !== undefined && !new RegExp(schema.pattern, 'u').test(value)) {
+  if (schema.pattern !== undefined && !patternOf(schema.pattern).test(value)) {
     issues.push(here(`does not match ${schema.pattern}`))
   }
   const format = schema.format === undefined ? undefined : FORMATS[schema.format]
@@ -413,12 +422,12 @@ function objectSteps(schema: SchemaObject, record: Record<string, unknown>, at: 
   const here = issueAt(at)
   const issues: Step[] = []
   for (const key of schema.required ?? []) {
-    if (!(key in record)) issues.push(here(`missing required property "${key}"`))
+    if (!Object.hasOwn(record, key)) issues.push(here(`missing required property "${key}"`))
   }
   const properties = schema.properties ?? {}
   const additional = schema.additionalProperties
   for (const [key, item] of Object.entries(record)) {
-    const declared = properties[key]
+    const declared = Object.hasOwn(properties, key) ? properties[key] : undefined
     if (declared !== undefined) {
       issues.push({ schema: declared, value: item, at: `${at}/${key}` })
     } else if (additional === false) {

@@ -56,13 +56,13 @@ export function graphqlSchema(sdl: string | GraphQLSchema): ExchangeValidator {
       if (operation === undefined || reply.fault !== undefined || reply.body === null) return []
       const document = parsed(operation.query)
       if (document instanceof Error) return []
-      let result: { data?: unknown; errors?: unknown }
+      let result: { data?: unknown; errors?: unknown } | null
       try {
         result = JSON.parse(bodyText(reply.body))
       } catch {
         return [`GraphQL ${operation.operationName ?? 'operation'}: the mocked result is not JSON`]
       }
-      if (result.data === undefined || result.data === null) return []
+      if (result?.data === undefined || result.data === null) return []
       const executed = await execute({
         schema,
         document,

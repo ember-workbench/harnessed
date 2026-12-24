@@ -1,5 +1,6 @@
 import { isStandardSchema, standardIssues } from './schema'
 import type { InferOutput, StandardSchemaV1 } from './schema'
+import { matchesText } from './text-match'
 import { compilePattern } from './url-pattern'
 import type { CompiledPattern, PathParams, UrlPattern } from './url-pattern'
 import type { HandlerResult, MockRequest, RecordedCall, ReplyValue, Responder } from './types'
@@ -147,7 +148,7 @@ export class ActiveHandler {
       if (gql.type !== 'operation' && operation.operationType !== gql.type) return false
       if (gql.name !== undefined) {
         const name = operation.operationName ?? ''
-        if (typeof gql.name === 'string' ? gql.name !== name : !gql.name.test(name)) return false
+        if (!matchesText(name, gql.name)) return false
       }
     }
     for (const predicate of this.definition.predicates ?? []) {
@@ -197,7 +198,7 @@ export class MockedRoute {
 
 /** True when every key in `subset` is present in `value` and equal, recursively. */
 export function partialMatch(value: unknown, subset: unknown): boolean {
-  if (subset instanceof RegExp) return typeof value === 'string' && subset.test(value)
+  if (subset instanceof RegExp) return typeof value === 'string' && matchesText(value, subset)
   if (typeof subset !== 'object' || subset === null) return Object.is(value, subset)
   if (typeof value !== 'object' || value === null) return false
   if (Array.isArray(subset)) {
@@ -267,7 +268,7 @@ export class RouteBuilder<Params extends Record<string, string>, State, Body = u
       Object.entries(query).every(([key, wanted]) => {
         const actual = request.query[key]
         if (actual === undefined) return false
-        return typeof wanted === 'string' ? actual === wanted : wanted.test(actual)
+        return matchesText(actual, wanted)
       }),
     )
     return this
@@ -279,7 +280,7 @@ export class RouteBuilder<Params extends Record<string, string>, State, Body = u
       Object.entries(headers).every(([key, wanted]) => {
         const actual = request.headers[key.toLowerCase()]
         if (actual === undefined) return false
-        return typeof wanted === 'string' ? actual === wanted : wanted.test(actual)
+        return matchesText(actual, wanted)
       }),
     )
     return this

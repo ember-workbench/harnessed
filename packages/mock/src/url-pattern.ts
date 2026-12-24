@@ -74,6 +74,15 @@ function compilePath(path: string): { regexp: RegExp; names: string[] } {
   return { regexp: new RegExp(`^${source.replace(/\/$/, '')}/?$`), names }
 }
 
+/** A segment with its escapes read, or as it is when one is not valid (`50%`). */
+function decoded(segment: string): string {
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
+}
+
 const ABSOLUTE = /^[a-z][a-z0-9+.-]*:\/\//i
 
 /**
@@ -126,7 +135,7 @@ export function compilePattern(pattern: UrlPattern, baseUrl?: string): CompiledP
       if (result === null) return null
       const params: Record<string, string> = {}
       names.forEach((name, index) => {
-        params[name] = decodeURIComponent(result[index + 1]!)
+        params[name] = decoded(result[index + 1]!)
       })
       return params
     },

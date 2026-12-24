@@ -67,6 +67,14 @@ export function parseBody(raw: RawRequest['body'], contentType: string | undefin
   return textBody
 }
 
+function jsonOr(value: string, fallback: unknown): unknown {
+  try {
+    return JSON.parse(value)
+  } catch {
+    return fallback
+  }
+}
+
 const OPERATION = /^\s*(query|mutation|subscription)\b\s*([A-Za-z_][A-Za-z0-9_]*)?/m
 
 /** Reads a GraphQL operation from a POST body or a GET query string. */
@@ -77,7 +85,7 @@ export function parseGraphQL(method: string, url: URL, body: unknown): GraphQLRe
     payload = {
       query: url.searchParams.get('query'),
       operationName: url.searchParams.get('operationName') ?? undefined,
-      variables: variables === null ? {} : JSON.parse(variables),
+      variables: variables === null ? {} : jsonOr(variables, {}),
     }
   } else if (typeof body === 'object' && body !== null && 'query' in body) {
     payload = body as typeof payload

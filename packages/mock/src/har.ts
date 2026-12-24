@@ -1,4 +1,4 @@
-import { reply } from './builders'
+import { networkError, reply } from './builders'
 import { HANDLER } from './handler'
 import type { HandlerDefinition } from './handler'
 import { bodyText } from './request'
@@ -75,6 +75,20 @@ function bytesToBase64(value: Uint8Array): string {
   return btoa(binary)
 }
 
+/** The recorded headers as a reply takes them. A repeated one keeps each of its values. */
+function replayedHeaders(recorded: readonly { name: string; value: string }[]) {
+  const headers: Record<string, string> = {}
+  for (const { name, value } of recorded) {
+    const key = name.toLowerCase()
+    if (/^(content-length|content-encoding|transfer-encoding)$/.test(key)) continue
+    const before = headers[key]
+    // Cookies are the exception to the comma: a transport splits them on newlines.
+    const separator = key === 'set-cookie' ? '\n' : ', '
+    headers[key] = before === undefined ? value : `${before}${separator}${value}`
+  }
+  return headers
+}
+
 /**
  * Compiles a HAR into handlers. Repeated requests replay in recorded order: each
  * entry answers once, and the last one for a URL keeps answering.
@@ -101,15 +115,15 @@ export function harHandlers(har: Har, options?: FromHarOptions): HandlerDefiniti
         : content.encoding === 'base64'
           ? base64ToBytes(content.text)
           : content.text
-    const headers = Object.fromEntries(
-      entry.response.headers
-        .filter(({ name }) => !/^(content-length|content-encoding|transfer-encoding)$/i.test(name))
-        .map(({ name, value }) => [name.toLowerCase(), value]),
-    )
-    const recorded = reply(body, content.mimeType || undefined, {
-      status: entry.response.status,
-      headers,
-    })
+    const { status } = entry.response
+    // A browser records 0 for a request that got no response.
+    const recorded =
+      status === 0
+        ? networkError()
+        : reply(body, content.mimeType || undefined, {
+            status,
+            headers: replayedHeaders(entry.response.headers),
+          })
     const predicates =
       options?.match === 'url+body'
         ? [

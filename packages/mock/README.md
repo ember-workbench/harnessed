@@ -1,6 +1,6 @@
 # @harnessed-ts/mock
 
-API mocking for [harnessed](https://github.com/joegaudet/harnessed): one handler
+API mocking for [harnessed](https://github.com/ember-workbench/harnessed): one handler
 model and one set of response builders, and an adapter per test runner. The same
 mocks run under Testing Library, Playwright, Ember, Cypress, WebdriverIO, Vitest
 browser mode, Puppeteer, TestCafe and Storybook, held to one conformance catalog.
@@ -46,6 +46,6 @@ A driver outside this repo registers a `MockTransport` with
 `registerMockTransport(driverId, transport)`; `@harnessed-ts/mock/in-page` and
 `@harnessed-ts/mock/remote-page` hold the two shared implementations.
 
-Full guide: [Mocking APIs](https://github.com/joegaudet/harnessed#mocking-apis).
+Full guide: [Mocking APIs](https://github.com/ember-workbench/harnessed#mocking-apis).
 
 MIT © Joe Gaudet, Jay Seo

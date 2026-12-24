@@ -1,5 +1,35 @@
 # @harnessed-ts/playwright
 
+## 0.14.0
+
+### Minor Changes
+
+- 90d63f9: Compare a screen with its design. `import '@harnessed-ts/playwright/design'` adds
+  `expect(harness).toMatchDesign(ref)` and `harness.should.matchDesign(ref)`. The design is an HTML
+  page with `data-region` parts. Each region must be in the same place, at the same size, with the
+  same text, and its pixels may differ by at most 1%. The design, the screen and the diff go into
+  the Playwright report. `toBeInState` and `should.inState` read the state of a machine from
+  `data-machine` and `data-state`. `@harnessed-ts/should` gets `TargetExtensions`, the interface that
+  other packages augment to add a terminal.
+
+### Patch Changes
+
+- 2bddb93: Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+- Updated dependencies [90d63f9]
+- Updated dependencies [2bddb93]
+  - @harnessed-ts/should@0.14.0
+  - @harnessed-ts/core@0.14.0
+  - @harnessed-ts/gherkin@0.14.0
+  - @harnessed-ts/mock@0.14.0
+
+## 0.13.2
+
+### Patch Changes
+
+- @harnessed-ts/core@0.13.2
+  - @harnessed-ts/gherkin@0.13.2
+  - @harnessed-ts/mock@0.13.2
+
 ## 0.13.1
 
 ### Patch Changes

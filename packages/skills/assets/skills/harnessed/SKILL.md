@@ -88,6 +88,23 @@ await form.should.not.be.absent() // the host of the harness
 
 See https://ember-workbench.dev/harnessed/guide/writing-harnesses/should-assertions.
 
+## Compare a screen with its design (Playwright)
+
+```ts
+import '@harnessed-ts/playwright/design'
+
+await card.should.matchDesign('ui/checkout.html#pay=declined', { mask: ['orderNumber'] })
+await card.should.be.inState('declined')
+```
+
+- The design is an HTML page with `data-region` parts. Each region must be in the same place, at
+  the same size, with the same text. Its pixels may differ by at most 1%.
+- Mask a region whose text changes in each run (a date, a number). Do not raise the threshold to
+  make a test pass: correct the screen, or correct the design.
+- When the app has no `data-region`, map the region to a child harness: `{ regions: { notice: card.notice } }`.
+
+See https://ember-workbench.dev/harnessed/guide/writing-harnesses/design-matching.
+
 ## Rules for a test
 
 - If a component has a harness, use it. Do not use `find`, `click`, `fillIn`, `querySelector`, qunit-dom, `screen.getByRole` or `page.locator` for something that a harness covers.

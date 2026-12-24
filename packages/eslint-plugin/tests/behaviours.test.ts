@@ -437,6 +437,25 @@ describe('harness-public-surface', () => {
         ],
       },
       {
+        name: 'a field seen through satisfies, a non-null mark or a logical expression',
+        filename: HARNESS,
+        code: `class H extends ComponentHarness {
+          total = this.self!
+          first = this.self satisfies Foo
+          either = this.fallback || this.self
+          shown(): SVGPathElement { return this.self }
+          lead(): pw.Locator { throw new Error('none') }
+        }`,
+        errors: [
+          { messageId: 'publicElementField', data: { name: 'total' } },
+          { messageId: 'publicElementField', data: { name: 'first' } },
+          { messageId: 'publicElementField', data: { name: 'either' } },
+          { messageId: 'elementReturnType', data: { method: 'shown', type: 'SVGPathElement' } },
+          { messageId: 'returnsElement', data: { method: 'shown' } },
+          { messageId: 'elementReturnType', data: { method: 'lead', type: 'Locator' } },
+        ],
+      },
+      {
         name: 'an arrow-function field is a method',
         filename: HARNESS,
         code: `class H extends ComponentHarness {

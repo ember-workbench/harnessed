@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/storybook",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Harnesses in Storybook: drive play() functions through a harness, and open stories as fixtures from any runner that can navigate. React and Ember.",
   "keywords": [
     "testing",
@@ -23,11 +23,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/harnessed.git",
+    "url": "git+https://github.com/ember-workbench/harnessed.git",
     "directory": "packages/storybook"
   },
-  "homepage": "https://github.com/joegaudet/harnessed#readme",
-  "bugs": "https://github.com/joegaudet/harnessed/issues",
+  "homepage": "https://github.com/ember-workbench/harnessed#readme",
+  "bugs": "https://github.com/ember-workbench/harnessed/issues",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

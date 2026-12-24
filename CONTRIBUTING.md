@@ -130,7 +130,7 @@ in-process driver and add it to `test-apps/playwright-frameworks`.
 `docs/site/`: one hand-written `index.html` and `site.css` on Pico.css, no build
 step. `.github/workflows/pages.yml` deploys it on every push to `main` that
 touches `docs/site/` or `docs/media/`. It also deploys the skillsaw knowledge base
-(`docs/prd/` and `docs/index.html`, see CLAUDE.md, "Plans and decisions") to
+(`docs/prd/` and `docs/index.html`, see AGENTS.md, "Plans and decisions") to
 [ember-workbench.dev/harnessed/docs](https://ember-workbench.dev/harnessed/docs/index.html).
 
 Nothing generates it from the code, so **a PR that changes anything the site

@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/mock",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "API mocking for harnessed: one handler model, response builders for every common format, and an adapter per test runner \u2014 Testing Library, Playwright, Ember, Cypress, WebdriverIO, Vitest browser, Puppeteer, TestCafe and Storybook.",
   "keywords": [
     "testing",
@@ -24,11 +24,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/harnessed.git",
+    "url": "git+https://github.com/ember-workbench/harnessed.git",
     "directory": "packages/mock"
   },
-  "homepage": "https://github.com/joegaudet/harnessed#readme",
-  "bugs": "https://github.com/joegaudet/harnessed/issues",
+  "homepage": "https://github.com/ember-workbench/harnessed#readme",
+  "bugs": "https://github.com/ember-workbench/harnessed/issues",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

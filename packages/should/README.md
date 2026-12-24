@@ -1,6 +1,6 @@
 # @harnessed-ts/should
 
-Should-style assertions for [harnessed](https://github.com/joegaudet/harnessed#readme)
+Should-style assertions for [harnessed](https://github.com/ember-workbench/harnessed#readme)
 harnesses, under every runner: Vitest, Playwright, Cypress, WebdriverIO,
 Nightwatch, Puppeteer, TestCafe, node:test, Bun, and Ember's QUnit and Mocha.
 

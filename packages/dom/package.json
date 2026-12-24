@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/dom",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Testing Library / jsdom driver for @harnessed-ts/core. Framework-agnostic — no React dependency.",
   "keywords": [
     "testing",
@@ -22,11 +22,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/harnessed.git",
+    "url": "git+https://github.com/ember-workbench/harnessed.git",
     "directory": "packages/dom"
   },
-  "homepage": "https://github.com/joegaudet/harnessed#readme",
-  "bugs": "https://github.com/joegaudet/harnessed/issues",
+  "homepage": "https://github.com/ember-workbench/harnessed#readme",
+  "bugs": "https://github.com/ember-workbench/harnessed/issues",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

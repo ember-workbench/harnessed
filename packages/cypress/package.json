@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/cypress",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Cypress driver for @harnessed-ts/core: a cy.harness() bridge that runs harnesses against the app under test, in e2e and component tests.",
   "keywords": [
     "testing",
@@ -23,11 +23,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/harnessed.git",
+    "url": "git+https://github.com/ember-workbench/harnessed.git",
     "directory": "packages/cypress"
   },
-  "homepage": "https://github.com/joegaudet/harnessed#readme",
-  "bugs": "https://github.com/joegaudet/harnessed/issues",
+  "homepage": "https://github.com/ember-workbench/harnessed#readme",
+  "bugs": "https://github.com/ember-workbench/harnessed/issues",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

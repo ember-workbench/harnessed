@@ -64,4 +64,31 @@ describe('messageOf', () => {
     expect(messageOf({ errMsg: 'two' })).toBe('two')
     expect(messageOf(undefined)).toBe('')
   })
+
+  it('says only that TestCafe failed when there is nothing to go on', () => {
+    expect(toError(undefined).message).toBe('harnessed: TestCafe failed.')
+    expect(toError(null, 'read testId(a)').message).toBe(
+      'harnessed: TestCafe could not read testId(a).',
+    )
+  })
+
+  it('names the first line of an error the page raised', () => {
+    const error = toError({ code: 'E24', errStack: 'TypeError: boom\n    at page.js:1' }, 'act')
+    expect(error.message).toBe(
+      'harnessed: TestCafe could not act: nothing matches it (TestCafe error E24): the page raised TypeError: boom.',
+    )
+  })
+
+  it('leaves out a blank reason, and keeps one for a known code only', () => {
+    expect(toError({ code: 'E24', reason: '   ' }, 'act').message).toBe(
+      'harnessed: TestCafe could not act: nothing matches it (TestCafe error E24).',
+    )
+    expect(toError({ code: 'E999', reason: 'why' }, 'act').message).toBe(
+      'harnessed: TestCafe could not act (TestCafe error E999).',
+    )
+  })
+
+  it('reports a failure that has no code', () => {
+    expect(toError({ reason: 'why' }, 'act').message).toBe('harnessed: TestCafe could not act.')
+  })
 })

@@ -16,6 +16,7 @@ import {
   isVisibleInLayout,
   resolveAll,
   resolveOne,
+  userEventKeys,
 } from '@harnessed-ts/resolve'
 import { waitFor as waitForCondition } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
@@ -40,9 +41,9 @@ function userFor(element: Element): UserEvent {
   return user
 }
 
-/** Playwright key names such as `Enter` map onto user-event's `{Enter}` syntax. */
+/** A Playwright key or chord in user-event's `keyboard()` syntax. */
 function toKeyboardInput(key: string): string {
-  return key.length === 1 ? key : `{${key}}`
+  return userEventKeys(key, globalThis.navigator?.platform ?? '')
 }
 
 /**

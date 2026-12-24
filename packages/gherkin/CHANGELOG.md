@@ -1,5 +1,23 @@
 # @harnessed-ts/gherkin
 
+## 0.14.0
+
+### Patch Changes
+
+- 2bddb93: Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+- Updated dependencies [2bddb93]
+  - @harnessed-ts/core@0.14.0
+  - @harnessed-ts/mock@0.14.0
+  - @harnessed-ts/nightwatch@0.14.0
+
+## 0.13.2
+
+### Patch Changes
+
+- @harnessed-ts/core@0.13.2
+  - @harnessed-ts/mock@0.13.2
+  - @harnessed-ts/nightwatch@0.13.2
+
 ## 0.13.1
 
 ### Patch Changes

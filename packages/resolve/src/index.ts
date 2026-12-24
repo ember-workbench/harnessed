@@ -10,6 +10,7 @@ export {
   resolveScopeNow,
 } from './resolve'
 export { isVisibleInLayout } from './visible'
+export { userEventKeys } from './keys'
 export { boundingBoxOf, boxInOwnDocument, frameOrigin } from './box'
 export type { Point } from './box'
 export { fileInputOf } from './files'

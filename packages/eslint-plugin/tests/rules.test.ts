@@ -683,6 +683,12 @@ describe('no-raw-locator-in-test', () => {
         errors: [{ messageId: 'raw' }, { messageId: 'raw' }],
       },
       {
+        name: '@vue/test-utils: a wrapper from an awaited shallowMount()',
+        filename: '/repo/tests/Cart.test.ts',
+        code: `import { shallowMount } from '@vue/test-utils'\nconst wrapper = await shallowMount(Cart); wrapper.findAll('li')`,
+        errors: [{ messageId: 'raw' }],
+      },
+      {
         name: 'Vitest browser mode: page.getByRole from vitest/browser',
         filename: '/repo/tests/form.browser.test.tsx',
         code: `import { page } from 'vitest/browser'\npage.getByRole('button')`,

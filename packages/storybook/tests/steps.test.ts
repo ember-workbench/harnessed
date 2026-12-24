@@ -193,6 +193,70 @@ describe('stepLabel', () => {
     )
   })
 
+  it.each<[string, (...args: never[]) => unknown]>([
+    [
+      'an object default',
+      async (email: string, password: string, options = {}) => [email, password, options],
+    ],
+    [
+      'an array default',
+      async (email: string, password: string, tags = [1, 2]) => [email, password, tags],
+    ],
+    [
+      'a call with a comma',
+      async (email = String([1, 2].join(',')), password: string) => [email, password],
+    ],
+    ['a string with a bracket', async (email = 'a)b,', password: string) => [email, password]],
+    [
+      'a destructured parameter',
+      async ({ length }: string, password: string) => [length, password],
+    ],
+  ])('redacts a positional secret next to %s', (_, method) => {
+    expect(stepLabel('FormHarness', method, ['ada', 'hunter2'], 'signIn')).toBe(
+      'FormHarness.signIn("ada", "•••")',
+    )
+  })
+
+  it('redacts each argument of a rest parameter whose name looks secret', () => {
+    const method = async (id: string, ...tokens: string[]) => [id, tokens]
+    expect(stepLabel('ApiHarness', method, ['42', 'a', 'b'], 'connect')).toBe(
+      'ApiHarness.connect("42", "•••", "•••")',
+    )
+  })
+
+  it('reads the parameter of an arrow function without parentheses', () => {
+    const method = (0, eval)('async token => { await fetch(String(1), token) }')
+    expect(stepLabel('ApiHarness', method, ['a'], 'connect')).toBe('ApiHarness.connect("•••")')
+  })
+
+  it('ignores a comment between the parameters', () => {
+    const method = (0, eval)('(async function (id /* a, b: ) */, password) {})')
+    expect(stepLabel('ApiHarness', method, ['42', 'a'], 'connect')).toBe(
+      'ApiHarness.connect("42", "•••")',
+    )
+  })
+
+  it('names an argument that JSON cannot hold', () => {
+    const circular: { self?: unknown } = {}
+    circular.self = circular
+    const method = async (value: unknown) => value
+    expect(stepLabel('FormHarness', method, [10n], 'pick')).toBe('FormHarness.pick(10)')
+    expect(stepLabel('FormHarness', method, [circular], 'pick')).toBe(
+      'FormHarness.pick([object Object])',
+    )
+  })
+
+  it.each([
+    [undefined, 'undefined'],
+    [null, 'null'],
+    [Symbol('s'), 'Symbol(s)'],
+    [() => 1, 'ƒ'],
+    [{ list: 'x'.repeat(60) }, `{"list":"${'x'.repeat(31)}…`],
+  ])('shows %s as %s', (value, shown) => {
+    const method = async (value: unknown) => value
+    expect(stepLabel('FormHarness', method, [value], 'pick')).toBe(`FormHarness.pick(${shown})`)
+  })
+
   it('truncates long arguments', () => {
     const label = stepLabel('FormHarness', FormHarness.prototype.fillName, ['x'.repeat(200)])
     expect(label.length).toBeLessThan(80)

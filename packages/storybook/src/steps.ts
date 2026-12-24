@@ -98,8 +98,10 @@ export function stepLabel(
   name: string = method.name,
 ): string {
   const params = parameterNames(method)
+  const last = params.at(-1) ?? ''
+  const rest = last.startsWith('...') ? last : ''
   const shown = args.map((arg, index) =>
-    isSecret(params[index] ?? '') ? JSON.stringify(REDACTED) : formatArg(arg),
+    isSecret(params[index] ?? rest) ? JSON.stringify(REDACTED) : formatArg(arg),
   )
   return `${className}.${name}(${shown.join(', ')})`
 }
@@ -114,14 +116,56 @@ function formatArg(arg: unknown): string {
   if (typeof arg === 'string') {
     return JSON.stringify(arg.length > MAX_ARG ? `${arg.slice(0, MAX_ARG)}…` : arg)
   }
-  const json =
-    JSON.stringify(arg, (key, value: unknown) => (isSecret(key) ? REDACTED : value)) ?? String(arg)
+  const json = toJson(arg)
   return json.length > MAX_ARG ? `${json.slice(0, MAX_ARG)}…` : json
 }
 
-/** Plain parameter names from the source; none when they are destructured. */
+/** JSON with each secret masked. A bigint or a circular object has none, and must not fail the step. */
+function toJson(arg: unknown): string {
+  try {
+    return (
+      JSON.stringify(arg, (key, value: unknown) => (isSecret(key) ? REDACTED : value)) ??
+      String(arg)
+    )
+  } catch {
+    return typeof arg === 'bigint' ? String(arg) : Object.prototype.toString.call(arg)
+  }
+}
+
+const COMMENT = /\/\*.*?\*\/|\/\/[^\n]*/gs
+// A comment, a string, a bracket or a comma: what can separate or hide a parameter.
+const TOKEN = /\/\*.*?\*\/|\/\/[^\n]*|(["'`])(?:\\.|(?!\1)[^\\])*\1|[()[\]{},]/gs
+
+/** Parameter names from the source. A destructured parameter has an empty name. */
 function parameterNames(method: (...args: never[]) => unknown): string[] {
-  const list = /\(([^)]*)\)/.exec(Function.prototype.toString.call(method))?.[1] ?? ''
-  if (/[{[]/.test(list)) return []
-  return list.split(',').map(param => param.replace(/[=:].*$/s, '').trim())
+  const source = Function.prototype.toString.call(method)
+  const bare = /^async\s+([\w$]+)\s*=>/.exec(source)?.[1]
+  if (bare !== undefined) return [bare]
+  return parameterSources(source.slice(source.indexOf('(') + 1)).map(param => {
+    const text = param.replace(COMMENT, '').trim()
+    return /^[{[]/.test(text) ? '' : text.replace(/[=:].*$/s, '').trim()
+  })
+}
+
+/** The source of each parameter, from the text after the `(` that opens the list. */
+function parameterSources(source: string): string[] {
+  const params: string[] = []
+  let start = 0
+  for (const { 0: token, index } of outerTokens(source)) {
+    if (token !== ',' && token !== ')') continue
+    params.push(source.slice(start, index))
+    start = index + 1
+    if (token === ')') break
+  }
+  return params
+}
+
+/** The tokens that no bracket holds. */
+function* outerTokens(source: string): Generator<RegExpExecArray> {
+  let depth = 0
+  for (const match of source.matchAll(TOKEN)) {
+    if ('([{'.includes(match[0])) depth += 1
+    else if (depth === 0) yield match
+    else if (')]}'.includes(match[0])) depth -= 1
+  }
 }

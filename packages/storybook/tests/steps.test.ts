@@ -257,6 +257,12 @@ describe('stepLabel', () => {
     expect(stepLabel('FormHarness', method, [value], 'pick')).toBe(`FormHarness.pick(${shown})`)
   })
 
+  it('names a harness argument by its class', () => {
+    const row = new RowHarness(dom({ user: userEvent.setup() }))
+    const method = async (value: unknown) => value
+    expect(stepLabel('FormHarness', method, [row], 'pick')).toBe('FormHarness.pick(RowHarness)')
+  })
+
   it('truncates long arguments', () => {
     const label = stepLabel('FormHarness', FormHarness.prototype.fillName, ['x'.repeat(200)])
     expect(label.length).toBeLessThan(80)

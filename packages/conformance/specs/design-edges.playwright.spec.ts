@@ -104,6 +104,17 @@ test('a name that two elements have is one region', async ({ page }) => {
   expect((await compare(page, twice, twice)).regions.map(r => r.name)).toEqual(['a'])
 })
 
+test('a long ref is cut in the attachment names, which the HTML report uses as file names', async ({
+  page,
+}, info) => {
+  const { ref } = await compare(page, region('a'), region('a'))
+  expect(ref.length).toBeGreaterThan(200)
+  expect(info.attachments.map(a => a.name)).toEqual(
+    ['design', 'actual', 'diff', 'design-match'].map(kind => `${kind}: ${ref.slice(0, 100)}…`),
+  )
+  expect(JSON.parse(String(info.attachments[3]!.body))).toMatchObject({ ref })
+})
+
 test('a folder on a Windows drive is a path, not a URL', () => {
   expect(resolveDesign('a.html', 'C:/designs', 'http://localhost/')).toMatch(/^file:\/\/.*a\.html$/)
 })

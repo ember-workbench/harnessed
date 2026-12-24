@@ -426,6 +426,13 @@ export async function compareDesign(
   }
 }
 
+/**
+ * The HTML report uses the end of an attachment name as a file extension. A `data:`
+ * URL of a few hundred characters makes a file name that the disk refuses, and the
+ * whole report fails.
+ */
+const LONGEST_NAME = 100
+
 /** Adds the images and the JSON record to the running test. Outside a test, it does nothing. */
 async function attach(result: DesignResult): Promise<void> {
   let info: ReturnType<typeof test.info>
@@ -435,10 +442,12 @@ async function attach(result: DesignResult): Promise<void> {
     return
   }
   const { images, ...record } = result
-  await info.attach(`design: ${result.ref}`, { body: images.design, contentType: 'image/png' })
-  await info.attach(`actual: ${result.ref}`, { body: images.actual, contentType: 'image/png' })
-  await info.attach(`diff: ${result.ref}`, { body: images.diff, contentType: 'image/png' })
-  await info.attach(`design-match: ${result.ref}`, {
+  const name =
+    result.ref.length > LONGEST_NAME ? `${result.ref.slice(0, LONGEST_NAME)}…` : result.ref
+  await info.attach(`design: ${name}`, { body: images.design, contentType: 'image/png' })
+  await info.attach(`actual: ${name}`, { body: images.actual, contentType: 'image/png' })
+  await info.attach(`diff: ${name}`, { body: images.diff, contentType: 'image/png' })
+  await info.attach(`design-match: ${name}`, {
     body: JSON.stringify(record, null, 2),
     contentType: 'application/json',
   })

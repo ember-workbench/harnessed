@@ -27,7 +27,7 @@
     "@harnessed-ts/cypress": "workspace:*",
     "@harnessed-ts/dom": "workspace:*",
     "@harnessed-ts/playwright": "workspace:*",
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.66.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",

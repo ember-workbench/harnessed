@@ -89,6 +89,19 @@ describe('detectRunners: monorepos', () => {
     expect(detectRunners(root)).toEqual(['cypress', 'puppeteer'])
   })
 
+  it('reads past comments, blank lines and other keys of a pnpm-workspace.yaml', () => {
+    const root = repo({
+      'package.json': pkg({}),
+      'pnpm-workspace.yaml':
+        'catalog:\r\n  - before\r\npackages :\r\n# all\r\n\r\n  # apps\r\n  - web\r\n    note\r\n  - ui\r\nafter: 1\r\n  - last\r\n',
+      'before/package.json': pkg({ testcafe: '*' }),
+      'web/package.json': pkg({ cypress: '*' }),
+      'ui/package.json': pkg({ puppeteer: '*' }),
+      'last/package.json': pkg({ nightwatch: '*' }),
+    })
+    expect(detectRunners(root)).toEqual(['cypress', 'puppeteer'])
+  })
+
   it('reads a pnpm-workspace.yaml whose list is on one line', () => {
     const root = repo({
       'package.json': pkg({ prettier: '^3.0.0' }),

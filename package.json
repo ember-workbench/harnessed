@@ -21,7 +21,7 @@
     "build": "pnpm run clean && tsc --build --force && pnpm -r --filter './packages/*' run build",
     "typecheck": "tsc --build && pnpm typecheck:tools",
     "typecheck:tools": "tsc -p tsconfig.tools.json",
-    "typecheck:packages": "tsc --build packages/core packages/config packages/resolve packages/dom packages/vitest-browser packages/playwright packages/testcafe packages/cypress packages/webdriverio packages/nightwatch packages/puppeteer packages/page packages/mock packages/gherkin packages/ember packages/angular packages/chai packages/should packages/qunit packages/route packages/storybook packages/eslint-plugin packages/claude",
+    "typecheck:packages": "tsc --build packages/core packages/config packages/resolve packages/dom packages/vitest-browser packages/playwright packages/testcafe packages/cypress packages/webdriverio packages/nightwatch packages/puppeteer packages/page packages/mock packages/gherkin packages/ember packages/angular packages/chai packages/should packages/qunit packages/route packages/storybook packages/eslint-plugin packages/claude packages/skills",
     "lint": "pnpm --filter @harnessed-ts/eslint-plugin build && eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -31,11 +31,11 @@
     "guide:start": "pnpm --filter docs-app start",
     "test:dom": "pnpm --filter conformance test:dom",
     "test:playwright": "pnpm --filter conformance test:playwright",
-    "release": "pnpm build && node scripts/publish.mjs",
+    "release": "pnpm build && node scripts/release-kit/publish.mjs",
     "test:rules": "pnpm --filter @harnessed-ts/eslint-plugin test",
     "clean": "pnpm -r --filter './packages/*' run clean && rm -rf tsconfig.tsbuildinfo",
     "test:scripts": "node --test scripts/*.test.mjs",
-    "test:units": "pnpm test:scripts && pnpm --filter @harnessed-ts/core --filter @harnessed-ts/mock --filter @harnessed-ts/resolve --filter @harnessed-ts/chai --filter @harnessed-ts/should --filter @harnessed-ts/qunit --filter @harnessed-ts/testcafe --filter @harnessed-ts/nightwatch --filter @harnessed-ts/gherkin --filter @harnessed-ts/claude --filter @harnessed-ts/storybook test"
+    "test:units": "pnpm test:scripts && pnpm --filter @harnessed-ts/core --filter @harnessed-ts/mock --filter @harnessed-ts/resolve --filter @harnessed-ts/chai --filter @harnessed-ts/should --filter @harnessed-ts/qunit --filter @harnessed-ts/testcafe --filter @harnessed-ts/nightwatch --filter @harnessed-ts/gherkin --filter @harnessed-ts/claude --filter @harnessed-ts/skills --filter @harnessed-ts/storybook test"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

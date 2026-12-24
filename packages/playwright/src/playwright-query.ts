@@ -27,6 +27,15 @@ export class PlaywrightQuery extends Query {
   }
 
   /**
+   * The Page and the Locator behind this query, for the Playwright-only features
+   * that need them: `matchDesign` takes screenshots. Not for steps: put a raw
+   * locator in a harness, not in a test.
+   */
+  get playwright(): { readonly page: Page; readonly locator: Locator } {
+    return { page: this.page, locator: this.locator }
+  }
+
+  /**
    * Runs an operation, restating a strict-mode violation in the shared wording.
    *
    * Playwright raises its own strict violation at selector-resolution time rather

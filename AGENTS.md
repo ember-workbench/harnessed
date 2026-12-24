@@ -3,6 +3,10 @@
 Contributor guide: [CONTRIBUTING.md](CONTRIBUTING.md). Gates are in its "The gate"
 section; run them, don't assume them.
 
+## Skillsaw
+
+When working in this repository, use the Skillsaw skills that apply to your task.
+
 ## Keep the website in sync
 
 The marketing site at `docs/site/` is hand-written HTML, not generated. When a
@@ -14,7 +18,7 @@ tick the Website box in the PR template.
 ## Plans and decisions
 
 The feature plans are skillsaw pages: one HTML file for each plan in `docs/prd/`, and the HTML
-is the source. They are on the site at https://joegaudet.com/harnessed/docs/index.html, the
+is the source. They are on the site at https://ember-workbench.dev/harnessed/docs/index.html, the
 knowledge base. Do not write a new plan or ADR in Markdown.
 
 - To change a plan: edit the section of its page, add a row to its changelog, then run

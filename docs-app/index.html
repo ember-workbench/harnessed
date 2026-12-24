@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      if (location.hostname === 'joegaudet.com')
+        location.replace(
+          'https://ember-workbench.dev/harnessed' +
+            location.pathname.slice(10) +
+            location.search +
+            location.hash,
+        )
+    </script>
     <meta charset="utf-8" />
     <title>harnessed guide</title>
     <meta

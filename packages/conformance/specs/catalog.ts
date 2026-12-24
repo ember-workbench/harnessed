@@ -922,8 +922,10 @@ export const specs: Spec[] = [
   {
     name: 'should: without retryAssertions, an assertion checks once',
     async run(ctx) {
-      await withConfig({ retryAssertions: false }, async () => {
-        const form = new LoginFormHarness(await ctx.show('login-late-duplicates'))
+      // The login view never shows the late nodes, so no slow driver can make the check pass. A
+      // retry would wait the 5s timeout, and the time check below would see it.
+      await withConfig({ retryAssertions: false, defaultTimeout: 5_000 }, async () => {
+        const form = new LoginFormHarness(await ctx.show('login'))
         const started = Date.now()
         await assert.rejects(() => form.lateCount.should.equal(2), /but it was 0/)
         assert.ok(Date.now() - started < IMMEDIATE_MS, 'a single check answers immediately')

@@ -21,6 +21,7 @@ export const DEFAULT_RUNTIME_CONFIG: Readonly<RuntimeConfig> = Object.freeze({
 import type { RuntimeConfig } from './config'
 import type { HarnessOptions } from './host-meta'
 import type { BeforeNavigate, Navigation, QueryFactory } from './registry'
+import type { Renderer } from './render'
 import type { AssertionReporter, HarnessWrapper, ShouldFactory } from './should'
 
 const SLOT = Symbol.for('harnessed.globals.v1')
@@ -30,6 +31,10 @@ export interface HarnessedGlobals {
   navigations: Map<string, Navigation>
   /** Run, in order, before a page navigates. See `registerBeforeNavigate`. */
   beforeNavigate: Map<string, BeforeNavigate>
+  /** Render adapters, by id. See `registerRenderer`. */
+  renderers: Map<string, Renderer>
+  /** The renderer `Harness.render()` uses when the call names none. */
+  defaultRenderer?: string | undefined
   hostMeta: WeakMap<object, HarnessOptions>
   /** Overrides applied by `configure()`, and the merged view readers get. */
   overrides: Partial<RuntimeConfig>
@@ -54,6 +59,7 @@ export function globals(): HarnessedGlobals {
       drivers: new Map(),
       navigations: new Map(),
       beforeNavigate: new Map(),
+      renderers: new Map(),
       hostMeta: new WeakMap(),
       overrides: {},
       merged: DEFAULT_RUNTIME_CONFIG,
@@ -64,5 +70,6 @@ export function globals(): HarnessedGlobals {
   // existed; sharing state across copies is the slot's whole job, so tolerate it.
   slot.navigations ??= new Map()
   slot.beforeNavigate ??= new Map()
+  slot.renderers ??= new Map()
   return slot
 }

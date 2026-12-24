@@ -1,6 +1,6 @@
 # @harnessed-ts/should
 
-Should-style assertions for [harnessed](https://github.com/joegaudet/harnessed#readme)
+Should-style assertions for [harnessed](https://github.com/ember-workbench/harnessed#readme)
 harnesses, under every runner: Vitest, Playwright, Cypress, WebdriverIO,
 Nightwatch, Puppeteer, TestCafe, node:test, Bun, and Ember's QUnit and Mocha.
 
@@ -52,6 +52,6 @@ from `@harnessed-ts/core`), an assertion reads again until it passes or
 `defaultTimeout` runs out. `@harnessed-ts/cypress/support` turns it on, to match
 Cypress's own `.should`.
 
-The [guide](https://joegaudet.com/harnessed/guide/) covers it under Writing harnesses → Should assertions.
+The [guide](https://ember-workbench.dev/harnessed/guide/) covers it under Writing harnesses → Should assertions.
 
 MIT © Joe Gaudet, Jay Seo

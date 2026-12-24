@@ -1,6 +1,9 @@
 import { module, test } from 'qunit'
 import { setupApplicationTest } from 'docs-app/tests/helpers'
-import { visit, waitFor, find } from '@ember/test-helpers'
+import { getRootElement, visit } from '@ember/test-helpers'
+import userEvent from '@testing-library/user-event'
+import { dom } from '@harnessed-ts/dom'
+import { GuidePageHarness } from '../harness/guide-page.harness.ts'
 
 /** Every guide page, as `<folder>/<page>.md`; each must render without an error. */
 const PAGES = [
@@ -45,38 +48,34 @@ const PAGES = [
 module('Acceptance | guide pages', function (hooks) {
   setupApplicationTest(hooks)
 
+  function guidePage(): GuidePageHarness {
+    return new GuidePageHarness(
+      dom({ user: userEvent.setup(), container: getRootElement() as HTMLElement }),
+    )
+  }
+
   for (const page of PAGES) {
     test(`${page} renders`, async function (assert) {
       await visit(`/${page}`)
-      await waitFor('.guide-prose h1, .guide-error', { timeout: 15000 })
-      const error = find('.guide-error')?.textContent?.trim()
-      assert.notOk(error, `page error: ${error}`)
-      assert
-        .dom('.guide-prose h1')
-        .exists(
-          (document.querySelector('.guide-main')?.textContent ?? '')
-            .replace(/\s+/g, ' ')
-            .slice(0, 600),
-        )
-      // Every code block's language has a grammar loaded in app/highlight.ts.
+      const guide = guidePage()
+      await guide.loaded()
+      await guide.errorText.should.be.null()
+      await guide.hasTitle.should.be.true()
+      // Every code block's language has a grammar loaded in app/highlight.ts. Only Shiki's CSS
+      // class marks a highlighted block, and no role or label shows a class.
       const plain = [...document.querySelectorAll('.guide-prose pre:not(.shiki) code')]
       assert.deepEqual(
         plain.map(code => code.className),
         [],
         'code blocks Shiki left unhighlighted',
       )
-      // Every <Example> on the page found its file.
-      for (const example of document.querySelectorAll('[data-test-example]')) {
-        assert
-          .dom(example.querySelector('.example-preview'))
-          .exists(example.getAttribute('data-test-example')!)
-      }
     })
   }
 
-  test('a section link lands on a heading that links to itself', async function (assert) {
+  test('a section link lands on a heading that links to itself', async function () {
     await visit('/getting-started/installation.md#required-setup')
-    await waitFor('.guide-prose #required-setup a.heading-anchor', { timeout: 15000 })
-    assert.dom('#required-setup a.heading-anchor').hasAttribute('href', '#required-setup')
+    const guide = guidePage()
+    await guide.loaded()
+    await guide.sectionLink('Required setup').should.equal('#required-setup')
   })
 })

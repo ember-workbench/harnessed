@@ -4,8 +4,8 @@
   "holders": ["Jay Seo"],
   "links": [
     ["Guide", "guide/"],
-    ["GitHub", "https://github.com/joegaudet/harnessed"],
-    ["Contributing", "https://github.com/joegaudet/harnessed/blob/main/CONTRIBUTING.md"]
+    ["GitHub", "https://github.com/ember-workbench/harnessed"],
+    ["Contributing", "https://github.com/ember-workbench/harnessed/blob/main/CONTRIBUTING.md"]
   ],
   "targets": [
     {
@@ -16,7 +16,7 @@
     {
       "type": "gts",
       "file": "docs-app/app/components/workbench-footer.gts",
-      "base": "https://joegaudet.com/harnessed/",
+      "base": "https://ember-workbench.dev/harnessed/",
       "css": "docs-app/app/styles/workbench-footer.css"
     }
   ]

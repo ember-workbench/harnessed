@@ -10,20 +10,21 @@ import { GreeterHarness } from '../harness/greeter.harness.ts'
 module('Integration | modifier | react-island', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the same harness drives a React component mounted in Ember', async function (assert) {
+  test('the same harness drives a React component mounted in Ember', async function () {
     await render(<template><div {{reactIsland Greeter}}></div></template>)
 
     const greeter = new GreeterHarness(dom({ user: userEvent.setup(), container: getRootElement() as HTMLElement }))
 
-    assert.strictEqual(await greeter.greet('Ada'), 'Hi Ada')
+    await greeter.greet('Ada').should.equal('Hi Ada')
   })
 
-  test('unmounts the React root when Ember tears the element down', async function (assert) {
+  test('unmounts the React root when Ember tears the element down', async function () {
     await render(<template><div {{reactIsland Greeter}}></div></template>)
-    assert.dom('[data-testid="greeter"]').exists()
+    const greeter = new GreeterHarness(dom({ user: userEvent.setup(), container: getRootElement() as HTMLElement }))
+    await greeter.should.not.be.absent()
 
     await clearRender()
 
-    assert.dom('[data-testid="greeter"]').doesNotExist()
+    await greeter.should.be.absent()
   })
 })

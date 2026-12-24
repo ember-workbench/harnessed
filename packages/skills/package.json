@@ -1,0 +1,66 @@
+{
+  "name": "@harnessed-ts/skills",
+  "version": "0.14.0",
+  "description": "Installs the harnessed agent skill, which tells a coding agent how to test with harnesses and should matchers, into the .claude/ directory of a repo.",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "agent",
+    "skill",
+    "testing",
+    "harness"
+  ],
+  "license": "MIT",
+  "contributors": [
+    {
+      "name": "Joe Gaudet",
+      "url": "https://github.com/joegaudet"
+    },
+    {
+      "name": "Jay Seo",
+      "url": "https://github.com/jayseo5953"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ember-workbench/harnessed.git",
+    "directory": "packages/skills"
+  },
+  "homepage": "https://ember-workbench.dev/harnessed/",
+  "bugs": "https://github.com/ember-workbench/harnessed/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "harnessed-skills": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "vitest": "^5.0.3"
+  }
+}

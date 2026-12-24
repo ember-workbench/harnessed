@@ -24,6 +24,7 @@
     { "path": "./packages/storybook" },
     { "path": "./packages/eslint-plugin" },
     { "path": "./packages/claude" },
+    { "path": "./packages/skills" },
     { "path": "./packages/conformance" }
   ]
 }

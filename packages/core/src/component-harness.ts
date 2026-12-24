@@ -1,6 +1,8 @@
 import type { EnvConfig } from './env'
 import { emptySet } from './errors'
 import { eachOf, filterOf, lastIndex, mapOf } from './list'
+import { renderHarness } from './render'
+import type { RenderOptions } from './render'
 import { ScopedHarness } from './scoped-harness'
 import type { ScopedHarnessConstructor } from './scoped-harness'
 import { nth as withNth } from './selector'
@@ -23,6 +25,26 @@ export type ComponentHarnessConstructor<T extends ComponentHarness = ComponentHa
  * occurrences of the same host.
  */
 export abstract class ComponentHarness extends ScopedHarness {
+  /**
+   * Renders `target` with the registered renderer and returns a harness bound to
+   * it, once the host is on screen:
+   *
+   * ```ts
+   * const form = await LoginFormHarness.render(<template><LoginForm /></template>)
+   * const form = await LoginFormHarness.render(<LoginForm />)
+   * ```
+   *
+   * The same call works under every runtime that can render. The test setup
+   * registers the runtime's renderer once; see `registerRenderer`.
+   */
+  static render<T extends ComponentHarness>(
+    this: ComponentHarnessConstructor<T>,
+    target: unknown,
+    options?: RenderOptions,
+  ): Promise<T> {
+    return renderHarness(this, target, options)
+  }
+
   nth(index: number): this {
     const Ctor = this.constructor as new (env: EnvConfig, parentScope?: readonly Selector[]) => this
     // The constructor has to run: it is what re-initialises the decorated

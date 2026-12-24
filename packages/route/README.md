@@ -12,6 +12,6 @@ npm i -D @harnessed-ts/page
 import { PageHarness } from '@harnessed-ts/page'
 ```
 
-Full guide: the [harnessed README](https://github.com/joegaudet/harnessed#readme).
+Full guide: the [harnessed README](https://github.com/ember-workbench/harnessed#readme).
 
 MIT © Joe Gaudet, Jay Seo

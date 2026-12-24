@@ -4,7 +4,7 @@ import { babel } from '@rollup/plugin-babel'
 import { kolay } from 'kolay/vite'
 
 export default defineConfig({
-  // The guide is served from joegaudet.com/harnessed/guide/.
+  // The guide is served from ember-workbench.dev/harnessed/guide/.
   base: process.env.HARNESSED_GUIDE ? '/harnessed/guide/' : '/',
   plugins: [
     classicEmberSupport(),

@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/route",
-  "version": "0.11.0",
+  "version": "0.14.0",
   "description": "Deprecated shim: RouteHarness is now PageHarness in @harnessed-ts/page. Removed in the next minor.",
   "keywords": [
     "testing",
@@ -22,11 +22,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/harnessed.git",
+    "url": "git+https://github.com/ember-workbench/harnessed.git",
     "directory": "packages/route"
   },
-  "homepage": "https://github.com/joegaudet/harnessed#readme",
-  "bugs": "https://github.com/joegaudet/harnessed/issues",
+  "homepage": "https://github.com/ember-workbench/harnessed#readme",
+  "bugs": "https://github.com/ember-workbench/harnessed/issues",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

@@ -29,6 +29,9 @@
     },
     "prd/2026-11-22-harnessed-method-should": {
       "group": "feature-plans"
+    },
+    "prd/2026-12-08-harnessed-render-builder": {
+      "group": "feature-plans"
     }
   },
   "published": {},

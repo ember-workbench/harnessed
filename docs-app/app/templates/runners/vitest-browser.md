@@ -31,6 +31,17 @@ await form.signInAs('ada@example.com', 'hunter2')
 await form.error.should.be.null()
 ```
 
+To render and construct in one call, register the renderer once in the setup file. See
+[Render a harness](../writing-harnesses/rendering.md).
+
+```tsx
+import { useVitestBrowserRender } from '@harnessed-ts/vitest-browser'
+import { render } from 'vitest-browser-react'
+
+useVitestBrowserRender(render)
+const form = await LoginFormHarness.render(<LoginForm />)
+```
+
 `vitestBrowser({ container })` scopes queries to one tree. The default is `document.body`, where
 portals land.
 

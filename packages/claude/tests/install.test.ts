@@ -48,6 +48,39 @@ describe('install: re-running', () => {
   })
 })
 
+describe('install: files from an earlier version', () => {
+  it('removes the renamed route template, and keeps it in a dry run', () => {
+    const root = repo({ 'package.json': pkg({}) })
+    const stale = example(root, 'route-harness-template.ts')
+    install({ root })
+    writeFileSync(stale, '// old')
+
+    const dry = install({ root, dryRun: true })
+    expect(dry.removed).toContain(stale)
+    expect(existsSync(stale)).toBe(true)
+
+    const result = install({ root })
+    expect(result.removed).toContain(stale)
+    expect(existsSync(stale)).toBe(false)
+  })
+})
+
+describe('install: the config file', () => {
+  it('leaves an existing config alone, and rewrites it on request', () => {
+    const root = repo({ 'package.json': pkg({}) })
+    const config = join(root, 'harnessed.config.ts')
+    writeFileSync(config, '// mine')
+
+    const kept = install({ root })
+    expect(kept.skipped).toContain(config)
+    expect(read(config)).toBe('// mine')
+
+    const rewritten = install({ root, overwriteConfig: true })
+    expect(rewritten.written).toContain(config)
+    expect(read(config)).not.toBe('// mine')
+  })
+})
+
 describe('install: dry run', () => {
   it('lists the per-runner examples it would write, and writes nothing', () => {
     const root = repo({ 'package.json': pkg({ testcafe: '^3.0.0' }) })

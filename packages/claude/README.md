@@ -19,6 +19,6 @@ left alone. `--dry-run` reports without writing; `--help` lists the layout
 overrides.
 
 Full guide, the cross-driver guarantees, and the API: the
-[harnessed README](https://github.com/joegaudet/harnessed#readme).
+[harnessed README](https://github.com/ember-workbench/harnessed#readme).
 
 MIT © Joe Gaudet, Jay Seo

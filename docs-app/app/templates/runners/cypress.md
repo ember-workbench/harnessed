@@ -1,18 +1,17 @@
 # Cypress
 
 ```bash
-npm i -D @harnessed-ts/core @harnessed-ts/cypress @harnessed-ts/chai \
+npm i -D @harnessed-ts/core @harnessed-ts/cypress @harnessed-ts/should \
   @testing-library/dom @testing-library/user-event
 ```
 
-Register the commands and the Chai assertions in your support file
-(`cypress/support/e2e.ts`, or `component.ts` for component tests):
+Register the commands and the should assertions in your support file
+(`cypress/support/e2e.ts`, or `component.ts` for component tests). Import the should assertions
+after the commands:
 
 ```ts
 import '@harnessed-ts/cypress/support'
-import { harnessedChai } from '@harnessed-ts/chai'
-
-chai.use(harnessedChai) // Cypress bundles Chai; this adds absent, selected, readAs
+import '@harnessed-ts/should/register' // adds .should to every harness
 ```
 
 Cypress enqueues commands and does not await them. A promise cannot enqueue a command. So a harness
@@ -24,7 +23,7 @@ it('signs in', () => {
   cy.harness(LoginFormHarness, async form => {
     await form.fillIn({ email: 'ada@example.com', password: 'hopper' })
     await form.submitIt()
-    await expect(form).to.readAs(/Welcome/)
+    await form.should.readAs(/Welcome/)
   })
 })
 ```
@@ -64,15 +63,7 @@ it('signs in', () => {
   Content inside a hidden frame counts as hidden. An `opacity: 0` node counts as visible.
 - **Frames**: the driver enters a frame only when the frame is same-origin, as under the dom driver.
 
-**Should style:** run `npm i -D @harnessed-ts/should`. Then import it in the support file, after the
-commands:
-
-```ts
-import '@harnessed-ts/cypress/support'
-import '@harnessed-ts/should/register'
-```
-
-Assert inside the `cy.harness` callback, like any harness call:
+**Should style:** assert inside the `cy.harness` callback, like any harness call:
 
 ```ts
 cy.harness(LoginFormHarness, async form => {
@@ -86,6 +77,15 @@ Under Cypress, a should assertion **retries**, as Cypress's own `.should` does. 
 it passes or `defaultTimeout` runs out. Then it reports the last reading. The support file turns on
 this behaviour with `retryAssertions`. See
 [Should assertions](../writing-harnesses/should-assertions.md).
+
+**Chai style:** Cypress bundles Chai. To assert with Chai instead, run
+`npm i -D @harnessed-ts/chai` and add the harness assertions in the support file:
+
+```ts
+import { harnessedChai } from '@harnessed-ts/chai'
+
+chai.use(harnessedChai) // adds absent, selected, readAs
+```
 
 **Mocking:** add `import '@harnessed-ts/cypress/mock'` to the support file. Then use
 `cy.mock(api => …)`. See [Mocking APIs](../mocking/mocking-apis.md).

@@ -42,7 +42,7 @@ the page's mock, and it ends after the test.
 
 These Ember libraries ship harnesses of their own for what they render:
 
-- [Formwright](https://joegaudet.com/ember-formwright/): `@ember-formwright/test-support` has a
+- [Formwright](https://ember-workbench.dev/ember-formwright/): `@ember-formwright/test-support` has a
   harness for every form and field.
-- [Joinery](https://joegaudet.com/ember-joinery/): `@ember-joinery/test-support` has a harness for
+- [Joinery](https://ember-workbench.dev/ember-joinery/): `@ember-joinery/test-support` has a harness for
   every component and primitive.

@@ -266,6 +266,44 @@ module('Ember driver | interactions', function (hooks) {
     ])
   })
 
+  test('each key event carries the code a US keyboard sends, as a browser does', async function (assert) {
+    // Apps match shortcuts on `code` (`event.code === 'ArrowRight'`), so a key with no code matches nothing.
+    const codes: string[] = []
+    const record = (event: KeyboardEvent) => codes.push(`${event.type} ${event.code}`)
+    await render(
+      <template>
+        <input data-testid="t" {{on "keydown" record}} {{on "keyup" record}} />
+      </template>,
+    )
+    for (const chord of ['Shift+ArrowRight', 'a', 'Q', '7', ' ', '/', 'Control+Alt+Meta+Enter']) {
+      await target('t').press(chord)
+    }
+    assert.deepEqual(codes, [
+      'keydown ShiftLeft',
+      'keydown ArrowRight',
+      'keyup ArrowRight',
+      'keyup ShiftLeft',
+      'keydown KeyA',
+      'keyup KeyA',
+      'keydown KeyQ',
+      'keyup KeyQ',
+      'keydown Digit7',
+      'keyup Digit7',
+      'keydown Space',
+      'keyup Space',
+      'keydown Slash',
+      'keyup Slash',
+      'keydown ControlLeft',
+      'keydown AltLeft',
+      'keydown MetaLeft',
+      'keydown Enter',
+      'keyup Enter',
+      'keyup MetaLeft',
+      'keyup AltLeft',
+      'keyup ControlLeft',
+    ])
+  })
+
   test('a shortcut chord types nothing, and + alone is the plus key', async function (assert) {
     await render(<template><input data-testid="t" /></template>)
     await target('t').press('Control+a')

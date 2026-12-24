@@ -1,5 +1,63 @@
 # @harnessed-ts/dom
 
+## 0.14.0
+
+### Patch Changes
+
+- 2bddb93: Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+- Updated dependencies [2bddb93]
+  - @harnessed-ts/core@0.14.0
+  - @harnessed-ts/mock@0.14.0
+  - @harnessed-ts/resolve@0.14.0
+
+## 0.13.2
+
+### Patch Changes
+
+- 49d7f1c: `press()` takes a Playwright chord such as `Control+k` or `Shift+ArrowRight` in the dom, Cypress, Angular and Vitest browser drivers. Before, these drivers sent the chord to user-event as one key, and user-event threw a syntax error. Now the modifiers are held down around the last key, as in the Playwright and Ember drivers.
+- Updated dependencies [49d7f1c]
+  - @harnessed-ts/resolve@0.13.2
+  - @harnessed-ts/core@0.13.2
+  - @harnessed-ts/mock@0.13.2
+
+## 0.13.1
+
+### Patch Changes
+
+- @harnessed-ts/core@0.13.1
+  - @harnessed-ts/mock@0.13.1
+  - @harnessed-ts/resolve@0.13.1
+
+## 0.13.0
+
+### Minor Changes
+
+- 1f30c82: `Harness.render(target, options?)` renders a component and returns a harness bound to it, in one call. It waits until the harness's host is on screen. Under Ember: `await LoginFormHarness.render(<template><LoginForm /></template>)`.
+
+  Register the runtime's renderer once, in the test setup. Each helper takes the runtime's own `render`:
+
+  - `useEmberRender(render)` from `@harnessed-ts/ember`, with `render` from `@ember/test-helpers`.
+  - `useTestingLibrary(render)` from `@harnessed-ts/dom`, with the `render` of `@testing-library/react`, `/vue`, `/svelte` or `/solid`. Pass `{ scope: 'container' }` to scope each harness to its own render.
+  - `useVitestBrowserRender(render)` from `@harnessed-ts/vitest-browser`, with a `vitest-browser-*` `render`.
+  - `useAngularRender(render)` from `@harnessed-ts/angular`, with `render` from `@testing-library/angular`.
+
+  Core has new exports for adapters: `registerRenderer`, `registeredRenderers`, `rendererFor`, `renderHarness`, `resetRenderers`, and the types `Renderer`, `RenderResult`, `RenderOptions` and `RegisterRendererOptions`. `render()` options are `renderer`, `renderOptions`, `waitForHost` and `timeout`. A page-driving runner registers no renderer: there, `render()` fails with an error that points to `goto()`. `new Harness(env)` works as before.
+
+### Patch Changes
+
+- Updated dependencies [1f30c82]
+  - @harnessed-ts/core@0.13.0
+  - @harnessed-ts/mock@0.13.0
+  - @harnessed-ts/resolve@0.13.0
+
+## 0.12.0
+
+### Patch Changes
+
+- @harnessed-ts/core@0.12.0
+  - @harnessed-ts/mock@0.12.0
+  - @harnessed-ts/resolve@0.12.0
+
 ## 0.11.0
 
 ### Patch Changes

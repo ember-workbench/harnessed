@@ -1,3 +1,5 @@
 export { angular, ANGULAR_DRIVER } from './env'
 export type { AngularEnv, AngularEnvOptions, AngularFixture } from './env'
 export { AngularQuery } from './angular-query'
+export { angularRenderer, useAngularRender } from './render'
+export type { AngularRender, AngularRenderResult, AngularRendererOptions } from './render'

@@ -3,9 +3,11 @@
     "selectors",
     "queries",
     "component-harnesses",
+    "rendering",
     "page-harnesses",
     "matchers",
     "should-assertions",
+    "design-matching",
     "configuration",
     "cross-driver-guarantees"
   ]

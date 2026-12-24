@@ -126,12 +126,12 @@ in-process driver and add it to `test-apps/playwright-frameworks`.
 
 ## The website
 
-[joegaudet.com/harnessed](https://joegaudet.com/harnessed/) is built from
+[ember-workbench.dev/harnessed](https://ember-workbench.dev/harnessed/) is built from
 `docs/site/`: one hand-written `index.html` and `site.css` on Pico.css, no build
 step. `.github/workflows/pages.yml` deploys it on every push to `main` that
 touches `docs/site/` or `docs/media/`. It also deploys the skillsaw knowledge base
-(`docs/prd/` and `docs/index.html`, see CLAUDE.md, "Plans and decisions") to
-[joegaudet.com/harnessed/docs](https://joegaudet.com/harnessed/docs/index.html).
+(`docs/prd/` and `docs/index.html`, see AGENTS.md, "Plans and decisions") to
+[ember-workbench.dev/harnessed/docs](https://ember-workbench.dev/harnessed/docs/index.html).
 
 Nothing generates it from the code, so **a PR that changes anything the site
 shows updates the site in the same PR**:
@@ -179,15 +179,20 @@ A release is cut by pushing a tag. Nothing publishes on merge.
    ```
 
 `release.yml` checks that the tag is on `main` and matches every public package's version,
-publishes whatever is not already on npm through `scripts/publish.mjs` (OIDC trusted publishing
-with provenance; there is no `NPM_TOKEN`), then creates the GitHub release. If a run fails, re-run
-it: it skips what is already published.
+publishes whatever is not already on npm through `scripts/release-kit/publish.mjs` (OIDC trusted
+publishing with provenance; an optional `NPM_TOKEN` secret publishes a package that has no trust setting yet), then creates the GitHub release. If a run
+fails, re-run it: it skips what is already published.
 
-**A brand-new package** cannot publish through OIDC: npm only configures a trusted publisher for
-a name that already exists. Its first release goes out once through `bootstrap-publish.yml` with
-a short-lived token (restore that file from git history if it has been deleted; its header has
-the steps). After that, set `joegaudet/harnessed` / `release.yml` as the package's trusted
-publisher on npmjs.com.
+`release.yml` and `scripts/release-kit/` come from the Ember Workbench release kit. Do not edit
+them. Change `release-kit.json`, then run `node scripts/release-kit/release-kit.mjs`. The test
+`scripts/release-kit.test.mjs` fails when they are not current. `scripts/release-kit/README.md`
+has the details.
+
+**A new package** cannot publish through OIDC until its name is on npm: npm sets a trusted
+publisher only for a name that exists. Before the version PR that adds the package merges, claim
+the name from your laptop with `node scripts/release-kit/claim.mjs <name> --yes`. It publishes a
+deprecated 0.0.0 stub with 2FA, and sets `joegaudet/harnessed` / `release.yml` as the trusted
+publisher. The tag release then publishes the first real version through OIDC.
 
 The version PR is opened by a GitHub App, not `GITHUB_TOKEN`: GitHub runs no workflows for
 pushes made with `GITHUB_TOKEN`, so the PR would never get its required checks. One App serves

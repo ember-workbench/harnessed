@@ -164,22 +164,240 @@ function variableNamed(scope: Scope.Scope | null, name: string): Scope.Variable 
 function requiredBinding(
   variable: Scope.Variable | undefined,
 ): { source: string; imported: string } | undefined {
-  if (variable === undefined) return undefined
-  const def = variable.defs[0]
-  if (def?.type !== 'Variable') return undefined
+  const def = variable?.defs[0]
+  if (variable === undefined || def?.type !== 'Variable') return undefined
   const { id, init } = def.node
-  if (id.type !== 'ObjectPattern' || init?.type !== 'CallExpression') return undefined
-  if (init.callee.type !== 'Identifier' || init.callee.name !== 'require') return undefined
-  const [source] = init.arguments
-  if (source?.type !== 'Literal' || typeof source.value !== 'string') return undefined
-  if (!WDIO_SOURCES.has(source.value)) return undefined
+  if (id.type !== 'ObjectPattern') return undefined
+  const source = requiredSource(init)
+  if (source === undefined) return undefined
   for (const property of id.properties) {
     if (property.type !== 'Property' || property.computed) continue
     if (property.value.type !== 'Identifier' || property.value.name !== variable.name) continue
-    const { key } = property
-    const imported =
-      key.type === 'Identifier' ? key.name : key.type === 'Literal' ? String(key.value) : undefined
-    return imported === undefined ? undefined : { source: source.value, imported }
+    const imported = keyName(property.key)
+    return imported === undefined ? undefined : { source, imported }
+  }
+  return undefined
+}
+
+type DeclaratorNode = Extract<Rule.Node, { type: 'VariableDeclarator' }>
+type PatternProperty = Extract<
+  Extract<DeclaratorNode['id'], { type: 'ObjectPattern' }>['properties'][number],
+  { type: 'Property' }
+>
+
+/** The WebdriverIO module that `init` loads with `require('…')`, if it does. */
+function requiredSource(init: DeclaratorNode['init']): string | undefined {
+  if (init?.type !== 'CallExpression') return undefined
+  if (init.callee.type !== 'Identifier' || init.callee.name !== 'require') return undefined
+  const [source] = init.arguments
+  if (source?.type !== 'Literal' || typeof source.value !== 'string') return undefined
+  return WDIO_SOURCES.has(source.value) ? source.value : undefined
+}
+
+function keyName(key: PatternProperty['key']): string | undefined {
+  if (key.type === 'Identifier') return key.name
+  return key.type === 'Literal' ? String(key.value) : undefined
+}
+
+type MemberNode = Extract<Rule.Node, { type: 'MemberExpression' }>
+type MemberObject = MemberNode['object']
+
+/** What a matcher of a member call (`object.method(…)`) reads. */
+interface MemberCall {
+  call: Rule.Node
+  method: string
+  object: MemberObject
+  firstArg: unknown
+  context: QueryContext
+  sourceCode: SourceCode
+}
+
+function isNamed(node: MemberObject, name: string): boolean {
+  return node.type === 'Identifier' && node.name === name
+}
+
+function isPropertyNamed(node: Pick<MemberNode, 'property'>, name: string): boolean {
+  return node.property.type === 'Identifier' && node.property.name === name
+}
+
+function queryOn(subject: string, method: string, call: string): RawQuery {
+  return { subject, method, call }
+}
+
+/** Cypress: cy.get('…'), cy.contains(…), cy.findByRole(…) */
+function cypressQuery({ object, method }: MemberCall): RawQuery | undefined {
+  if (!isNamed(object, 'cy')) return undefined
+  if (!CYPRESS_QUERIES.has(method) && !/^find(All)?By/.test(method)) return undefined
+  return queryOn('cy', method, `cy.${method}`)
+}
+
+/** WebdriverIO: browser.$('…'), browser.$$('…') */
+function wdioBrowserQuery({ object, method }: MemberCall): RawQuery | undefined {
+  if (!isNamed(object, 'browser') || !WDIO_QUERIES.has(method)) return undefined
+  return queryOn('browser', method, `browser.${method}`)
+}
+
+/**
+ * Nightwatch: browser.element('…'), browser.findElement(s)('…'), and a
+ * selector command handed a selector string: browser.click('#pay').
+ */
+function nightwatchBrowserQuery({ object, method, firstArg }: MemberCall): RawQuery | undefined {
+  if (!isNamed(object, 'browser')) return undefined
+  const isElementQuery =
+    method === 'element' || method === 'findElement' || method === 'findElements'
+  const isSelectorCommand = NIGHTWATCH_SELECTOR_COMMANDS.has(method) && isString(firstArg)
+  if (!isElementQuery && !isSelectorCommand) return undefined
+  return queryOn('browser', method, `browser.${method}`)
+}
+
+/** Nightwatch: browser.element.find('…'), browser.element.findAllByText(…) */
+function nightwatchElementQuery({ object, method }: MemberCall): RawQuery | undefined {
+  if (object.type !== 'MemberExpression' || !NIGHTWATCH_ELEMENT_QUERIES.test(method)) {
+    return undefined
+  }
+  if (!isNamed(object.object, 'browser') || !isPropertyNamed(object, 'element')) return undefined
+  return queryOn('browser.element', method, `browser.element.${method}`)
+}
+
+function isQuerySelector(method: string): boolean {
+  return method === 'querySelector' || method === 'querySelectorAll'
+}
+
+/** Angular: fixture.nativeElement.querySelector('…') */
+function angularNativeElementQuery({ object, method }: MemberCall): RawQuery | undefined {
+  if (!isQuerySelector(method) || object.type !== 'MemberExpression') return undefined
+  if (!isPropertyNamed(object, 'nativeElement')) return undefined
+  return queryOn('nativeElement', method, `nativeElement.${method}`)
+}
+
+/** Angular: debugElement.query(By.css('…')) */
+function angularByCssQuery({ object, method, context }: MemberCall): RawQuery | undefined {
+  if (method !== 'css' || object.type !== 'Identifier') return undefined
+  const binding = context.imports.get(object.name)
+  if (binding?.source !== '@angular/platform-browser' || binding.imported !== 'By') {
+    return undefined
+  }
+  return queryOn('@angular/platform-browser', method, `${object.name}.css`)
+}
+
+/** The call that made the wrapper `name`: `mount(…)` or `await mount(…)`. */
+function mountCallOf(name: string, call: Rule.Node, sourceCode: SourceCode) {
+  const def = variableNamed(sourceCode.getScope(call), name)?.defs[0]
+  const init = def?.type === 'Variable' ? def.node.init : undefined
+  const mounted = init?.type === 'AwaitExpression' ? init.argument : (init ?? undefined)
+  return mounted?.type === 'CallExpression' ? mounted : undefined
+}
+
+/** @vue/test-utils: wrapper.find('…') on a wrapper from mount() / shallowMount() */
+function vueWrapperQuery({ call, object, method, context, sourceCode }: MemberCall) {
+  if (object.type !== 'Identifier' || !VUE_WRAPPER_QUERIES.has(method)) return undefined
+  const mounted = mountCallOf(object.name, call, sourceCode)
+  if (mounted?.callee.type !== 'Identifier') return undefined
+  const binding = context.imports.get(mounted.callee.name)
+  if (binding?.source !== '@vue/test-utils' || !VUE_TEST_UTILS_MOUNTS.has(binding.imported)) {
+    return undefined
+  }
+  return queryOn('@vue/test-utils', method, `${object.name}.${method}`)
+}
+
+/** Ember: this.element.querySelector('…') */
+function emberElementQuery({ object, method }: MemberCall): RawQuery | undefined {
+  if (!isQuerySelector(method) || object.type !== 'MemberExpression') return undefined
+  if (object.object.type !== 'ThisExpression' || !isPropertyNamed(object, 'element')) {
+    return undefined
+  }
+  return queryOn('this.element', method, `this.element.${method}`)
+}
+
+/** qunit-dom: assert.dom('…') on a selector rather than an element */
+function qunitDomQuery({ object, method, firstArg }: MemberCall): RawQuery | undefined {
+  if (!isNamed(object, 'assert') || method !== 'dom' || !isString(firstArg)) return undefined
+  return queryOn('assert', method, `assert.${method}`)
+}
+
+const MEMBER_MATCHERS = [
+  cypressQuery,
+  wdioBrowserQuery,
+  nightwatchBrowserQuery,
+  nightwatchElementQuery,
+  angularNativeElementQuery,
+  angularByCssQuery,
+  vueWrapperQuery,
+  emberElementQuery,
+  qunitDomQuery,
+]
+
+/** `cy.get('@order')`, or `` cy.get(`@${name}`) ``, reads an alias, not the DOM. */
+function isCypressAlias({ object, method, firstArg }: MemberCall): boolean {
+  return isNamed(object, 'cy') && method === 'get' && isAlias(firstArg)
+}
+
+function memberQueryOf(call: Rule.Node, context: QueryContext, sourceCode: SourceCode) {
+  if (call.type !== 'CallExpression') return undefined
+  const { callee } = call
+  if (callee.type !== 'MemberExpression' || callee.property.type !== 'Identifier') return undefined
+  const member: MemberCall = {
+    call,
+    method: callee.property.name,
+    object: callee.object,
+    firstArg: call.arguments[0],
+    context,
+    sourceCode,
+  }
+  if (isCypressAlias(member)) return undefined
+  for (const matcher of MEMBER_MATCHERS) {
+    const query = matcher(member)
+    if (query !== undefined) return query
+  }
+  return undefined
+}
+
+/** What a bare-function call's name stands for: an import, a `require`, or a global. */
+function bindingOf(variable: Scope.Variable | undefined, name: string, context: QueryContext) {
+  const imported = variable?.defs[0]?.type === 'ImportBinding'
+  return imported ? context.imports.get(name) : requiredBinding(variable)
+}
+
+/** Ember: find / findAll, and actions handed a selector string. */
+function emberHelperQuery(
+  binding: { source: string; imported: string },
+  name: string,
+  firstArg: unknown,
+) {
+  if (binding.source !== '@ember/test-helpers') return undefined
+  const raw =
+    EMBER_QUERIES.has(binding.imported) ||
+    (EMBER_ACTIONS.has(binding.imported) && isString(firstArg))
+  return raw ? queryOn(binding.source, binding.imported, name) : undefined
+}
+
+function identifierQueryOf(call: Rule.Node, context: QueryContext, sourceCode: SourceCode) {
+  if (call.type !== 'CallExpression' || call.callee.type !== 'Identifier') return undefined
+  const name = call.callee.name
+  // Resolved through scope, so a local `find` or `$` shadowing an import or
+  // a global is left alone.
+  const variable = variableNamed(sourceCode.getScope(call), name)
+  const binding = bindingOf(variable, name, context)
+
+  if (binding !== undefined) {
+    const ember = emberHelperQuery(binding, name, call.arguments[0])
+    if (ember !== undefined) return ember
+
+    // TestCafe: Selector('…')
+    if (binding.source === 'testcafe' && binding.imported === 'Selector') {
+      return queryOn('testcafe', 'Selector', name)
+    }
+
+    // WebdriverIO: $('…') / $$('…'), imported (under any name)…
+    if (WDIO_SOURCES.has(binding.source) && WDIO_QUERIES.has(binding.imported)) {
+      return queryOn(binding.source, binding.imported, name)
+    }
+  }
+
+  // …or the testrunner's globals, which the file never declares.
+  const undeclared = variable === undefined || variable.defs.length === 0
+  if (undeclared && WDIO_QUERIES.has(name) && context.wdioGlobals) {
+    return queryOn('webdriverio', name, name)
   }
   return undefined
 }
@@ -190,138 +408,7 @@ export function rawQueryOf(
   context: QueryContext,
   sourceCode: SourceCode,
 ): RawQuery | undefined {
-  if (call.type !== 'CallExpression') return undefined
-  const { callee } = call
-  const firstArg = call.arguments[0]
-
-  if (callee.type === 'MemberExpression' && callee.property.type === 'Identifier') {
-    const method = callee.property.name
-    const object = callee.object
-
-    // Cypress: cy.get('…'), cy.contains(…), cy.findByRole(…)
-    if (object.type === 'Identifier' && object.name === 'cy') {
-      if (method === 'get' && isAlias(firstArg)) return undefined
-      if (CYPRESS_QUERIES.has(method) || /^find(All)?By/.test(method)) {
-        return { subject: 'cy', method, call: `cy.${method}` }
-      }
-    }
-
-    // WebdriverIO: browser.$('…'), browser.$$('…')
-    if (object.type === 'Identifier' && object.name === 'browser' && WDIO_QUERIES.has(method)) {
-      return { subject: 'browser', method, call: `browser.${method}` }
-    }
-
-    // Nightwatch: browser.element('…'), browser.findElement(s)('…'), and a
-    // selector command handed a selector string: browser.click('#pay').
-    if (object.type === 'Identifier' && object.name === 'browser') {
-      if (method === 'element' || method === 'findElement' || method === 'findElements') {
-        return { subject: 'browser', method, call: `browser.${method}` }
-      }
-      if (NIGHTWATCH_SELECTOR_COMMANDS.has(method) && isString(firstArg)) {
-        return { subject: 'browser', method, call: `browser.${method}` }
-      }
-    }
-
-    // Nightwatch: browser.element.find('…'), browser.element.findAllByText(…)
-    if (
-      object.type === 'MemberExpression' &&
-      object.object.type === 'Identifier' &&
-      object.object.name === 'browser' &&
-      object.property.type === 'Identifier' &&
-      object.property.name === 'element' &&
-      NIGHTWATCH_ELEMENT_QUERIES.test(method)
-    ) {
-      return { subject: 'browser.element', method, call: `browser.element.${method}` }
-    }
-
-    // Angular: fixture.nativeElement.querySelector('…'), debugElement.query(By.css('…'))
-    if (
-      (method === 'querySelector' || method === 'querySelectorAll') &&
-      object.type === 'MemberExpression' &&
-      object.property.type === 'Identifier' &&
-      object.property.name === 'nativeElement'
-    ) {
-      return { subject: 'nativeElement', method, call: `nativeElement.${method}` }
-    }
-    if (method === 'css' && object.type === 'Identifier') {
-      const binding = context.imports.get(object.name)
-      if (binding?.source === '@angular/platform-browser' && binding.imported === 'By') {
-        return { subject: '@angular/platform-browser', method, call: `${object.name}.css` }
-      }
-    }
-
-    // @vue/test-utils: wrapper.find('…') on a wrapper from mount() / shallowMount()
-    if (object.type === 'Identifier' && VUE_WRAPPER_QUERIES.has(method)) {
-      const def = variableNamed(sourceCode.getScope(call), object.name)?.defs[0]
-      const init = def?.type === 'Variable' ? def.node.init : undefined
-      const mounted = init?.type === 'AwaitExpression' ? init.argument : (init ?? undefined)
-      if (mounted?.type === 'CallExpression' && mounted.callee.type === 'Identifier') {
-        const binding = context.imports.get(mounted.callee.name)
-        if (binding?.source === '@vue/test-utils' && VUE_TEST_UTILS_MOUNTS.has(binding.imported)) {
-          return { subject: '@vue/test-utils', method, call: `${object.name}.${method}` }
-        }
-      }
-    }
-
-    // Ember: this.element.querySelector('…')
-    if (
-      (method === 'querySelector' || method === 'querySelectorAll') &&
-      object.type === 'MemberExpression' &&
-      object.object.type === 'ThisExpression' &&
-      object.property.type === 'Identifier' &&
-      object.property.name === 'element'
-    ) {
-      return { subject: 'this.element', method, call: `this.element.${method}` }
-    }
-
-    // qunit-dom: assert.dom('…') on a selector rather than an element
-    if (
-      object.type === 'Identifier' &&
-      object.name === 'assert' &&
-      method === 'dom' &&
-      isString(firstArg)
-    ) {
-      return { subject: 'assert', method, call: `assert.${method}` }
-    }
-  }
-
-  if (callee.type === 'Identifier') {
-    // Resolved through scope, so a local `find` or `$` shadowing an import or
-    // a global is left alone.
-    const variable = variableNamed(sourceCode.getScope(call), callee.name)
-    const imported = variable?.defs[0]?.type === 'ImportBinding'
-    const binding = imported ? context.imports.get(callee.name) : requiredBinding(variable)
-
-    // Ember: find / findAll, and actions handed a selector string.
-    if (binding?.source === '@ember/test-helpers') {
-      if (EMBER_QUERIES.has(binding.imported)) {
-        return { subject: '@ember/test-helpers', method: binding.imported, call: callee.name }
-      }
-      if (EMBER_ACTIONS.has(binding.imported) && isString(firstArg)) {
-        return { subject: '@ember/test-helpers', method: binding.imported, call: callee.name }
-      }
-    }
-
-    // TestCafe: Selector('…')
-    if (binding?.source === 'testcafe' && binding.imported === 'Selector') {
-      return { subject: 'testcafe', method: 'Selector', call: callee.name }
-    }
-
-    // WebdriverIO: $('…') / $$('…'), imported (under any name)…
-    if (binding !== undefined && WDIO_SOURCES.has(binding.source)) {
-      if (WDIO_QUERIES.has(binding.imported)) {
-        return { subject: binding.source, method: binding.imported, call: callee.name }
-      }
-    }
-
-    // …or the testrunner's globals, which the file never declares.
-    const undeclared = variable === undefined || variable.defs.length === 0
-    if (undeclared && WDIO_QUERIES.has(callee.name) && context.wdioGlobals) {
-      return { subject: 'webdriverio', method: callee.name, call: callee.name }
-    }
-  }
-
-  return undefined
+  return memberQueryOf(call, context, sourceCode) ?? identifierQueryOf(call, context, sourceCode)
 }
 
 const TESTING_LIBRARY = '@testing-library/'
@@ -387,13 +474,29 @@ export function rawDomHelperOf(
   context: QueryContext,
   sourceCode: SourceCode,
 ): RawQuery | undefined {
-  if (node.type === 'CallExpression' && node.callee.type === 'Identifier') {
-    const callee = node.callee as Rule.Node & { name: string }
-    if (testingLibraryName(callee, context, sourceCode) !== 'within') return undefined
-    return { subject: '@testing-library', method: 'within', call: callee.name }
-  }
-
+  if (node.type === 'CallExpression') return withinCallOf(node, context, sourceCode)
   if (node.type !== 'MemberExpression' || node.computed) return undefined
+  return memberHelperOf(node, context, sourceCode)
+}
+
+/** Testing Library's `within(…)`, bare or renamed on import. */
+function withinCallOf(
+  node: Extract<Rule.Node, { type: 'CallExpression' }>,
+  context: QueryContext,
+  sourceCode: SourceCode,
+): RawQuery | undefined {
+  if (node.callee.type !== 'Identifier') return undefined
+  const callee = node.callee as Rule.Node & { name: string }
+  if (testingLibraryName(callee, context, sourceCode) !== 'within') return undefined
+  return queryOn('@testing-library', 'within', callee.name)
+}
+
+/** A member of `screen` / `fireEvent`, or one of the `document`'s own queries. */
+function memberHelperOf(
+  node: MemberNode,
+  context: QueryContext,
+  sourceCode: SourceCode,
+): RawQuery | undefined {
   if (node.object.type !== 'Identifier' || node.property.type !== 'Identifier') return undefined
   const object = node.object as Rule.Node & { name: string }
   const method = node.property.name
@@ -401,10 +504,10 @@ export function rawDomHelperOf(
 
   const helper = testingLibraryName(object, context, sourceCode)
   if (helper !== undefined && TESTING_LIBRARY_OBJECTS.has(helper)) {
-    return { subject: helper, method, call }
+    return queryOn(helper, method, call)
   }
   if (object.name === 'document' && DOCUMENT_QUERIES.has(method) && isGlobal(object, sourceCode)) {
-    return { subject: 'document', method, call }
+    return queryOn('document', method, call)
   }
   return undefined
 }

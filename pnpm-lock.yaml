@@ -71,7 +71,7 @@ importers:
         version: 7.29.7
       '@ember-joinery/ember':
         specifier: ^1.1.0
-        version: 1.1.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
+        version: 1.1.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
       '@ember/app-tsconfig':
         specifier: ^2.0.0
         version: 2.1.0
@@ -86,25 +86,25 @@ importers:
         version: 4.1.2(supports-color@11.0.0)
       '@embroider/compat':
         specifier: ^4.1.25
-        version: 4.1.25(@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+        version: 4.1.25(@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/config-meta-loader':
         specifier: ^1.0.0
         version: 1.0.0
       '@embroider/core':
         specifier: ^4.6.7
-        version: 4.6.7(@glint/template@1.9.0)(supports-color@11.0.0)
+        version: 4.6.7(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/legacy-inspector-support':
         specifier: ^0.1.3
         version: 0.1.3(supports-color@11.0.0)
       '@embroider/macros':
         specifier: ^1.21.1
-        version: 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+        version: 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/router':
         specifier: ^3.0.6
-        version: 3.0.6(@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0))(supports-color@11.0.0)
+        version: 3.0.6(@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0))(supports-color@11.0.0)
       '@embroider/vite':
         specifier: ^1.7.13
-        version: 1.7.13(@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)(vite@8.3.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))
+        version: 1.7.13(@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)(vite@8.3.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))
       '@glimmer/component':
         specifier: ^2.1.1
         version: 2.1.1(supports-color@11.0.0)
@@ -116,7 +116,7 @@ importers:
         version: 1.11.6(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@glint/template':
         specifier: ^1.9.0
-        version: 1.9.0
+        version: 1.11.2
       '@harnessed-ts/core':
         specifier: workspace:*
         version: link:../packages/core
@@ -143,7 +143,7 @@ importers:
         version: 1.0.0
       '@scribe-ts/palette':
         specifier: 1.0.0
-        version: 1.0.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(@real-enums/core@2.3.1)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
+        version: 1.0.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(@real-enums/core@2.3.1)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
       '@scribe-ts/test-support':
         specifier: 1.0.0
         version: 1.0.0
@@ -191,13 +191,13 @@ importers:
         version: 4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       ember-primitives:
         specifier: ^0.60.1
-        version: 0.60.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(supports-color@11.0.0)
+        version: 0.60.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(supports-color@11.0.0)
       ember-qunit:
         specifier: ^9.2.0
         version: 9.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(qunit@2.26.0)(supports-color@11.0.0)
       ember-repl:
         specifier: 8.2.3
-        version: 8.2.3(patch_hash=f6aaca0b609295c889745f5559b23313948f6e00fd8ded239faaf16eef7049a2)(@babel/core@7.29.7(supports-color@11.0.0))(@codemirror/lang-css@6.3.1)(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(@lezer/javascript@1.5.6)(@lezer/lr@1.4.11)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
+        version: 8.2.3(patch_hash=f6aaca0b609295c889745f5559b23313948f6e00fd8ded239faaf16eef7049a2)(@babel/core@7.29.7(supports-color@11.0.0))(@codemirror/lang-css@6.3.1)(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(@lezer/javascript@1.5.6)(@lezer/lr@1.4.11)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
       ember-resolver:
         specifier: ^13.2.0
         version: 13.2.0
@@ -1225,7 +1225,7 @@ importers:
         version: 5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       '@embroider/macros':
         specifier: ^1.21.1
-        version: 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+        version: 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@glimmer/component':
         specifier: ^2.1.1
         version: 2.1.1(supports-color@11.0.0)
@@ -1234,7 +1234,7 @@ importers:
         version: 1.1.2
       '@glint/template':
         specifier: ^1.9.0
-        version: 1.9.0
+        version: 1.11.2
       '@harnessed-ts/conformance':
         specifier: workspace:^
         version: link:../../packages/conformance
@@ -1282,7 +1282,7 @@ importers:
         version: 4.2.0(supports-color@11.0.0)
       ember-auto-import:
         specifier: ^2.13.1
-        version: 2.13.1(@glint/template@1.9.0)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
+        version: 2.13.1(@glint/template@1.11.2)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
       ember-cli:
         specifier: ~7.3.0
         version: 7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.5)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
@@ -1297,10 +1297,10 @@ importers:
         version: 7.0.1(@babel/core@7.29.7(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
       ember-cli-yadda:
         specifier: ^0.7.0
-        version: 0.7.0(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
+        version: 0.7.0(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
       ember-exam:
         specifier: ^10.2.0
-        version: 10.2.0(@glint/template@1.9.0)(ember-qunit@9.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(qunit@2.26.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(qunit@2.26.0)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
+        version: 10.2.0(@glint/template@1.11.2)(ember-qunit@9.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(qunit@2.26.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(qunit@2.26.0)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
       ember-load-initializers:
         specifier: ^3.0.1
         version: 3.0.1(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))
@@ -1372,25 +1372,25 @@ importers:
         version: 4.1.2(supports-color@11.0.0)
       '@embroider/compat':
         specifier: ^4.1.25
-        version: 4.1.25(@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+        version: 4.1.25(@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/config-meta-loader':
         specifier: ^1.0.0
         version: 1.0.0
       '@embroider/core':
         specifier: ^4.6.7
-        version: 4.6.7(@glint/template@1.9.0)(supports-color@11.0.0)
+        version: 4.6.7(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/legacy-inspector-support':
         specifier: ^0.1.3
         version: 0.1.3(supports-color@11.0.0)
       '@embroider/macros':
         specifier: ^1.21.1
-        version: 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+        version: 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/router':
         specifier: ^3.0.6
-        version: 3.0.6(@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0))(supports-color@11.0.0)
+        version: 3.0.6(@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0))(supports-color@11.0.0)
       '@embroider/vite':
         specifier: ^1.7.13
-        version: 1.7.13(@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)(vite@8.3.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))
+        version: 1.7.13(@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)(vite@8.3.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))
       '@glimmer/component':
         specifier: ^2.1.1
         version: 2.1.1(supports-color@11.0.0)
@@ -1399,7 +1399,7 @@ importers:
         version: 1.11.6(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@glint/template':
         specifier: ^1.9.0
-        version: 1.9.0
+        version: 1.11.2
       '@harnessed-ts/chai':
         specifier: workspace:^
         version: link:../../packages/chai
@@ -1474,7 +1474,7 @@ importers:
         version: 7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0)
       ember-vitest:
         specifier: ^0.9.0
-        version: 0.9.0(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)(vitest@5.0.3)
+        version: 0.9.0(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)(vitest@5.0.3)
       playwright:
         specifier: ^1.64.1
         version: 1.64.1
@@ -1991,13 +1991,13 @@ importers:
         version: 4.1.2(supports-color@11.0.0)
       '@embroider/core':
         specifier: ^4.6.7
-        version: 4.6.7(@glint/template@1.9.0)(supports-color@11.0.0)
+        version: 4.6.7(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/macros':
         specifier: ^1.21.1
-        version: 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+        version: 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/vite':
         specifier: ^1.7.13
-        version: 1.7.13(@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)(vite@8.3.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))
+        version: 1.7.13(@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)(vite@8.3.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))
       '@glimmer/component':
         specifier: ^2.1.1
         version: 2.1.1(supports-color@11.0.0)
@@ -2006,7 +2006,7 @@ importers:
         version: 1.11.6(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@glint/template':
         specifier: ^1.9.0
-        version: 1.9.0
+        version: 1.11.2
       '@harnessed-ts/conformance':
         specifier: workspace:^
         version: link:../../packages/conformance
@@ -4330,8 +4330,8 @@ packages:
       ember-source:
         optional: true
 
-  '@glint/template@1.9.0':
-    resolution: {integrity: sha512-AoLE/VeDcCI3vroIwP3uTjc33+44JYJbARbswRxe8/Jz7P+dWlhO+ycmigsT2WdVI051+HF9jZLsSwUXv0JxwQ==}
+  '@glint/template@1.11.2':
+    resolution: {integrity: sha512-G4d4ohD3amAXobAwYMha64zf07Vay/EmF2m3VQT9S1bCjewFuS3eGO82dLvQc/F0iMD1XlnfagrXuAvvaM9cGQ==}
 
   '@handlebars/parser@2.2.2':
     resolution: {integrity: sha512-n/SZW+12rwikx/f8YcSv9JCi5p9vn1Bnts9ZtVvfErG4h0gbjHI1H1ZMhVUnaOC7yzFc6PtsCKIK8XeTnL90Gw==}
@@ -17324,9 +17324,9 @@ snapshots:
 
   '@ember-data/rfc395-data@0.0.4': {}
 
-  '@ember-joinery/ember@1.1.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
+  '@ember-joinery/ember@1.1.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
     dependencies:
-      '@ember-joinery/primitives': 1.1.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
+      '@ember-joinery/primitives': 1.1.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
       '@embroider/addon-shim': 1.10.3(supports-color@11.0.0)
       '@glimmer/component': 2.1.1(supports-color@11.0.0)
       '@sindresorhus/is': 8.1.0
@@ -17340,17 +17340,17 @@ snapshots:
       - ember-resources
       - supports-color
 
-  '@ember-joinery/primitives@1.1.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
+  '@ember-joinery/primitives@1.1.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
     dependencies:
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
       '@embroider/addon-shim': 1.10.3(supports-color@11.0.0)
-      '@embroider/macros': 1.21.4(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      '@embroider/macros': 1.21.4(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@floating-ui/dom': 1.8.0
       '@glimmer/component': 2.1.1(supports-color@11.0.0)
       '@real-enums/core': 2.3.1
       '@sindresorhus/is': 8.1.0
       '@switchyard-ts/core': 0.3.0(@real-enums/core@2.3.1)
-      '@switchyard-ts/ember': 0.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@switchyard-ts/core@0.3.0(@real-enums/core@2.3.1))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
+      '@switchyard-ts/ember': 0.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@switchyard-ts/core@0.3.0(@real-enums/core@2.3.1))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
       decorator-transforms: 2.4.0(@babel/core@7.29.7(supports-color@11.0.0))
       ember-modifier: 4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       ember-source: 7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0)
@@ -17476,7 +17476,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@embroider/compat@4.1.25(@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)':
+  '@embroider/compat@4.1.25(@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)':
     dependencies:
       '@babel/code-frame': 7.29.7
       '@babel/core': 7.29.7(supports-color@11.0.0)
@@ -17487,8 +17487,8 @@ snapshots:
       '@babel/preset-env': 7.29.7(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       '@babel/runtime': 7.29.7
       '@babel/traverse': 7.29.8(supports-color@11.0.0)
-      '@embroider/core': 4.6.7(@glint/template@1.9.0)(supports-color@11.0.0)
-      '@embroider/macros': 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      '@embroider/core': 4.6.7(@glint/template@1.11.2)(supports-color@11.0.0)
+      '@embroider/macros': 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@types/babel__code-frame': 7.27.0
       assert-never: 1.4.0
       babel-import-util: 3.0.1
@@ -17531,12 +17531,12 @@ snapshots:
 
   '@embroider/config-meta-loader@1.0.0': {}
 
-  '@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0)':
+  '@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0)':
     dependencies:
       '@babel/core': 7.29.7(supports-color@11.0.0)
       '@babel/parser': 7.29.9
       '@babel/traverse': 7.29.8(supports-color@11.0.0)
-      '@embroider/macros': 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      '@embroider/macros': 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/reverse-exports': 0.2.0
       '@embroider/shared-internals': 3.2.0(supports-color@11.0.0)
       assert-never: 1.4.0
@@ -17573,7 +17573,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@embroider/macros@1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)':
+  '@embroider/macros@1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)':
     dependencies:
       '@embroider/shared-internals': 3.2.0(supports-color@11.0.0)
       assert-never: 1.4.0
@@ -17584,12 +17584,12 @@ snapshots:
       resolve: 1.22.12
       semver: 7.8.5
     optionalDependencies:
-      '@glint/template': 1.9.0
+      '@glint/template': 1.11.2
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
 
-  '@embroider/macros@1.21.4(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)':
+  '@embroider/macros@1.21.4(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)':
     dependencies:
       '@embroider/shared-internals': 3.2.1(supports-color@11.0.0)
       assert-never: 1.4.0
@@ -17600,7 +17600,7 @@ snapshots:
       resolve: 1.22.12
       semver: 7.8.5
     optionalDependencies:
-      '@glint/template': 1.9.0
+      '@glint/template': 1.11.2
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
@@ -17610,12 +17610,12 @@ snapshots:
       mem: 8.1.1
       resolve.exports: 2.0.3
 
-  '@embroider/router@3.0.6(@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0))(supports-color@11.0.0)':
+  '@embroider/router@3.0.6(@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0))(supports-color@11.0.0)':
     dependencies:
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
       '@embroider/addon-shim': 1.10.3(supports-color@11.0.0)
     optionalDependencies:
-      '@embroider/core': 4.6.7(@glint/template@1.9.0)(supports-color@11.0.0)
+      '@embroider/core': 4.6.7(@glint/template@1.11.2)(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -17672,11 +17672,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@embroider/vite@1.7.13(@embroider/core@4.6.7(@glint/template@1.9.0)(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)(vite@8.3.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))':
+  '@embroider/vite@1.7.13(@embroider/core@4.6.7(@glint/template@1.11.2)(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)(vite@8.3.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))':
     dependencies:
       '@babel/core': 7.29.7(supports-color@11.0.0)
-      '@embroider/core': 4.6.7(@glint/template@1.9.0)(supports-color@11.0.0)
-      '@embroider/macros': 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      '@embroider/core': 4.6.7(@glint/template@1.11.2)(supports-color@11.0.0)
+      '@embroider/macros': 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/reverse-exports': 0.2.0
       assert-never: 1.4.0
       browserslist: 4.29.3
@@ -18088,7 +18088,7 @@ snapshots:
   '@glint/ember-tsc@1.11.6(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
     dependencies:
       '@glimmer/syntax': 0.95.0
-      '@glint/template': 1.9.0
+      '@glint/template': 1.11.2
       '@volar/kit': 2.4.28(typescript@6.0.3)
       '@volar/language-core': 2.4.28
       '@volar/language-server': 2.4.28(typescript@6.0.3)
@@ -18110,7 +18110,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@glint/template@1.9.0': {}
+  '@glint/template@1.11.2': {}
 
   '@handlebars/parser@2.2.2': {}
 
@@ -19489,9 +19489,9 @@ snapshots:
       '@scribe-ts/core': 1.0.0
       minisearch: 7.2.0
 
-  '@scribe-ts/palette@1.0.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(@real-enums/core@2.3.1)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
+  '@scribe-ts/palette@1.0.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(@real-enums/core@2.3.1)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
     dependencies:
-      '@ember-joinery/ember': 1.1.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
+      '@ember-joinery/ember': 1.1.0(@babel/core@7.29.7(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
       '@embroider/addon-shim': 1.10.3(supports-color@11.0.0)
       '@glimmer/component': 2.1.1(supports-color@11.0.0)
@@ -19499,7 +19499,7 @@ snapshots:
       '@scribe-ts/core': 1.0.0
       '@scribe-ts/protocol': 1.0.0
       '@switchyard-ts/core': 0.5.0(@real-enums/core@2.3.1)
-      '@switchyard-ts/ember': 0.5.0(@babel/core@7.29.7(supports-color@11.0.0))(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.1))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
+      '@switchyard-ts/ember': 0.5.0(@babel/core@7.29.7(supports-color@11.0.0))(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.1))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
       decorator-transforms: 2.4.0(@babel/core@7.29.7(supports-color@11.0.0))
       ember-modifier: 4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       ember-source: 7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0)
@@ -19711,7 +19711,7 @@ snapshots:
       '@real-enums/core': 2.3.1
       '@sindresorhus/is': 8.1.0
 
-  '@switchyard-ts/ember@0.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@switchyard-ts/core@0.3.0(@real-enums/core@2.3.1))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
+  '@switchyard-ts/ember@0.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@switchyard-ts/core@0.3.0(@real-enums/core@2.3.1))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
     dependencies:
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
       '@embroider/addon-shim': 1.10.3(supports-color@11.0.0)
@@ -19721,12 +19721,12 @@ snapshots:
       ember-modifier: 4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       ember-source: 7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0)
     optionalDependencies:
-      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
 
-  '@switchyard-ts/ember@0.5.0(@babel/core@7.29.7(supports-color@11.0.0))(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.1))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
+  '@switchyard-ts/ember@0.5.0(@babel/core@7.29.7(supports-color@11.0.0))(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.1))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
     dependencies:
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
       '@embroider/addon-shim': 1.10.3(supports-color@11.0.0)
@@ -19736,7 +19736,7 @@ snapshots:
       ember-modifier: 4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       ember-source: 7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0)
     optionalDependencies:
-      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
@@ -23034,7 +23034,7 @@ snapshots:
       - '@babel/core'
       - supports-color
 
-  ember-auto-import@2.13.1(@glint/template@1.9.0)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3)):
+  ember-auto-import@2.13.1(@glint/template@1.11.2)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3)):
     dependencies:
       '@babel/core': 7.29.7(supports-color@11.0.0)
       '@babel/plugin-proposal-class-properties': 7.18.6(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
@@ -23042,7 +23042,7 @@ snapshots:
       '@babel/plugin-proposal-private-methods': 7.18.6(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       '@babel/plugin-transform-class-static-block': 7.29.7(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       '@babel/preset-env': 7.29.7(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
-      '@embroider/macros': 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      '@embroider/macros': 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       '@embroider/reverse-exports': 0.2.0
       '@embroider/shared-internals': 2.9.2(supports-color@8.1.1)
       babel-loader: 8.4.1(@babel/core@7.29.7(supports-color@11.0.0))(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
@@ -23223,11 +23223,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ember-cli-yadda@0.7.0(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3)):
+  ember-cli-yadda@0.7.0(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3)):
     dependencies:
       broccoli-funnel: 3.0.8(supports-color@11.0.0)
       broccoli-persistent-filter: 3.1.3(supports-color@11.0.0)
-      ember-auto-import: 2.13.1(@glint/template@1.9.0)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
+      ember-auto-import: 2.13.1(@glint/template@1.11.2)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
       ember-cli-babel: 7.26.11(supports-color@11.0.0)
       ember-cli-htmlbars: 7.0.1(@babel/core@7.29.7(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
       qunit: 2.26.0
@@ -23415,13 +23415,13 @@ snapshots:
       content-tag: 4.2.1
       oxc-parser: 0.130.0
 
-  ember-exam@10.2.0(@glint/template@1.9.0)(ember-qunit@9.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(qunit@2.26.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(qunit@2.26.0)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3)):
+  ember-exam@10.2.0(@glint/template@1.11.2)(ember-qunit@9.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(qunit@2.26.0)(supports-color@11.0.0))(ember-source@7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0))(qunit@2.26.0)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3)):
     dependencies:
       '@babel/core': 7.29.7(supports-color@11.0.0)
       chalk: 5.6.2
       cli-table3: 0.6.5
       debug: 4.4.3(supports-color@8.1.1)
-      ember-auto-import: 2.13.1(@glint/template@1.9.0)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
+      ember-auto-import: 2.13.1(@glint/template@1.11.2)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
       ember-cli-babel: 8.3.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       ember-qunit: 9.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(qunit@2.26.0)(supports-color@11.0.0)
       ember-source: 7.3.0(@glimmer/component@2.1.1(supports-color@11.0.0))(supports-color@11.0.0)
@@ -23457,7 +23457,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ember-primitives@0.60.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(supports-color@11.0.0):
+  ember-primitives@0.60.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(supports-color@11.0.0):
     dependencies:
       '@babel/runtime': 7.29.7
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
@@ -23467,9 +23467,9 @@ snapshots:
       decorator-transforms: 2.3.2(@babel/core@7.29.7(supports-color@11.0.0))
       ember-element-helper: 0.8.8(supports-color@11.0.0)
       ember-modifier: 4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
-      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       form-data-utils: 0.6.0
-      reactiveweb: 1.9.4(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      reactiveweb: 1.9.4(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       should-handle-link: 1.3.0
       tabster: 8.8.1
       tracked-built-ins: 4.1.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
@@ -23477,12 +23477,12 @@ snapshots:
       which-heading-do-i-need: 0.4.1
     optionalDependencies:
       '@ember/test-helpers': 5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
-      '@glint/template': 1.9.0
+      '@glint/template': 1.11.2
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
 
-  ember-primitives@0.61.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(supports-color@11.0.0):
+  ember-primitives@0.61.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(supports-color@11.0.0):
     dependencies:
       '@babel/runtime': 7.29.7
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
@@ -23492,9 +23492,9 @@ snapshots:
       decorator-transforms: 2.3.2(@babel/core@7.29.7(supports-color@11.0.0))
       ember-element-helper: 0.8.8(supports-color@11.0.0)
       ember-modifier: 4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
-      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       form-data-utils: 0.6.0
-      reactiveweb: 1.9.4(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      reactiveweb: 1.9.4(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       should-handle-link: 1.3.0
       tabster: 8.8.1
       tracked-built-ins: 4.1.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
@@ -23502,7 +23502,7 @@ snapshots:
       which-heading-do-i-need: 0.4.1
     optionalDependencies:
       '@ember/test-helpers': 5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
-      '@glint/template': 1.9.0
+      '@glint/template': 1.11.2
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
@@ -23516,7 +23516,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ember-repl@8.2.3(patch_hash=f6aaca0b609295c889745f5559b23313948f6e00fd8ded239faaf16eef7049a2)(@babel/core@7.29.7(supports-color@11.0.0))(@codemirror/lang-css@6.3.1)(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(@lezer/javascript@1.5.6)(@lezer/lr@1.4.11)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0):
+  ember-repl@8.2.3(patch_hash=f6aaca0b609295c889745f5559b23313948f6e00fd8ded239faaf16eef7049a2)(@babel/core@7.29.7(supports-color@11.0.0))(@codemirror/lang-css@6.3.1)(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(@lezer/javascript@1.5.6)(@lezer/lr@1.4.11)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0):
     dependencies:
       '@ember/test-helpers': 5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
@@ -23524,12 +23524,12 @@ snapshots:
       codemirror: 6.0.2
       content-tag: 4.2.1
       decorator-transforms: 2.3.1(@babel/core@7.29.7(supports-color@11.0.0))
-      ember-primitives: 0.61.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(supports-color@11.0.0)
+      ember-primitives: 0.61.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(supports-color@11.0.0)
       ember-resolver: 13.2.0
-      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       repl-sdk: 2.0.0(@codemirror/lang-css@6.3.1)(@lezer/javascript@1.5.6)(@lezer/lr@1.4.11)(supports-color@11.0.0)
     optionalDependencies:
-      '@glint/template': 1.9.0
+      '@glint/template': 1.11.2
     transitivePeerDependencies:
       - '@babel/core'
       - '@codemirror/lang-css'
@@ -23541,12 +23541,12 @@ snapshots:
 
   ember-resolver@13.2.0: {}
 
-  ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0):
+  ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0):
     dependencies:
       '@embroider/addon-shim': 1.10.3(supports-color@11.0.0)
     optionalDependencies:
       '@glimmer/component': 2.1.1(supports-color@11.0.0)
-      '@glint/template': 1.9.0
+      '@glint/template': 1.11.2
     transitivePeerDependencies:
       - supports-color
 
@@ -23599,13 +23599,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ember-vitest@0.9.0(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)(vitest@5.0.3):
+  ember-vitest@0.9.0(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)(vitest@5.0.3):
     dependencies:
       '@ember/test-helpers': 5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       ember-strict-application-resolver: 0.1.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       vitest: 5.0.3(@types/node@26.6.5)(@vitest/browser-playwright@5.0.3)(@vitest/ui@5.0.3)(happy-dom@21.0.4)(jsdom@30.1.2)(vite@8.3.2(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))
     optionalDependencies:
-      '@glint/template': 1.9.0
+      '@glint/template': 1.11.2
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
@@ -26025,19 +26025,19 @@ snapshots:
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
       '@embroider/addon-shim': 1.10.2(supports-color@11.0.0)
       '@glimmer/component': 2.1.1(supports-color@11.0.0)
-      '@glint/template': 1.9.0
+      '@glint/template': 1.11.2
       change-case: 5.4.4
       common-tags: 1.8.2
       content-tag: 4.2.1
       decorator-transforms: 2.4.0(@babel/core@7.29.7(supports-color@11.0.0))
       ember-modifier: 4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
-      ember-primitives: 0.60.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0))(supports-color@11.0.0)
-      ember-repl: 8.2.3(patch_hash=f6aaca0b609295c889745f5559b23313948f6e00fd8ded239faaf16eef7049a2)(@babel/core@7.29.7(supports-color@11.0.0))(@codemirror/lang-css@6.3.1)(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(@lezer/javascript@1.5.6)(@lezer/lr@1.4.11)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
-      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      ember-primitives: 0.60.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(ember-resources@7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0))(supports-color@11.0.0)
+      ember-repl: 8.2.3(patch_hash=f6aaca0b609295c889745f5559b23313948f6e00fd8ded239faaf16eef7049a2)(@babel/core@7.29.7(supports-color@11.0.0))(@codemirror/lang-css@6.3.1)(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(@lezer/javascript@1.5.6)(@lezer/lr@1.4.11)(ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
+      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       globby: 16.2.4
       json5: 2.2.3
       package-up: 5.0.0
-      reactiveweb: 1.9.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      reactiveweb: 1.9.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       rehype-raw: 7.0.0
       rehype-stringify: 10.0.1
       remark-gfm: 4.0.1(supports-color@11.0.0)
@@ -27992,25 +27992,25 @@ snapshots:
 
   react@19.3.1: {}
 
-  reactiveweb@1.9.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0):
+  reactiveweb@1.9.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0):
     dependencies:
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
       '@embroider/addon-shim': 1.10.3(supports-color@11.0.0)
-      '@embroider/macros': 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      '@embroider/macros': 1.21.1(@babel/core@7.29.7(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
       decorator-transforms: 2.4.0(@babel/core@7.29.7(supports-color@11.0.0))
-      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glimmer/component'
       - '@glint/template'
       - supports-color
 
-  reactiveweb@1.9.4(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0):
+  reactiveweb@1.9.4(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0):
     dependencies:
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
       '@embroider/addon-shim': 1.10.3(supports-color@11.0.0)
       decorator-transforms: 2.4.0(@babel/core@7.29.7(supports-color@11.0.0))
-      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.9.0)(supports-color@11.0.0)
+      ember-resources: 7.1.0(@glimmer/component@2.1.1(supports-color@11.0.0))(@glint/template@1.11.2)(supports-color@11.0.0)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glimmer/component'

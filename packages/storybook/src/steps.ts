@@ -151,7 +151,7 @@ function parameterNames(method: (...args: never[]) => unknown): string[] {
 function parameterSources(source: string): string[] {
   const params: string[] = []
   let start = 0
-  for (const { 0: token, index } of outerTokens(source)) {
+  for (const { 0: token, index = 0 } of outerTokens(source)) {
     if (token !== ',' && token !== ')') continue
     params.push(source.slice(start, index))
     start = index + 1
@@ -161,7 +161,7 @@ function parameterSources(source: string): string[] {
 }
 
 /** The tokens that no bracket holds. */
-function* outerTokens(source: string): Generator<RegExpExecArray> {
+function* outerTokens(source: string): Generator<RegExpMatchArray> {
   let depth = 0
   for (const match of source.matchAll(TOKEN)) {
     if ('([{'.includes(match[0])) depth += 1

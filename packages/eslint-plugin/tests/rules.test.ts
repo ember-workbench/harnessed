@@ -460,6 +460,26 @@ describe('no-raw-locator-in-test', () => {
         code: `toString.call(x); constructor.name; world.hasOwnProperty.get`,
       },
       {
+        name: 'a member of document that is no query',
+        filename: '/repo/tests/report.test.ts',
+        code: `document.title; document.addEventListener('x', f)`,
+      },
+      {
+        name: 'another export of testcafe or WebdriverIO',
+        filename: '/repo/tests/x.test.ts',
+        code: `import { ClientFunction } from 'testcafe'\nimport { expect as e } from '@wdio/globals'\nClientFunction('x'); e('x')`,
+      },
+      {
+        name: 'the other names of a CommonJS require of WebdriverIO',
+        filename: '/repo/test/legacy.test.js',
+        code: `const { $: one, browser: b, ['$$']: c, d: { e }, ...rest } = require('@wdio/globals')\nb('x'); c('x'); e('x'); rest('x')`,
+      },
+      {
+        name: 'a $ from a require that is not destructured, or not a string',
+        filename: '/repo/test/legacy.test.js',
+        code: `const $ = require('@wdio/globals'); const { $$ } = require(name); const { a } = load('webdriverio')\n$('x'); $$('x'); a('x')`,
+      },
+      {
         // Resolved through scope, like every other bare name: only the global
         // document is the DOM.
         name: 'a local binding named document is not the DOM',
@@ -468,6 +488,22 @@ describe('no-raw-locator-in-test', () => {
       },
     ],
     invalid: [
+      {
+        name: 'an import after other statements',
+        filename: '/repo/tests/acceptance/checkout-test.ts',
+        code: `const id = 1\nimport { find } from '@ember/test-helpers'\nfind('h1')`,
+        errors: [{ messageId: 'raw', data: { call: 'find' } }],
+      },
+      {
+        name: 'the $ and document that the lint config declares',
+        filename: '/repo/test/checkout.test.js',
+        languageOptions: { globals: { $: 'readonly', browser: 'readonly', document: 'readonly' } },
+        code: `await browser.url('/'); await $('.price').click(); document.querySelector('a')`,
+        errors: [
+          { messageId: 'raw', data: { call: '$' } },
+          { messageId: 'raw', data: { call: 'document.querySelector' } },
+        ],
+      },
       ...[
         ['cy', 'get', `cy.get('[data-testid=pay]').click()`],
         ['cy', 'contains', `cy.contains('Pay').click()`],
@@ -1011,6 +1047,11 @@ describe('await-mock-install', () => {
       { name: 'voided on purpose', code: `void mock(env).ready()` },
     ],
     invalid: [
+      {
+        name: 'a mock that was awaited into a variable',
+        code: `const api = await mock(env); api.use(users)`,
+        errors: [{ messageId: 'floating', data: { call: '.use()' } }],
+      },
       {
         name: 'a floating reply on mock(env)',
         code: `mock(env).get('/api/x').reply(json([]))`,

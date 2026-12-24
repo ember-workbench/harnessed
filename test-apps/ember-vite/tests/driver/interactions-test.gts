@@ -82,6 +82,95 @@ module('Ember driver | interactions', function (hooks) {
     assert.strictEqual(field('t').value, 'axbc')
   })
 
+  test('Delete deletes after the caret, and nothing at the end', async function (assert) {
+    await render(<template><input data-testid="t" value="abc" /></template>)
+    field('t').focus()
+    field('t').setSelectionRange(1, 1)
+    await target('t').press('Delete')
+    assert.deepEqual([field('t').value, field('t').selectionStart], ['ac', 1])
+    field('t').setSelectionRange(2, 2)
+    await target('t').press('Delete')
+    assert.strictEqual(field('t').value, 'ac')
+  })
+
+  test('each editing key replaces the selection, and says so in its input event', async function (assert) {
+    const inputs: unknown[] = []
+    const record = (event: Event) => {
+      const { inputType, data } = event as InputEvent
+      inputs.push([inputType, data])
+    }
+    await render(
+      <template><textarea data-testid="t" maxlength="6" {{on "input" record}}></textarea></template>,
+    )
+    const results: unknown[] = []
+    for (const key of ['x', 'Backspace', 'Delete', 'Enter', 'Escape']) {
+      field('t').value = 'abcdef'
+      field('t').focus()
+      field('t').setSelectionRange(1, 3)
+      await target('t').press(key)
+      results.push([field('t').value, field('t').selectionStart, field('t').selectionEnd])
+    }
+    assert.deepEqual(results, [
+      ['axdef', 2, 2],
+      ['adef', 1, 1],
+      ['adef', 1, 1],
+      ['a\ndef', 2, 2],
+      ['abcdef', 1, 3],
+    ])
+    assert.deepEqual(inputs, [
+      ['insertText', 'x'],
+      ['deleteContentBackward', null],
+      ['deleteContentForward', null],
+      ['insertLineBreak', null],
+    ])
+  })
+
+  test('a key changes no field that a user cannot edit', async function (assert) {
+    await render(
+      <template>
+        <input data-testid="readonly" value="a" readonly />
+        <input data-testid="checkbox" type="checkbox" value="a" />
+        <button type="button" data-testid="button" value="a">B</button>
+      </template>,
+    )
+    for (const id of ['readonly', 'checkbox', 'button']) {
+      await target(id).press('x')
+      await target(id).press('Delete')
+      assert.strictEqual(field(id).value, 'a', id)
+    }
+  })
+
+  test('Enter in a field with no form does nothing', async function (assert) {
+    await render(<template><input data-testid="t" value="a" /></template>)
+    await target('t').press('Enter')
+    assert.strictEqual(field('t').value, 'a')
+  })
+
+  test('ControlOrMeta is one modifier, and Meta and Alt chords type nothing', async function (assert) {
+    const keys: string[] = []
+    const record = recordKeys(keys)
+    await render(<template><input data-testid="t" {{on "keydown" record}} /></template>)
+    await target('t').press('ControlOrMeta+a')
+    assert.true(['Control', 'Meta'].includes(keys[0]!), keys[0])
+    await target('t').press('Meta+b')
+    await target('t').press('Alt+c')
+    await target('t').press('Shift+D')
+    assert.strictEqual(field('t').value, 'D')
+  })
+
+  test('two keys that are not modifiers are pressed one after the other', async function (assert) {
+    const events: string[] = []
+    const record = (event: KeyboardEvent) => events.push(`${event.type} ${event.key}`)
+    await render(
+      <template>
+        <input data-testid="t" {{on "keydown" record}} {{on "keyup" record}} />
+      </template>,
+    )
+    await target('t').press('a+Shift')
+    assert.deepEqual(events, ['keydown a', 'keyup a', 'keydown Shift', 'keyup Shift'])
+    assert.strictEqual(field('t').value, 'a')
+  })
+
   test('Backspace works in an email input, which has no selection API', async function (assert) {
     // Typed first, as the catalog's own frame spec does: where a bare focus()
     // leaves the caret is not something browsers agree on.

@@ -69,9 +69,11 @@ describe('firstDifference', () => {
   })
 
   it('reports attributes by name order, before children, and goes on past equal ones', () => {
-    const drifted = treeOf('<div><p>same</p><p title="x" id="i">a</p></div>')
+    const drifted = treeOf('<div><p>same</p><p title="x" aria-label="i">a</p></div>')
     const pinned = treeOf('<div><p>same</p><p>b</p></div>')
-    expect(firstDifference(drifted, pinned)).toBe('div > p: attribute "id" is "i", expected null')
+    expect(firstDifference(drifted, pinned)).toBe(
+      'div > p: attribute "aria-label" is "i", expected null',
+    )
   })
 })
 

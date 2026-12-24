@@ -44,6 +44,26 @@ describe('puppeteer driver', () => {
     )
   })
 
+  it('names the whole scope chain for a frame link that is not an iframe', async () => {
+    const page = session.page()
+    await page.setContent(
+      `<div data-testid="shell"><iframe data-testid="pay" srcdoc="<div data-testid='card'></div>"></iframe></div>`,
+    )
+    const scope = [testId('shell'), frame(testId('pay')), frame(testId('card'))]
+    const pay = createQuery(puppeteer(page), scope, role('button'))
+    const refusal =
+      'harnessed: testId(shell) > frame(testId(pay)) > frame(testId(card)) is marked as a frame but is a <div>, not an <iframe>.'
+    await expect(pay.text()).rejects.toThrow(refusal)
+    await expect(pay.count()).rejects.toThrow(refusal)
+  })
+
+  it('reads a target in a frame that is not there as hidden', async () => {
+    const page = session.page()
+    await page.setContent(`<p>No frame</p>`)
+    const pay = createQuery(puppeteer(page), [frame(testId('pay'))], role('button'))
+    await pay.waitFor('hidden', { timeout: 1000 })
+  })
+
   it('re-injects the resolver into each new document', async () => {
     const page = session.page()
     const heading = createQuery(session.env(), [], role('heading', { level: 1 }))

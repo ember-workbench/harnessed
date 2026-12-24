@@ -132,14 +132,16 @@ function selectionOf(field: Editable): [number, number] {
   return start === null || end === null ? [field.value.length, field.value.length] : [start, end]
 }
 
+/** A change of a field: its new value and caret, and what the `input` event says of it. */
+interface Edit {
+  value: string
+  caret: number
+  inputType: string
+  data: string | null
+}
+
 /** Writes the field's new value and caret, then fires `input` as a browser does. */
-function edit(
-  field: Editable,
-  value: string,
-  caret: number,
-  inputType: string,
-  data: string | null,
-): void {
+function edit(field: Editable, { value, caret, inputType, data }: Edit): void {
   field.value = value
   if (field.selectionStart !== null) field.setSelectionRange(caret, caret)
   field.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType, data }))
@@ -175,6 +177,51 @@ function tabFrom(target: Element, backward: boolean): void {
   else next.focus()
 }
 
+/** The change that typing `key` makes. None past `maxlength`. */
+function insertion(field: Editable, key: string): Edit | undefined {
+  const [start, end] = selectionOf(field)
+  const { value, maxLength } = field
+  if (maxLength >= 0 && value.length - (end - start) + 1 > maxLength) return undefined
+  return {
+    value: value.slice(0, start) + key + value.slice(end),
+    caret: start + 1,
+    inputType: 'insertText',
+    data: key,
+  }
+}
+
+/** The change that Backspace or Delete makes: the selection goes, else one character. */
+function deletion(field: Editable, key: 'Backspace' | 'Delete'): Edit | undefined {
+  const { value } = field
+  let [start, end] = selectionOf(field)
+  if (start === end && key === 'Backspace') start = Math.max(0, start - 1)
+  else if (start === end) end = Math.min(value.length, end + 1)
+  if (start === end) return undefined
+  return {
+    value: value.slice(0, start) + value.slice(end),
+    caret: start,
+    inputType: key === 'Backspace' ? 'deleteContentBackward' : 'deleteContentForward',
+    data: null,
+  }
+}
+
+/** The change that Enter makes in a textarea. */
+function lineBreak(field: Editable): Edit {
+  const [start, end] = selectionOf(field)
+  return {
+    value: field.value.slice(0, start) + '\n' + field.value.slice(end),
+    caret: start + 1,
+    inputType: 'insertLineBreak',
+    data: null,
+  }
+}
+
+function editFor(field: Editable, key: string): Edit | undefined {
+  if (key.length === 1) return insertion(field, key)
+  if (key === 'Backspace' || key === 'Delete') return deletion(field, key)
+  return key === 'Enter' ? lineBreak(field) : undefined
+}
+
 /**
  * What a browser does when nothing prevents a key: move focus with Tab, type
  * the key, delete with it, or submit with Enter.
@@ -187,33 +234,13 @@ function keyDefault(target: Element, key: string, shift: boolean): void {
   }
   const field = editableOf(target)
   if (field === undefined) return
-  const [start, end] = selectionOf(field)
-  const value = field.value
-  if (key.length === 1) {
-    if (field.maxLength >= 0 && value.length - (end - start) + 1 > field.maxLength) return
-    edit(field, value.slice(0, start) + key + value.slice(end), start + 1, 'insertText', key)
-  } else if (key === 'Backspace') {
-    const from = start === end ? Math.max(0, start - 1) : start
-    if (from === end) return
-    edit(field, value.slice(0, from) + value.slice(end), from, 'deleteContentBackward', null)
-  } else if (key === 'Delete') {
-    const to = start === end ? Math.min(value.length, end + 1) : end
-    if (start === to) return
-    edit(field, value.slice(0, start) + value.slice(to), start, 'deleteContentForward', null)
-  } else if (key === 'Enter') {
-    if (field.localName === 'textarea') {
-      edit(
-        field,
-        value.slice(0, start) + '\n' + value.slice(end),
-        start + 1,
-        'insertLineBreak',
-        null,
-      )
-    } else {
-      // Implicit submission: the form's submit button decides, as in a browser.
-      field.form?.requestSubmit()
-    }
+  if (key === 'Enter' && field.localName !== 'textarea') {
+    // Implicit submission: the form's submit button decides, as in a browser.
+    field.form?.requestSubmit()
+    return
   }
+  const change = editFor(field, key)
+  if (change !== undefined) edit(field, change)
 }
 
 /** The modifier flag each held key sets on the events sent while it is down. */
@@ -224,50 +251,67 @@ const MODIFIERS: Record<string, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'> =
   Shift: 'shiftKey',
 }
 
+const focusedIn = (document: Document): Element => document.activeElement ?? document.body
+
+/** Sends a key event to whatever has focus. False when a handler prevented it. */
+function sendKey(
+  document: Document,
+  type: 'keydown' | 'keyup',
+  key: string,
+  flags: KeyboardEventInit,
+): boolean {
+  return focusedIn(document).dispatchEvent(
+    new KeyboardEvent(type, {
+      key,
+      code: codeOf(key),
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      ...flags,
+    }),
+  )
+}
+
 /**
  * keydown to the focused element, the browser's default action unless a handler
  * prevented it, then keyup to whatever has focus after that, as a browser sends a key.
- * A Playwright chord (`Shift+ArrowDown`) holds its modifiers down around the last key,
- * and the events sent while they are down carry their flags. Each event has the `code`
- * of its key on a US keyboard.
+ */
+function pressKey(document: Document, key: string, flags: KeyboardEventInit): void {
+  const target = focusedIn(document)
+  // A shortcut (Control, Meta or Alt held) does not type or delete.
+  const shortcut = flags.ctrlKey || flags.metaKey || flags.altKey
+  if (sendKey(document, 'keydown', key, flags) && !shortcut) {
+    keyDefault(target, key, flags.shiftKey === true)
+  }
+  sendKey(document, 'keyup', key, flags)
+}
+
+/**
+ * Presses a key, or a Playwright chord (`Shift+ArrowDown`): it holds its modifiers
+ * down around the last key, and the events sent while they are down carry their
+ * flags. Each event has the `code` of its key on a US keyboard.
  */
 function pressLikeABrowser(element: Element, chord: string): void {
   const document = element.ownerDocument
-  const focused = () => document.activeElement ?? document.body
   // `+` alone, or a trailing `++`, is the plus key itself rather than a separator.
   const keys = (chord.length > 1 ? chord.split(/\+(?!$)/) : [chord]).map(key =>
     key === 'ControlOrMeta' ? controlOrMeta(document) : key,
   )
   const flags: KeyboardEventInit = {}
-  const send = (type: 'keydown' | 'keyup', key: string) =>
-    focused().dispatchEvent(
-      new KeyboardEvent(type, {
-        key,
-        code: codeOf(key),
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        ...flags,
-      }),
-    )
   for (const [index, key] of keys.entries()) {
     const modifier = MODIFIERS[key]
     if (index < keys.length - 1 && modifier !== undefined) {
       flags[modifier] = true
-      send('keydown', key)
-      continue
+      sendKey(document, 'keydown', key, flags)
+    } else {
+      pressKey(document, key, flags)
     }
-    const target = focused()
-    // A shortcut (Control, Meta or Alt held) does not type or delete.
-    const shortcut = flags.ctrlKey || flags.metaKey || flags.altKey
-    if (send('keydown', key) && !shortcut) keyDefault(target, key, flags.shiftKey === true)
-    send('keyup', key)
   }
   for (const key of keys.slice(0, -1).reverse()) {
     const modifier = MODIFIERS[key]
     if (modifier === undefined) continue
     flags[modifier] = false
-    send('keyup', key)
+    sendKey(document, 'keyup', key, flags)
   }
 }
 

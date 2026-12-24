@@ -37,18 +37,18 @@ export function loadConfig(root: string = process.cwd()): HarnessedConfig | unde
   if (cache.has(root)) return cache.get(root)
 
   const file = findConfig(root)
-  let config: HarnessedConfig | undefined
-  if (file !== undefined) {
-    const jiti = createJiti(root, { interopDefault: true })
-    const loaded = jiti(file) as HarnessedConfig | { default?: HarnessedConfig }
-    config =
-      'default' in loaded && loaded.default !== undefined
-        ? loaded.default
-        : (loaded as HarnessedConfig)
-  }
-
+  const config = file === undefined ? undefined : runConfig(root, file)
   cache.set(root, config)
   return config
+}
+
+/** Runs the config file and takes its default export, or the module when it has none. */
+function runConfig(root: string, file: string): HarnessedConfig {
+  const jiti = createJiti(root, { interopDefault: true })
+  const loaded = jiti(file) as HarnessedConfig | { default?: HarnessedConfig }
+  return 'default' in loaded && loaded.default !== undefined
+    ? loaded.default
+    : (loaded as HarnessedConfig)
 }
 
 /** `dir` and every directory above it, nearest first. */
@@ -65,7 +65,11 @@ const hasManifest = (dir: string): boolean => existsSync(join(dir, 'package.json
 /** A git checkout's root, or the root of a pnpm, npm or yarn workspace. */
 function isRepoRoot(dir: string): boolean {
   if (existsSync(join(dir, '.git')) || existsSync(join(dir, 'pnpm-workspace.yaml'))) return true
-  if (!hasManifest(dir)) return false
+  return hasManifest(dir) && declaresWorkspaces(dir)
+}
+
+/** Whether the `package.json` of `dir` has `workspaces`. A manifest that does not parse has none. */
+function declaresWorkspaces(dir: string): boolean {
   try {
     const manifest: unknown = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
     return typeof manifest === 'object' && manifest !== null && 'workspaces' in manifest

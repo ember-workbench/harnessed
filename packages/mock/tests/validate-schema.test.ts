@@ -155,3 +155,42 @@ describe('validateSchema on a deep value', () => {
     ).toEqual([])
   })
 })
+
+describe('validateSchema: references and keywords of OpenAPI 3.0', () => {
+  const doc = {
+    openapi: '3.0.0',
+    paths: {},
+    components: {
+      schemas: {
+        'a/b~c': { type: 'string' },
+        again: { $ref: '#/components/schemas/a~1b~0c' },
+        loop: { $ref: '#/components/schemas/loop' },
+      },
+    },
+  }
+  const check = (schema: Schema, value: unknown) => validateSchema(doc, schema, value, '')
+  const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` })
+
+  it('follows a reference, with its escapes', () => {
+    expect(check(ref('again'), 1)).toEqual([' at /: expected string, got integer'])
+    expect(check(ref('again'), 'x')).toEqual([])
+  })
+
+  it('refuses a reference that it cannot follow', () => {
+    expect(() => check(ref('loop'), 1)).toThrow(
+      'harnessed: $ref cycle at #/components/schemas/loop',
+    )
+    expect(() => check(ref('none'), 1)).toThrow(
+      'harnessed: $ref #/components/schemas/none does not resolve',
+    )
+    expect(() => check(ref('none/deeper'), 1)).toThrow('does not resolve')
+    expect(() => check({ $ref: 'other.yaml' }, 1)).toThrow(
+      'harnessed: only local $refs are supported, got other.yaml',
+    )
+  })
+
+  it('ignores the boolean form of the exclusive limits, and items that are a list', () => {
+    expect(check({ minimum: 0, exclusiveMinimum: true, exclusiveMaximum: true }, 1)).toEqual([])
+    expect(check({ items: [{ type: 'string' }] }, [1])).toEqual([])
+  })
+})

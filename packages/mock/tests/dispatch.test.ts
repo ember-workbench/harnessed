@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   Api,
   ApiHarness,
+  delayed,
   file,
   Get,
   harHandlers,
@@ -264,8 +265,15 @@ describe('api.use()', () => {
     fresh()
     await api.use(ThingsApi, http.get('/api/things/a', text('handler')))
     expect(await at('/api/things/a')).toBe('handler')
-    await api.use(ThingsApi, new ThingsApi())
-    expect(await at('/api/things/a')).toBe('a')
+    class OtherApi extends ApiHarness {
+      a = 1
+      override handlers() {
+        return [http.get('/other', text('other'))] as never
+      }
+    }
+    await api.use(ThingsApi, new OtherApi())
+    expect([await at('/api/things/a'), await at('/other')]).toEqual(['a', 'other'])
+    await expect(api.use(ThingsApi, null as never)).rejects.toThrow(/does not understand/)
   })
 
   it.each([[null], ['text'], [5], [{}], [() => 1]])('refuses %s', async item => {
@@ -316,6 +324,19 @@ describe('configure()', () => {
     api.configure({ baseUrl: 'http://y/v1' })
     expect((await send({ url: 'http://x/api/a' })).kind).toBe('passthrough')
     expect((await send({ url: 'http://y/v1/api/a' })).kind).toBe('error')
+  })
+})
+
+describe('delays', () => {
+  it('adds the latency, the delay of the handler and the delay of the reply', async () => {
+    fresh({ latency: 20 })
+    await api
+      .get('/a')
+      .delay(20)
+      .reply(delayed(text('a'), 20))
+    const started = Date.now()
+    expect(await bodyOf({ url: 'http://x/a' })).toBe('a')
+    expect(Date.now() - started).toBeGreaterThanOrEqual(55)
   })
 })
 

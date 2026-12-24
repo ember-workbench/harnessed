@@ -133,6 +133,28 @@ describe('the walk up stops at the project root', () => {
     expect(found?.layout?.harnesses).toBe('repo/harnesses')
   })
 
+  it('keeps the answer for a root until the cache is cleared', () => {
+    const root = tree({ 'package.json': '{"name":"app"}' })
+    expect(loadConfig(root)).toBeUndefined()
+    writeFileSync(join(root, 'harnessed.config.ts'), config('lib/harnesses'))
+    expect(loadConfig(root)).toBeUndefined()
+    clearConfigCache()
+    expect(loadConfig(root)?.layout?.harnesses).toBe('lib/harnesses')
+  })
+
+  it('takes a package.json that is not valid JSON as the root of a project', () => {
+    const root = tree({
+      'harnessed.config.ts': tripwire,
+      'app/package.json': '{ "workspaces": ',
+      'app/harnessed.config.ts': config('app/harnesses'),
+      'empty/package.json': 'null',
+    })
+    const found = loadConfigFor(join(root, 'app/src/Form.harness.ts'))
+    expect(found?.layout?.harnesses).toBe('app/harnesses')
+    expect(loadConfigFor(join(root, 'empty/Form.harness.ts'))).toBeUndefined()
+    expect(tripped()).toBeUndefined()
+  })
+
   it('prefers the nearest config inside the project', () => {
     const root = tree({
       'pnpm-workspace.yaml': "packages: ['packages/*']\n",

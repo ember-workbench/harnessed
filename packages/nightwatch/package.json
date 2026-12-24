@@ -66,7 +66,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.11",
     "nightwatch": "^3.16.0",
     "vitest": "^5.0.3"
   }

@@ -62,3 +62,23 @@ describe('dom driver: a test id that is not a plain name', () => {
     expect(Date.now() - started).toBeLessThan(1000)
   })
 })
+
+describe('dom driver: all()', () => {
+  it('keeps the env, and finds the replacement of a node that left the page', async () => {
+    const row = (name: string) => `<button data-testid="target">${name}</button>`
+    document.body.innerHTML = `${row('a')}${row('b')}`
+    let settled = 0
+    const env = dom({
+      user: userEvent.setup(),
+      afterAction: async () => {
+        settled += 1
+      },
+    })
+    const second = (await createQuery(env, [], target).all())[1]!
+    await second.click()
+    expect(settled).toBe(1)
+    expect(await second.text()).toBe('b')
+    document.body.innerHTML = `${row('c')}${row('d')}`
+    expect(await second.text()).toBe('d')
+  })
+})

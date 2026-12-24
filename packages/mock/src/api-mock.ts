@@ -683,9 +683,10 @@ export class ApiMock<State = unknown> {
     }
 
     for (let i = this.#handlers.length - 1; i >= 0; i--) {
-      const active = this.#handlers[i]!
-      const params = active.matchesRoute(method, url)
-      if (params === null) continue
+      // Absent after a reset() while a handler above ran.
+      const active = this.#handlers[i]
+      const params = active?.matchesRoute(method, url) ?? null
+      if (active === undefined || params === null) continue
       const request = toMockRequest(raw, params, this.#state)
       if (!(await this.#accepts(active, request))) continue
       // Another request can have used it up while its predicates ran. It is counted before

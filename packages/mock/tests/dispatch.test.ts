@@ -327,6 +327,21 @@ describe('configure()', () => {
   })
 })
 
+describe('reset() while a handler runs', () => {
+  it('leaves the request to the unhandled policy when the handler declines', async () => {
+    fresh({ onUnhandled: 'bypass' })
+    await api.get('/a').reply(text('beneath'))
+    await api.get('/a').reply(async () => {
+      await new Promise(resolve => setTimeout(resolve, 5))
+      return undefined
+    })
+    const pending = send({ url: 'http://x/a' })
+    await new Promise(resolve => setTimeout(resolve, 1))
+    api.reset()
+    expect(await pending).toEqual({ kind: 'passthrough' })
+  })
+})
+
 describe('delays', () => {
   it('adds the latency, the delay of the handler and the delay of the reply', async () => {
     fresh({ latency: 20 })

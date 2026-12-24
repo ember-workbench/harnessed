@@ -3,6 +3,7 @@ import type { BoundingBox, EnvConfig, Selector, WaitOptions, WaitState } from '@
 import {
   checkedFrom,
   checkFileTarget,
+  checkTestIds,
   enabledFrom,
   nth as withNth,
   StrictModeViolation,
@@ -64,27 +65,35 @@ function searchFrames(from: Document, doc: Document): HTMLIFrameElement[] | unde
   return undefined
 }
 
-/** `home` is the env's own document: the walk crosses only frames the scope entered. */
+/**
+ * jsdom computes no layout, so offsetParent is always null and getBoundingClientRect
+ * is always zero. Computed style is the only signal available here. `home` is the
+ * env's own document: the walk crosses only frames the scope entered.
+ */
 function isVisibleByStyle(element: HTMLElement, home: Document): boolean {
-  // jsdom computes no layout, so offsetParent is always null and getBoundingClientRect
-  // is always zero. Computed style is the only signal available here.
-  let current: HTMLElement | null = element
-  while (current !== null) {
-    // The node's own window: inside a frame, that is the frame's.
-    const view: Window = current.ownerDocument.defaultView ?? window
-    const style = view.getComputedStyle(current)
-    if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
-      return false
-    }
-    if (current.hasAttribute('hidden')) return false
-    // At a frame's root, carry on from the iframe: a hidden frame hides its content.
-    current =
-      current.parentElement ??
-      (current.ownerDocument === home
-        ? null
-        : (framePath(home, current.ownerDocument).at(-1) ?? null))
+  // The computed `visibility` is inherited, and a descendant can turn it back on, so
+  // the one of the element itself is the answer.
+  if (styleOf(element).visibility === 'hidden' || isTakenOut(element)) return false
+  if (element.ownerDocument === home) return true
+  // Carry on from the iframe: a hidden frame hides its content.
+  const frame = framePath(home, element.ownerDocument).at(-1)
+  return frame === undefined || isVisibleByStyle(frame, home)
+}
+
+/** Whether the element, or an ancestor in its document, takes it off the screen. */
+function isTakenOut(element: HTMLElement): boolean {
+  for (let current: HTMLElement | null = element; current; current = current.parentElement) {
+    const style = styleOf(current)
+    if (style.display === 'none' || style.opacity === '0') return true
+    if (current.hasAttribute('hidden')) return true
   }
-  return true
+  return false
+}
+
+/** The computed style from the element's own window: inside a frame, that is the frame's. */
+function styleOf(element: HTMLElement): CSSStyleDeclaration {
+  const view: Window = element.ownerDocument.defaultView ?? window
+  return view.getComputedStyle(element)
 }
 
 /**
@@ -267,6 +276,8 @@ export class DomQuery extends Query {
   }
 
   override async isVisible(options?: WaitOptions): Promise<boolean> {
+    // Refused here, so the catch below does not read a refusal as "nothing there".
+    checkTestIds(this.scope, this.selector)
     try {
       return isVisibleByStyle(await this.element(options), this.container.ownerDocument)
     } catch (error) {
@@ -311,6 +322,7 @@ export class DomQuery extends Query {
   // --- waiting ------------------------------------------------------------
 
   override async waitFor(state: WaitState, options?: WaitOptions): Promise<void> {
+    checkTestIds(this.scope, this.selector)
     const timeout = timeoutFor(options?.timeout)
     if (state === 'visible') {
       await waitUntil(async () => {
@@ -326,6 +338,7 @@ export class DomQuery extends Query {
   }
 
   override async count(): Promise<number> {
+    checkTestIds(this.scope, this.selector)
     return countAll(this.container, this.scope, this.selector)
   }
 }

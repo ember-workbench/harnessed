@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { render } from '@ember/test-helpers'
-import { createQuery, testId } from '@harnessed-ts/core'
+import { configure, createQuery, resetConfig, testId } from '@harnessed-ts/core'
 import type { Query } from '@harnessed-ts/core'
 import { ember } from '@harnessed-ts/ember'
 
@@ -339,6 +339,44 @@ module('Ember driver | interactions', function (hooks) {
     assert.strictEqual(document.activeElement, field('before'))
   })
 
+  test('Tab goes into the element that has focus, and Shift+Tab out to it', async function (assert) {
+    // A dialog that takes focus when it opens: Tab goes to its first button.
+    await render(
+      <template>
+        <button type="button" data-testid="before">Before</button>
+        {{! template-lint-disable no-noninteractive-tabindex }}
+        <div tabindex="0" data-testid="dialog">
+          <button type="button" data-testid="first">First</button>
+          <button type="button">Second</button>
+        </div>
+      </template>,
+    )
+    await target('dialog').press('Tab')
+    assert.strictEqual(document.activeElement, field('first'))
+    await target('first').press('Shift+Tab')
+    assert.strictEqual(document.activeElement, field('dialog'))
+    await target('dialog').press('Shift+Tab')
+    assert.strictEqual(document.activeElement, field('before'))
+  })
+
+  test('Tab with nothing focused goes to the first field, and past the last one to none', async function (assert) {
+    const frame = document.createElement('iframe')
+    document.body.append(frame)
+    try {
+      const doc = frame.contentDocument!
+      doc.body.innerHTML =
+        '<p data-testid="p">text</p><a>no link</a><input type="hidden"><button hidden>H</button><button data-testid="b">B</button>'
+      const press = (id: string, key: string) =>
+        createQuery(ember({ root: doc.body }), [], testId(id)).press(key)
+      await press('p', 'Tab')
+      assert.strictEqual(doc.activeElement, doc.querySelector('[data-testid="b"]'))
+      await press('b', 'Tab')
+      assert.strictEqual(doc.activeElement, doc.body)
+    } finally {
+      frame.remove()
+    }
+  })
+
   test('Enter in a form field submits the form', async function (assert) {
     let submits = 0
     const submit = (event: Event) => {
@@ -375,6 +413,25 @@ module('Ember driver | interactions', function (hooks) {
     await target('d').upload(new File(['d'], 'd.csv'))
     assert.deepEqual(names, ['a.CSV', 'c.png'])
     assert.strictEqual(field('d').files?.length, 0)
+  })
+
+  test('a test id that is not a plain name is refused, not read as absent', async function (assert) {
+    configure({ testIdAttribute: 'data-test-*' })
+    try {
+      await render(<template><p data-test-here>text</p></template>)
+      const bad = testId('not a name')
+      for (const query of [
+        createQuery(ember(), [], bad),
+        createQuery(ember(), [bad], testId('here')),
+      ]) {
+        const refusal = /not a valid data-test-\* test id/
+        await assert.rejects(query.isVisible({ timeout: 100 }), refusal, 'isVisible')
+        await assert.rejects(query.count(), refusal, 'count')
+        await assert.rejects(query.waitFor('hidden', { timeout: 500 }), refusal, 'waitFor')
+      }
+    } finally {
+      resetConfig()
+    }
   })
 })
 

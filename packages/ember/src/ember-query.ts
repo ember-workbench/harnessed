@@ -4,6 +4,7 @@ import type { BoundingBox, EnvConfig, Selector, WaitOptions, WaitState } from '@
 import {
   checkedFrom,
   checkFileTarget,
+  checkTestIds,
   enabledFrom,
   nth as withNth,
   StrictModeViolation,
@@ -149,7 +150,8 @@ const TABBABLE =
 
 /**
  * Tab: focus the next element in document order that Tab reaches (the previous one
- * with Shift), from wherever focus is once keydown's handlers have run.
+ * with Shift), from wherever focus is once keydown's handlers have run. An element
+ * comes before what it contains, so Tab goes into a dialog that has focus.
  * shortcut: ignores positive tabindex order; add it when a harness needs one.
  */
 function tabFrom(target: Element, backward: boolean): void {
@@ -163,15 +165,11 @@ function tabFrom(target: Element, backward: boolean): void {
   const next = backward
     ? reachable
         .filter(
-          element =>
-            target.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING &&
-            !element.contains(target),
+          element => target.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING,
         )
         .at(-1)
     : reachable.find(
-        element =>
-          target.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING &&
-          !target.contains(element),
+        element => target.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
       )
   if (next === undefined) (document.activeElement as HTMLElement | null)?.blur()
   else next.focus()
@@ -508,6 +506,8 @@ export class EmberQuery extends Query {
   }
 
   override async isVisible(options?: WaitOptions): Promise<boolean> {
+    // Refused here, so the catch below does not read a refusal as "nothing there".
+    checkTestIds(this.scope, this.selector)
     try {
       // A real browser, so a real layout check — Playwright's rule, not jsdom's
       // computed-style walk.
@@ -549,6 +549,7 @@ export class EmberQuery extends Query {
   // --- waiting ------------------------------------------------------------
 
   override async waitFor(state: WaitState, options?: WaitOptions): Promise<void> {
+    checkTestIds(this.scope, this.selector)
     const timeout = timeoutFor(options?.timeout)
     if (state === 'visible') {
       await waitUntil(async () => {
@@ -567,6 +568,7 @@ export class EmberQuery extends Query {
   }
 
   override async count(): Promise<number> {
+    checkTestIds(this.scope, this.selector)
     return countAll(this.container(), this.scope, this.selector)
   }
 }

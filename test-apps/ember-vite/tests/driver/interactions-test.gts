@@ -93,6 +93,18 @@ module('Ember driver | interactions', function (hooks) {
     assert.strictEqual(field('t').value, 'ac')
   })
 
+  test('a key that deletes nothing sends no input event', async function (assert) {
+    let inputs = 0
+    const count = () => inputs++
+    await render(<template><input data-testid="t" value="a" {{on "input" count}} /></template>)
+    field('t').focus()
+    field('t').setSelectionRange(0, 0)
+    await target('t').press('Backspace')
+    field('t').setSelectionRange(1, 1)
+    await target('t').press('Delete')
+    assert.strictEqual(inputs, 0)
+  })
+
   test('each editing key replaces the selection, and says so in its input event', async function (assert) {
     const inputs: unknown[] = []
     const record = (event: Event) => {

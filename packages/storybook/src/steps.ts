@@ -133,8 +133,11 @@ function toJson(arg: unknown): string {
 }
 
 const COMMENT = /\/\*.*?\*\/|\/\/[^\n]*/gs
+// A regular expression after `=`, a bracket or an operator. Its text can have a quote or a bracket.
+const REGEX = /(?<=[=(,:?[{!&|>]\s*)\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n])+\//
 // A comment, a string, a bracket or a comma: what can separate or hide a parameter.
-const TOKEN = /\/\*.*?\*\/|\/\/[^\n]*|(["'`])(?:\\.|(?!\1)[^\\])*\1|[()[\]{},]/gs
+const PUNCTUATION = /\/\*.*?\*\/|\/\/[^\n]*|(["'`])(?:\\.|(?!\1)[^\\])*\1|[()[\]{},]/
+const TOKEN = new RegExp(`${REGEX.source}|${PUNCTUATION.source}`, 'gs')
 
 /** Parameter names from the source. A destructured parameter has an empty name. */
 function parameterNames(method: (...args: never[]) => unknown): string[] {

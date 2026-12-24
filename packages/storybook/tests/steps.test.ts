@@ -217,6 +217,17 @@ describe('stepLabel', () => {
     )
   })
 
+  it.each([
+    ['a bracket', async (label = /sign in \(/i, password: string) => [label, password]],
+    ['a quote', async (label = /O'Brien/, password: string) => [label, password, "it's"]],
+    ['two slashes', async (label = /https?:\/\//, password: string) => [label, password]],
+    ['a class', async (label = /[/(]/, password: string) => [label, password]],
+  ])('masks a secret after a regular expression with %s', (_name, method) => {
+    expect(stepLabel('FormHarness', method, ['ada', 'hunter2'], 'signIn')).toBe(
+      'FormHarness.signIn("ada", "•••")',
+    )
+  })
+
   it('redacts each argument of a rest parameter whose name looks secret', () => {
     const method = async (id: string, ...tokens: string[]) => [id, tokens]
     expect(stepLabel('ApiHarness', method, ['42', 'a', 'b'], 'connect')).toBe(

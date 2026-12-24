@@ -13,6 +13,7 @@ import {
   networkError,
   openApi,
   passthrough,
+  status,
   text,
 } from '../src'
 import type { ApiMock, ExchangeValidator, Har, MockOptions, RecordedCall } from '../src'
@@ -123,6 +124,19 @@ describe('a reply schema that throws', () => {
       .reply(json(1))
     expect(await bodyOf({ url: 'http://x/api/x' })).toBe('1')
     expect(() => api.verify()).toThrow(/GET \/api\/x reply: the schema threw: bad refine/)
+  })
+})
+
+describe('a reply with no body', () => {
+  it('is not checked against the reply schema', async () => {
+    fresh()
+    const validate = vi.fn(() => ({ issues: [{ message: 'never' }] }))
+    await api
+      .get('/api/x')
+      .returns({ '~standard': { version: 1, vendor: 'test', validate } })
+      .reply(status(204))
+    await send({ url: 'http://x/api/x' })
+    expect(validate).not.toHaveBeenCalled()
   })
 })
 

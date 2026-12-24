@@ -1030,6 +1030,10 @@ describe('await-mock-install', () => {
         code: `const api = mock(env); await api.post('/api/x').reply(created())`,
       },
       {
+        name: 'a query on another member of a mock',
+        code: `mocks.state.query('Q')`,
+      },
+      {
         name: 'a variable with no initial value',
         code: `let app; beforeEach(() => { app = express(); app.use(json()); app.get('/').reply(1) })`,
       },

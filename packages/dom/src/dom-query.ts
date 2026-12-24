@@ -171,15 +171,14 @@ export class DomQuery extends Query {
    * index resolution the moment its node leaves the document.
    */
   override async all(): Promise<Query[]> {
-    return (await resolveAll(this.container, this.scope, this.selector)).map(
+    const { user, container, scope, selector, afterAction } = this
+    return (await resolveAll(container, scope, selector)).map(
       (element, index) =>
         new BoundDomQuery(
-          this.user,
-          this.container,
-          this.scope,
-          withNth(this.selector, index),
+          { user, container, afterAction },
+          scope,
+          withNth(selector, index),
           element,
-          this.afterAction,
         ),
     )
   }
@@ -346,14 +345,12 @@ export class DomQuery extends Query {
 /** A query pinned to a node `all()` already found. See `DomQuery.all`. */
 class BoundDomQuery extends DomQuery {
   constructor(
-    user: UserEvent,
-    container: HTMLElement,
+    env: Pick<DomEnv, 'user' | 'container'> & { afterAction: DomEnv['afterAction'] | undefined },
     scope: readonly Selector[],
     selector: Selector,
     private readonly bound: HTMLElement,
-    afterAction?: () => Promise<void>,
   ) {
-    super(user, container, scope, selector, afterAction)
+    super(env.user, env.container, scope, selector, env.afterAction)
   }
 
   protected override async element(options?: WaitOptions): Promise<HTMLElement> {

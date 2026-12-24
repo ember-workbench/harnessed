@@ -2,23 +2,23 @@ import { harnessMatchers } from '@harnessed-ts/core'
 import type { ValueCheck, TargetCheck } from './chain'
 import { deepEqual, show, sizeOf } from './format'
 
+type Same = (a: unknown, b: unknown) => boolean
+
+const isObject = (value: unknown): value is object => typeof value === 'object' && value !== null
+
+/** An object includes another when it has every one of its properties. */
+function hasEvery(object: object, wanted: object, same: Same): boolean {
+  return Object.entries(wanted).every(
+    ([key, value]) => key in object && same((object as Record<string, unknown>)[key], value),
+  )
+}
+
 function includes(haystack: unknown, needle: unknown, deep: boolean): boolean {
-  const same = deep ? deepEqual : (a: unknown, b: unknown) => a === b
+  const same: Same = deep ? deepEqual : (a, b) => a === b
   if (typeof haystack === 'string') return typeof needle === 'string' && haystack.includes(needle)
   if (Array.isArray(haystack)) return haystack.some(item => same(item, needle))
   if (haystack instanceof Set) return [...haystack].some(item => same(item, needle))
-  if (
-    typeof haystack === 'object' &&
-    haystack !== null &&
-    typeof needle === 'object' &&
-    needle !== null
-  ) {
-    // An object includes another when it has every one of its properties.
-    return Object.entries(needle).every(
-      ([key, value]) => key in haystack && same((haystack as Record<string, unknown>)[key], value),
-    )
-  }
-  return false
+  return isObject(haystack) && isObject(needle) && hasEvery(haystack, needle, same)
 }
 
 const equal: ValueCheck = (actual, [expected], { deep }) => ({

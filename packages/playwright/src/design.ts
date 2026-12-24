@@ -105,15 +105,22 @@ function playwrightOf(subject: Assertable): { page: Page; locator: Locator } {
   return query.playwright
 }
 
+/** A URL scheme. One letter before the colon is a Windows drive. */
+const SCHEME = /^[a-z][a-z\d+.-]+:/i
+
 /** Resolves a design ref against `base`, or against the URL of the page under test. */
 export function resolveDesign(ref: string, base: string | undefined, pageUrl: string): string {
-  if (/^[a-z][a-z\d+.-]*:/i.test(ref)) return ref
+  if (SCHEME.test(ref)) return ref
   if (base === undefined) return new URL(ref, pageUrl).href
-  const root = /^[a-z][a-z\d+.-]*:/i.test(base)
+  const root = SCHEME.test(base)
     ? base
     : pathToFileURL(isAbsolute(base) ? base : `${process.cwd()}/${base}`).href
   return new URL(ref, root.endsWith('/') ? root : `${root}/`).href
 }
+
+/** Selects the elements whose `attribute` is `value`. JSON escapes quotes as CSS does. */
+const attributeIs = (attribute: string, value: string): string =>
+  `[${attribute}=${JSON.stringify(value)}]`
 
 interface Box {
   x: number
@@ -125,7 +132,13 @@ interface Box {
 async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready
-    await Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined)))
+    // A spinner, a paused animation and one that follows the scroll never finish by
+    // themselves. The screenshot stops them.
+    const ending = document.getAnimations().filter(animation => {
+      const end = animation.effect?.getComputedTiming().endTime
+      return animation.playState === 'running' && typeof end === 'number' && end !== Infinity
+    })
+    await Promise.all(ending.map(a => a.finished.catch(() => undefined)))
   })
 }
 
@@ -156,15 +169,25 @@ function direction(dx: number, dy: number): string {
 }
 
 /** The text of a region, without the text of the masked regions in it. */
-async function textOf(locator: Locator, masked: ReadonlySet<string>): Promise<string> {
-  return locator.first().evaluate(
-    (element: Element, names: string[]) => {
-      const copy = element.cloneNode(true) as Element
-      for (const name of names)
-        copy.querySelectorAll(`[data-region="${name}"]`).forEach(n => n.remove())
-      return copy.textContent ?? ''
+async function textOf(locator: Locator, masks: readonly Locator[]): Promise<string> {
+  const region = await locator.first().elementHandle()
+  if (region === null) return ''
+  const frame = await region.ownerFrame()
+  const masked = (await Promise.all(masks.map(mask => mask.elementHandles()))).flat()
+  // Only an element of the same document can be in the region, or go to its script.
+  const frames = await Promise.all(masked.map(element => element.ownerFrame()))
+  return region.evaluate(
+    (element, others) => {
+      const inside = others.filter(other => other !== element && element.contains(other))
+      const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+      let text = ''
+      while (texts.nextNode() !== null) {
+        const node = texts.currentNode
+        if (!inside.some(other => other.contains(node))) text += node.nodeValue ?? ''
+      }
+      return text
     },
-    [...masked],
+    masked.filter((_, index) => frames[index] === frame),
   )
 }
 
@@ -207,9 +230,9 @@ export async function compareDesign(
 
     const appRegion = (name: string): Locator => {
       const mapped = options.regions?.[name]
-      return mapped ? playwrightOf(mapped).locator : host.locator(`[data-region="${name}"]`)
+      return mapped ? playwrightOf(mapped).locator : host.locator(attributeIs('data-region', name))
     }
-    const designRegion = (name: string): Locator => root.locator(`[data-region="${name}"]`)
+    const designRegion = (name: string): Locator => root.locator(attributeIs('data-region', name))
     const masked = new Set([
       ...(options.mask ?? []),
       ...names.filter(n => n.masked).map(n => n.name),
@@ -248,8 +271,8 @@ export async function compareDesign(
       }
       if (isMasked) continue
       const [wantText, gotText] = await Promise.all([
-        textOf(designRegion(name), masked),
-        textOf(appRegion(name), masked),
+        textOf(designRegion(name), masksIn(designRegion)),
+        textOf(appRegion(name), masksIn(appRegion)),
       ])
       if (words(wantText) !== words(gotText)) {
         result.problems.push('text')
@@ -330,7 +353,7 @@ async function attach(result: DesignResult): Promise<void> {
  */
 export async function machineState(subject: Assertable, machine?: string): Promise<string | null> {
   const { locator: host } = playwrightOf(subject)
-  const select = machine === undefined ? '[data-machine]' : `[data-machine="${machine}"]`
+  const select = machine === undefined ? '[data-machine]' : attributeIs('data-machine', machine)
   const own = await host
     .first()
     .evaluate(

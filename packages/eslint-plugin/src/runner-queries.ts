@@ -16,6 +16,8 @@ export interface RawQuery {
   call: string
 }
 
+type ImportSpecifierNode = Extract<Rule.Node, { type: 'ImportDeclaration' }>['specifiers'][number]
+
 type Imports = Map<string, { source: string; imported: string }>
 
 /** What a file's queries are judged against, worked out once per file. */
@@ -78,6 +80,13 @@ const NIGHTWATCH_SELECTOR_COMMANDS = new Set([
 const VUE_TEST_UTILS_MOUNTS = new Set(['mount', 'shallowMount'])
 const VUE_WRAPPER_QUERIES = new Set(['find', 'findAll', 'get'])
 
+/** The name a module exports what a specifier imports under. `*` for a namespace. */
+function importedName(specifier: ImportSpecifierNode): string {
+  if (specifier.type === 'ImportDefaultSpecifier') return 'default'
+  if (specifier.type !== 'ImportSpecifier') return '*'
+  return specifier.imported.type === 'Identifier' ? specifier.imported.name : '*'
+}
+
 /** The file's imports, keyed by local name: `{ click as tap }` is `tap`. */
 function collectImports(program: Rule.Node): Imports {
   const imports: Imports = new Map()
@@ -86,13 +95,7 @@ function collectImports(program: Rule.Node): Imports {
     if (statement.type !== 'ImportDeclaration') continue
     const source = String(statement.source.value)
     for (const specifier of statement.specifiers) {
-      const imported =
-        specifier.type === 'ImportSpecifier' && specifier.imported.type === 'Identifier'
-          ? specifier.imported.name
-          : specifier.type === 'ImportDefaultSpecifier'
-            ? 'default'
-            : '*'
-      imports.set(specifier.local.name, { source, imported })
+      imports.set(specifier.local.name, { source, imported: importedName(specifier) })
     }
   }
   return imports
@@ -156,6 +159,10 @@ function variableNamed(scope: Scope.Scope | null, name: string): Scope.Variable 
   return undefined
 }
 
+/** A name the file does not declare: unknown, or a global of the lint config. */
+const isUndeclared = (variable: Scope.Variable | undefined): boolean =>
+  variable === undefined || variable.defs.length === 0
+
 /**
  * What a variable was bound to, when it is destructured from a CommonJS
  * `require` of a WebdriverIO module: `const { $, $$: all } = require('@wdio/globals')`
@@ -170,20 +177,20 @@ function requiredBinding(
   if (id.type !== 'ObjectPattern') return undefined
   const source = requiredSource(init)
   if (source === undefined) return undefined
-  for (const property of id.properties) {
-    if (property.type !== 'Property' || property.computed) continue
-    if (property.value.type !== 'Identifier' || property.value.name !== variable.name) continue
-    const imported = keyName(property.key)
-    return imported === undefined ? undefined : { source, imported }
-  }
-  return undefined
+  const property = id.properties.find(candidate => bindsName(candidate, variable.name))
+  const imported = property?.type === 'Property' ? keyName(property.key) : undefined
+  return imported === undefined ? undefined : { source, imported }
+}
+
+/** `{ key: name }` in a destructuring pattern, with a key that is written out. */
+function bindsName(property: ObjectPatternNode['properties'][number], name: string): boolean {
+  if (property.type !== 'Property' || property.computed) return false
+  return property.value.type === 'Identifier' && property.value.name === name
 }
 
 type DeclaratorNode = Extract<Rule.Node, { type: 'VariableDeclarator' }>
-type PatternProperty = Extract<
-  Extract<DeclaratorNode['id'], { type: 'ObjectPattern' }>['properties'][number],
-  { type: 'Property' }
->
+type ObjectPatternNode = Extract<DeclaratorNode['id'], { type: 'ObjectPattern' }>
+type PatternProperty = Extract<ObjectPatternNode['properties'][number], { type: 'Property' }>
 
 /** The WebdriverIO module that `init` loads with `require('…')`, if it does. */
 function requiredSource(init: DeclaratorNode['init']): string | undefined {
@@ -332,11 +339,16 @@ function isCypressAlias({ object, method, firstArg }: MemberCall): boolean {
   return isNamed(object, 'cy') && method === 'get' && isAlias(firstArg)
 }
 
-function memberQueryOf(call: Rule.Node, context: QueryContext, sourceCode: SourceCode) {
+/** The parts of `object.method(…)`, when the call is one. */
+function memberCallOf(
+  call: Rule.Node,
+  context: QueryContext,
+  sourceCode: SourceCode,
+): MemberCall | undefined {
   if (call.type !== 'CallExpression') return undefined
   const { callee } = call
   if (callee.type !== 'MemberExpression' || callee.property.type !== 'Identifier') return undefined
-  const member: MemberCall = {
+  return {
     call,
     method: callee.property.name,
     object: callee.object,
@@ -344,7 +356,11 @@ function memberQueryOf(call: Rule.Node, context: QueryContext, sourceCode: Sourc
     context,
     sourceCode,
   }
-  if (isCypressAlias(member)) return undefined
+}
+
+function memberQueryOf(call: Rule.Node, context: QueryContext, sourceCode: SourceCode) {
+  const member = memberCallOf(call, context, sourceCode)
+  if (member === undefined || isCypressAlias(member)) return undefined
   for (const matcher of MEMBER_MATCHERS) {
     const query = matcher(member)
     if (query !== undefined) return query
@@ -371,6 +387,27 @@ function emberHelperQuery(
   return raw ? queryOn(binding.source, binding.imported, name) : undefined
 }
 
+/** A query that a runner exports, under any name. */
+function importedQuery(
+  binding: { source: string; imported: string },
+  name: string,
+  firstArg: unknown,
+): RawQuery | undefined {
+  const ember = emberHelperQuery(binding, name, firstArg)
+  if (ember !== undefined) return ember
+
+  // TestCafe: Selector('…')
+  if (binding.source === 'testcafe' && binding.imported === 'Selector') {
+    return queryOn('testcafe', 'Selector', name)
+  }
+
+  // WebdriverIO: $('…') / $$('…')
+  if (WDIO_SOURCES.has(binding.source) && WDIO_QUERIES.has(binding.imported)) {
+    return queryOn(binding.source, binding.imported, name)
+  }
+  return undefined
+}
+
 function identifierQueryOf(call: Rule.Node, context: QueryContext, sourceCode: SourceCode) {
   if (call.type !== 'CallExpression' || call.callee.type !== 'Identifier') return undefined
   const name = call.callee.name
@@ -378,28 +415,11 @@ function identifierQueryOf(call: Rule.Node, context: QueryContext, sourceCode: S
   // a global is left alone.
   const variable = variableNamed(sourceCode.getScope(call), name)
   const binding = bindingOf(variable, name, context)
+  if (binding !== undefined) return importedQuery(binding, name, call.arguments[0])
 
-  if (binding !== undefined) {
-    const ember = emberHelperQuery(binding, name, call.arguments[0])
-    if (ember !== undefined) return ember
-
-    // TestCafe: Selector('…')
-    if (binding.source === 'testcafe' && binding.imported === 'Selector') {
-      return queryOn('testcafe', 'Selector', name)
-    }
-
-    // WebdriverIO: $('…') / $$('…'), imported (under any name)…
-    if (WDIO_SOURCES.has(binding.source) && WDIO_QUERIES.has(binding.imported)) {
-      return queryOn(binding.source, binding.imported, name)
-    }
-  }
-
-  // …or the testrunner's globals, which the file never declares.
-  const undeclared = variable === undefined || variable.defs.length === 0
-  if (undeclared && WDIO_QUERIES.has(name) && context.wdioGlobals) {
-    return queryOn('webdriverio', name, name)
-  }
-  return undefined
+  // The testrunner's globals, which the file never declares.
+  const injected = isUndeclared(variable) && WDIO_QUERIES.has(name) && context.wdioGlobals
+  return injected ? queryOn('webdriverio', name, name) : undefined
 }
 
 /** The runner query a call makes, if it is one. */
@@ -440,8 +460,8 @@ function testingLibraryName(
   sourceCode: SourceCode,
 ): string | undefined {
   const variable = variableNamed(sourceCode.getScope(identifier), identifier.name)
-  if (variable === undefined || variable.defs.length === 0) return identifier.name
-  if (variable.defs[0]?.type !== 'ImportBinding') return undefined
+  if (isUndeclared(variable)) return identifier.name
+  if (variable?.defs[0]?.type !== 'ImportBinding') return undefined
   const binding = context.imports.get(identifier.name)
   if (binding === undefined) return undefined
   return binding.source.startsWith(TESTING_LIBRARY) || STORYBOOK_TEST.has(binding.source)
@@ -455,8 +475,7 @@ export function isDomQuery(name: string): boolean {
 }
 
 function isGlobal(identifier: Rule.Node & { name: string }, sourceCode: SourceCode): boolean {
-  const variable = variableNamed(sourceCode.getScope(identifier), identifier.name)
-  return variable === undefined || variable.defs.length === 0
+  return isUndeclared(variableNamed(sourceCode.getScope(identifier), identifier.name))
 }
 
 /**
@@ -506,8 +525,6 @@ function memberHelperOf(
   if (helper !== undefined && TESTING_LIBRARY_OBJECTS.has(helper)) {
     return queryOn(helper, method, call)
   }
-  if (object.name === 'document' && DOCUMENT_QUERIES.has(method) && isGlobal(object, sourceCode)) {
-    return queryOn('document', method, call)
-  }
-  return undefined
+  const onDocument = object.name === 'document' && isDomQuery(method)
+  return onDocument && isGlobal(object, sourceCode) ? queryOn('document', method, call) : undefined
 }

@@ -96,20 +96,19 @@ export const dirOptionSchema = {
   additionalProperties: false,
 }
 
-/** True when the node sits inside a method with the given name. */
-export function insideMethodNamed(node: Rule.Node, name: string): boolean {
+/** A class member written `name() {}` or `name = …`. */
+export function isMemberNamed(node: Rule.Node, name: string): boolean {
+  if (node.type !== 'MethodDefinition' && node.type !== 'PropertyDefinition') return false
+  return node.key?.type === 'Identifier' && node.key.name === name
+}
+
+/** The member with the given name that the node sits in, if any. The innermost one. */
+export function enclosingMember(node: Rule.Node, name: string): Rule.Node | undefined {
   let current: Rule.Node | null | undefined = node
-  while (current) {
-    if (
-      (current.type === 'MethodDefinition' || current.type === 'PropertyDefinition') &&
-      current.key?.type === 'Identifier' &&
-      current.key.name === name
-    ) {
-      return true
-    }
+  while (current && !isMemberNamed(current, name)) {
     current = current.parent as Rule.Node | null | undefined
   }
-  return false
+  return current ?? undefined
 }
 
 /**
@@ -123,14 +122,9 @@ export function superClassName(node: Rule.Node): string | undefined {
   if (node.type !== 'ClassDeclaration' && node.type !== 'ClassExpression') return undefined
   const superClass = node.superClass
   if (superClass === null || superClass === undefined) return undefined
-  if (superClass.type === 'Identifier') return superClass.name
-  if (superClass.type === 'MemberExpression' && superClass.property.type === 'Identifier') {
-    return superClass.property.name
-  }
-  if (superClass.type === 'CallExpression' && superClass.callee.type === 'Identifier') {
-    return superClass.callee.name
-  }
-  return undefined
+  // `X` for `extends X(Base)`; a call through a namespace names no class.
+  const mixin = superClass.type === 'CallExpression' && superClass.callee.type === 'Identifier'
+  return expressionName(mixin ? superClass.callee : superClass)
 }
 
 export function extendsHarnessBase(node: Rule.Node): boolean {
@@ -178,41 +172,21 @@ function globToRegExp(glob: string): RegExp {
   return compiled
 }
 
+/** A wildcard, a list in braces, or one other character. */
+const GLOB_TOKEN = /\*\*\/|\*\*|[*?]|\{([^}]*)\}|[^]/g
+
+const GLOB_WILDCARDS = new Map([
+  ['**/', '(?:.*/)?'],
+  ['**', '.*'],
+  ['*', '[^/]*'],
+  ['?', '[^/]'],
+])
+
 function globSource(glob: string): string {
-  let source = ''
-  for (let index = 0; index < glob.length; index += 1) {
-    const char = glob[index]!
-    if (char === '*') {
-      if (glob[index + 1] === '*') {
-        index += 1
-        if (glob[index + 1] === '/') {
-          index += 1
-          source += '(?:.*/)?'
-        } else {
-          source += '.*'
-        }
-      } else {
-        source += '[^/]*'
-      }
-    } else if (char === '?') {
-      source += '[^/]'
-    } else if (char === '{') {
-      const close = glob.indexOf('}', index)
-      if (close === -1) {
-        source += '\\{'
-      } else {
-        const alternatives = glob
-          .slice(index + 1, close)
-          .split(',')
-          .map(globSource)
-        source += `(?:${alternatives.join('|')})`
-        index = close
-      }
-    } else {
-      source += char.replace(/[.+^$()|[\]\\]/g, '\\$&')
-    }
-  }
-  return source
+  return glob.replace(GLOB_TOKEN, (token: string, list: string | undefined) => {
+    if (list !== undefined) return `(?:${list.split(',').map(globSource).join('|')})`
+    return GLOB_WILDCARDS.get(token) ?? token.replace(/[.+^$()|[\]\\{]/, '\\$&')
+  })
 }
 
 /** True when the (normalised) filename matches any of the globs. */

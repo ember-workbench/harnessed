@@ -5,7 +5,7 @@ too. One API that runs under every major JavaScript test runner: Testing Library
 Playwright, Ember, Cypress, WebdriverIO, Vitest browser mode, Puppeteer,
 TestCafe, Nightwatch, node:test and Bun, with Gherkin on top, and inside Storybook's play functions.
 
-**Website:** [joegaudet.com/harnessed](https://joegaudet.com/harnessed/) · **Guide:** [joegaudet.com/harnessed/guide](https://joegaudet.com/harnessed/guide/) · **Plans:** [joegaudet.com/harnessed/docs](https://joegaudet.com/harnessed/docs/index.html)
+**Website:** [ember-workbench.dev/harnessed](https://ember-workbench.dev/harnessed/) · **Guide:** [ember-workbench.dev/harnessed/guide](https://ember-workbench.dev/harnessed/guide/) · **Plans:** [ember-workbench.dev/harnessed/docs](https://ember-workbench.dev/harnessed/docs/index.html)
 
 A **harness** is a class that lets a test drive a component the way a person would,
 through methods named for what the component _does_. Tests state intent; the
@@ -755,7 +755,7 @@ ArkType) validates a body with `.withBody(schema)` or a reply with `.returns(sch
 one under Playwright and Puppeteer. `api.useMsw(handlers)` runs existing MSW
 handlers through any runner.
 
-**Generated API harnesses and factories.** [Millwork codegen](https://joegaudet.com/millwork/codegen/)
+**Generated API harnesses and factories.** [Millwork codegen](https://ember-workbench.dev/millwork/codegen/)
 reads an OpenAPI, JSON:API or GraphQL contract and writes the `ApiHarness` classes, a
 `defineFactory` for each type and the `MockState` type. Then a test needs one line:
 `await api.use(...harnesses)`. The guide has the full example.
@@ -1836,9 +1836,9 @@ shows both.
 
 ## Model-based tests with switchyard
 
-When a component's behaviour is a [switchyard](https://joegaudet.com/switchyard/) statechart,
+When a component's behaviour is a [switchyard](https://ember-workbench.dev/switchyard/) statechart,
 the machine already knows every path through it.
-[`@switchyard-ts/harnessed`](https://github.com/joegaudet/switchyard/tree/main/packages/harnessed)
+[`@switchyard-ts/harnessed`](https://github.com/ember-workbench/switchyard/tree/main/packages/harnessed)
 turns each path into a test: it fires the path's events through your harness and checks the UI
 after every step, under any runner harnessed supports.
 

@@ -76,6 +76,7 @@ export function classicScript(): string {
  * already has the resolver pays one round-trip, not two. Injecting happens once
  * per document: navigation replaces the window, and the resolver with it.
  */
+// skillsaw-exempt CQ-PARAM: Public API. A change of the parameters breaks the callers.
 export async function callPage<S extends WebDriverSite, E>(
   driver: WebDriverLike<S, E>,
   site: S,

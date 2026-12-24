@@ -222,4 +222,38 @@ describe('detectTestIdAttribute', () => {
     })
     expect(detectTestIdAttribute(root)).toBe('data-testid')
   })
+
+  it('searches nested folders, skips node_modules and dot folders, and ignores other file types', () => {
+    const root = repo({
+      'package.json': JSON.stringify({ name: 'app' }),
+      'src/.hidden/b.ts': 'data-testid',
+      'src/notes.md': 'data-testid',
+      'src/a/b/c/page.vue': '<div data-test-id="x" />',
+    })
+    expect(detectTestIdAttribute(root)).toBe('data-test-id')
+  })
+
+  it('does not look deeper than three folders below the root', () => {
+    const root = repo({
+      'package.json': JSON.stringify({ name: 'app' }),
+      'src/a/b/c/d/deep.ts': 'data-test-id',
+    })
+    expect(detectTestIdAttribute(root)).toBe('data-testid')
+  })
+
+  it('reads the plain data-test attribute', () => {
+    const root = repo({
+      'package.json': JSON.stringify({ name: 'app' }),
+      'src/x.jsx': '<div data-test="x" />',
+    })
+    expect(detectTestIdAttribute(root)).toBe('data-test')
+  })
+
+  it('skips node_modules', () => {
+    const root = repo({
+      'package.json': JSON.stringify({ name: 'app' }),
+      'src/node_modules/x/a.ts': 'data-test-id',
+    })
+    expect(detectTestIdAttribute(root)).toBe('data-testid')
+  })
 })

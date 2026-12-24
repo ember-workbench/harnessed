@@ -1,0 +1,6 @@
+{
+  "repo": "joegaudet/harnessed",
+  "npm": {
+    "packages": "packages/*"
+  }
+}

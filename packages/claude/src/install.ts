@@ -57,37 +57,33 @@ function assetsDir(): string {
   return found
 }
 
-function write(path: string, contents: string, result: InstallResult, dryRun: boolean): void {
-  if (dryRun) {
-    result.written.push(path)
-    return
+/** Where `write` records what it does, and whether it touches the disk. */
+interface Sink {
+  result: InstallResult
+  dryRun: boolean
+  root: string
+  assets: string
+}
+
+function write(path: string, contents: string, sink: Sink): void {
+  if (!sink.dryRun) {
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, contents, 'utf8')
   }
-  mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, contents, 'utf8')
-  result.written.push(path)
+  sink.result.written.push(path)
 }
 
 /**
- * Writes the authoring skill, the rules files, and the templates into a repo's
- * `.claude/`, with the placement table generated from that repo's own layout.
- *
- * Safe to re-run after an upgrade: the shipped law is refreshed, and an existing
- * `harnessed.config.ts` is left alone unless asked for.
+ * An existing config is the repo's own statement of its layout, so it beats
+ * detection. Detection only fills what the config leaves unsaid; explicit
+ * flags still beat both.
  */
-export function install(options: InstallOptions = {}): InstallResult {
-  const root = resolve(options.root ?? process.cwd())
-  const dryRun = options.dryRun ?? false
-  const assets = assetsDir()
-  // Checked before anything is written: a caller outside the type system can
-  // hand over any string, and an unknown runner has no docs to render.
-  const chosenRunners =
-    options.layout?.runners === undefined ? undefined : toRunners(options.layout.runners)
-
-  // An existing config is the repo's own statement of its layout, so it beats
-  // detection. Detection only fills what the config leaves unsaid; explicit
-  // flags still beat both.
-  const existing = loadConfig(root)
-  const context: RenderContext = {
+function buildContext(
+  root: string,
+  existing: ReturnType<typeof loadConfig>,
+  overrides: Partial<RenderContext>,
+): RenderContext {
+  return {
     ...detectLayout(root),
     testIdAttribute: detectTestIdAttribute(root),
     runners: detectRunners(root),
@@ -103,34 +99,26 @@ export function install(options: InstallOptions = {}): InstallResult {
       pageTestId: existing?.testIdPattern?.page,
       testIdAttribute: existing?.testIdAttribute,
     }),
-    ...options.layout,
-    ...(chosenRunners === undefined ? {} : { runners: chosenRunners }),
+    ...overrides,
   }
+}
 
-  const result: InstallResult = {
-    context,
-    written: [],
-    skipped: [],
-    removed: [],
-    usedExistingConfig: existing !== undefined,
-    runners: context.runners ?? [],
-  }
-
+function writeSkillAndRules(context: RenderContext, sink: Sink): void {
+  const { root, assets } = sink
   const skillTemplate = readFileSync(join(assets, 'skills/harness/SKILL.md'), 'utf8')
-  write(
-    join(root, '.claude/skills/harness/SKILL.md'),
-    renderSkill(skillTemplate, context),
-    result,
-    dryRun,
-  )
+  write(join(root, '.claude/skills/harness/SKILL.md'), renderSkill(skillTemplate, context), sink)
 
   // Two rule files because they load for different paths: one while editing a
   // harness, one while editing a test.
   for (const name of ['harness.md', 'harness-tests.md']) {
     const rulesTemplate = readFileSync(join(assets, 'rules', name), 'utf8')
-    write(join(root, '.claude/rules', name), renderRules(rulesTemplate, context), result, dryRun)
+    write(join(root, '.claude/rules', name), renderRules(rulesTemplate, context), sink)
   }
+}
 
+/** Writes the harness templates and a worked test for each runner the repo uses. */
+function writeExamples(context: RenderContext, sink: Sink): string[] {
+  const { root, assets } = sink
   for (const template of [
     'component-harness-template.ts',
     'page-harness-template.ts',
@@ -141,48 +129,87 @@ export function install(options: InstallOptions = {}): InstallResult {
     write(
       join(root, '.claude/skills/harness/examples', template),
       readFileSync(join(assets, 'skills/harness/examples', template), 'utf8'),
-      result,
-      dryRun,
+      sink,
     )
   }
 
   // A worked test per runner the repo uses: env, page entry, assertion.
-  const examples = exampleFiles(result.runners, context)
+  const examples = exampleFiles(sink.result.runners, context)
   for (const example of examples) {
     write(
       join(root, '.claude/skills/harness/examples', example),
       readFileSync(join(assets, 'skills/harness/examples/runners', example), 'utf8'),
-      result,
-      dryRun,
+      sink,
     )
   }
+  return examples
+}
+
+/** Removes the stale example files that exist, and records each one in `removed`. */
+function removeStale(stale: string[], sink: Sink): void {
+  for (const name of stale) {
+    const path = join(sink.root, '.claude/skills/harness/examples', name)
+    if (!existsSync(path)) continue
+    if (!sink.dryRun) rmSync(path)
+    sink.result.removed.push(path)
+  }
+}
+
+function writeConfig(context: RenderContext, overwrite: boolean | undefined, sink: Sink): void {
+  const configPath = join(sink.root, 'harnessed.config.ts')
+  if (existsSync(configPath) && overwrite !== true) {
+    // The config is the repo's to own; only the generated docs are ours.
+    sink.result.skipped.push(configPath)
+  } else {
+    write(configPath, renderConfig(context), sink)
+  }
+}
+
+/**
+ * Writes the authoring skill, the rules files, and the templates into a repo's
+ * `.claude/`, with the placement table generated from that repo's own layout.
+ *
+ * Safe to re-run after an upgrade: the shipped law is refreshed, and an existing
+ * `harnessed.config.ts` is left alone unless asked for.
+ */
+export function install(options: InstallOptions = {}): InstallResult {
+  const root = resolve(options.root ?? process.cwd())
+  const assets = assetsDir()
+  // Checked before anything is written: a caller outside the type system can
+  // hand over any string, and an unknown runner has no docs to render.
+  const chosenRunners =
+    options.layout?.runners === undefined ? undefined : toRunners(options.layout.runners)
+
+  const existing = loadConfig(root)
+  const context = buildContext(root, existing, {
+    ...options.layout,
+    ...(chosenRunners === undefined ? {} : { runners: chosenRunners }),
+  })
+
+  const result: InstallResult = {
+    context,
+    written: [],
+    skipped: [],
+    removed: [],
+    usedExistingConfig: existing !== undefined,
+    runners: context.runners ?? [],
+  }
+  const sink: Sink = { result, dryRun: options.dryRun ?? false, root, assets }
+
+  writeSkillAndRules(context, sink)
+  const examples = writeExamples(context, sink)
 
   // The example of a runner the repo has since dropped. Left behind, it
   // documents a runner the skill no longer mentions.
-  const dropped = allExampleFiles().filter(example => !examples.includes(example))
-  for (const stale of dropped) {
-    const path = join(root, '.claude/skills/harness/examples', stale)
-    if (!existsSync(path)) continue
-    if (!dryRun) rmSync(path)
-    result.removed.push(path)
-  }
-
+  removeStale(
+    allExampleFiles().filter(example => !examples.includes(example)),
+    sink,
+  )
   // A template an earlier version wrote and this one renamed. Left behind, it
   // sits beside its replacement and contradicts it.
-  for (const stale of ['route-harness-template.ts']) {
-    const path = join(root, '.claude/skills/harness/examples', stale)
-    if (!existsSync(path)) continue
-    if (!dryRun) rmSync(path)
-    result.removed.push(path)
-  }
+  removeStale(['route-harness-template.ts'], sink)
 
-  const configPath = join(root, 'harnessed.config.ts')
-  if (existsSync(configPath) && options.overwriteConfig !== true) {
-    // The config is the repo's to own; only the generated docs are ours.
-    result.skipped.push(configPath)
-  } else {
-    write(configPath, renderConfig(context), result, dryRun)
-  }
+  writeConfig(context, options.overwriteConfig, sink)
 
   return result
 }

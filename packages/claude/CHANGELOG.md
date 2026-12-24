@@ -1,5 +1,37 @@
 # @harnessed-ts/claude
 
+## 0.14.0
+
+### Patch Changes
+
+- 2bddb93: Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+- Updated dependencies [2bddb93]
+  - @harnessed-ts/config@0.14.0
+
+## 0.13.2
+
+### Patch Changes
+
+- @harnessed-ts/config@0.13.2
+
+## 0.13.1
+
+### Patch Changes
+
+- @harnessed-ts/config@0.13.1
+
+## 0.13.0
+
+### Patch Changes
+
+- @harnessed-ts/config@0.13.0
+
+## 0.12.0
+
+### Patch Changes
+
+- @harnessed-ts/config@0.12.0
+
 ## 0.11.0
 
 ### Patch Changes

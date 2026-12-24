@@ -42,64 +42,69 @@ export interface ParsedArgs {
   help: boolean
 }
 
+type StringLayoutKey =
+  | 'components'
+  | 'pages'
+  | 'harnesses'
+  | 'widgetHarnesses'
+  | 'pageHarnesses'
+  | 'testIdAttribute'
+  | 'widgetTestId'
+  | 'pageTestId'
+
+/** The flags that take a value, and the layout setting each one sets. */
+const VALUE_FLAGS: Record<string, StringLayoutKey> = {
+  '--components': 'components',
+  '--pages': 'pages',
+  '--harnesses': 'harnesses',
+  '--widget-harnesses': 'widgetHarnesses',
+  '--page-harnesses': 'pageHarnesses',
+  '--test-id-attr': 'testIdAttribute',
+  '--widget-testid': 'widgetTestId',
+  '--page-testid': 'pageTestId',
+}
+
+/** The value after a flag. Throws when the flag is the last argument. */
+function valueOf(argv: readonly string[], index: number): string {
+  const value = argv[index + 1]
+  if (value === undefined) throw new Error(`harnessed: ${argv[index]} needs a value`)
+  return value
+}
+
+type BooleanOption = 'dryRun' | 'overwriteConfig' | 'help'
+
+/** The flags that take no value, and the option each one turns on. */
+const BOOLEAN_FLAGS: Record<string, BooleanOption> = {
+  '--dry-run': 'dryRun',
+  '--overwrite-config': 'overwriteConfig',
+  '-h': 'help',
+  '--help': 'help',
+}
+
 /** The CLI's arguments. Throws, with a message fit for the terminal, on a bad one. */
 export function parseArgs(argv: readonly string[]): ParsedArgs {
   const layout: Partial<RenderContext> = {}
-  let dryRun = false
-  let overwriteConfig = false
-  let help = false
+  const options = { dryRun: false, overwriteConfig: false, help: false }
   const positional: string[] = []
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]!
-    const next = (): string => {
-      const value = argv[index + 1]
-      if (value === undefined) throw new Error(`harnessed: ${arg} needs a value`)
+    const key =
+      typeof arg === 'string' && Object.hasOwn(VALUE_FLAGS, arg) ? VALUE_FLAGS[arg] : undefined
+    const option =
+      typeof arg === 'string' && Object.hasOwn(BOOLEAN_FLAGS, arg) ? BOOLEAN_FLAGS[arg] : undefined
+    if (key !== undefined) {
+      layout[key] = valueOf(argv, index)
       index += 1
-      return value
-    }
-    switch (arg) {
-      case '--dry-run':
-        dryRun = true
-        break
-      case '--overwrite-config':
-        overwriteConfig = true
-        break
-      case '--components':
-        layout.components = next()
-        break
-      case '--pages':
-        layout.pages = next()
-        break
-      case '--harnesses':
-        layout.harnesses = next()
-        break
-      case '--widget-harnesses':
-        layout.widgetHarnesses = next()
-        break
-      case '--page-harnesses':
-        layout.pageHarnesses = next()
-        break
-      case '--test-id-attr':
-        layout.testIdAttribute = next()
-        break
-      case '--widget-testid':
-        layout.widgetTestId = next()
-        break
-      case '--page-testid':
-        layout.pageTestId = next()
-        break
-      case '--runners':
-        layout.runners = parseRunners(next())
-        break
-      case '-h':
-      case '--help':
-        help = true
-        break
-      default:
-        positional.push(arg)
+    } else if (arg === '--runners') {
+      layout.runners = parseRunners(valueOf(argv, index))
+      index += 1
+    } else if (option !== undefined) {
+      options[option] = true
+    } else {
+      positional.push(arg)
     }
   }
 
-  return { command: positional[0] ?? 'install', layout, dryRun, overwriteConfig, help }
+  return { command: positional[0] ?? 'install', layout, ...options }
 }

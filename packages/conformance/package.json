@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/conformance",
-  "version": "0.11.0",
+  "version": "0.14.0",
   "description": "The cross-driver certification suite: one set of behavioural specs every @harnessed-ts driver must pass.",
   "type": "module",
   "scripts": {
@@ -55,11 +55,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/harnessed.git",
+    "url": "git+https://github.com/ember-workbench/harnessed.git",
     "directory": "packages/conformance"
   },
-  "homepage": "https://github.com/joegaudet/harnessed#readme",
-  "bugs": "https://github.com/joegaudet/harnessed/issues",
+  "homepage": "https://github.com/ember-workbench/harnessed#readme",
+  "bugs": "https://github.com/ember-workbench/harnessed/issues",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/src/index.d.ts",

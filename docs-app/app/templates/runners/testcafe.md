@@ -40,7 +40,8 @@ module.exports = {
 }
 ```
 
-Assert with `t.expect` on awaited values, or with `@harnessed-ts/chai`. There is no `/matchers`
+Assert with `.should` (see "Should style" below). You can also use `t.expect` on awaited values,
+or `@harnessed-ts/chai`. There is no `/matchers`
 entry. Documented differences:
 
 - **Frames**: the driver enters frames from the page's own document, as under the dom driver. So it
@@ -69,7 +70,7 @@ entry. Documented differences:
 from the top of each test file. Every harness and target gets a `.should`. Await each assertion:
 
 ```ts
-await form.error.should.be.null() // expect(await form.error()).toBeNull()
+await form.error.should.be.null()
 await form.error.should.not.be.null()
 await page.banner.should.be.absent() // a @ChildHarness, or form.self
 ```

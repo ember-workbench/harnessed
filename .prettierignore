@@ -22,9 +22,13 @@ scripts/workbench-footer/
 docs/site/workbench-footer.css
 docs-app/app/styles/workbench-footer.css
 docs-app/app/components/workbench-footer.gts
-# skillsaw pages and the files the skillsaw CLI writes. See CLAUDE.md, "Plans and decisions".
+# skillsaw pages and the files the skillsaw CLI writes. See AGENTS.md, "Plans and decisions".
 docs/prd/
 docs/index.html
 docs/tree.json
 docs/links.json
 .skillsaw/
+# The Workbench release kit: a copy, locked by scripts/release-kit/lock.json, and the
+# workflow that it writes from release-kit.json (node scripts/release-kit/release-kit.mjs).
+scripts/release-kit/
+.github/workflows/release.yml

@@ -11,14 +11,11 @@ describe('docs/site Ember Workbench badge', () => {
   it('links the footer to the Workbench page with an absolute URL', () => {
     assert.match(
       footer,
-      /<a href="https:\/\/joegaudet\.com\/ember-workbench\/"[\s\S]*?Part of Ember Workbench<\/a/,
+      /<a href="https:\/\/ember-workbench\.dev\/"[\s\S]*?Part of Ember Workbench<\/a/,
     )
   })
 
   it('shows the Workbench logo as decoration only', () => {
-    assert.match(
-      footer,
-      /<img\s+src="https:\/\/joegaudet\.com\/ember-workbench\/images\/logo\.svg"\s+alt=""/,
-    )
+    assert.match(footer, /<img\s+src="https:\/\/ember-workbench\.dev\/images\/logo\.svg"\s+alt=""/)
   })
 })

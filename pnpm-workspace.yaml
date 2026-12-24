@@ -2,7 +2,7 @@ packages:
   - 'packages/*'
   # Private apps that run the conformance catalog under one driver and runner each.
   - 'test-apps/*'
-  # The guide at joegaudet.com/harnessed/guide/ (Kolay).
+  # The guide at ember-workbench.dev/harnessed/guide/ (Kolay).
   - 'docs-app'
 
 # core must not silently resolve a driver it does not declare
@@ -70,6 +70,11 @@ minimumReleaseAgeExclude:
 overrides:
   # Kolay (docs-app) pins an older @glint/template; one copy keeps template types compatible.
   '@glint/template': ^1.9.0
+  # @scribe-ts/test-support 1.0.0 asks for Harnessed ^0.10.0. Its source accepts ^0.11.0 too, so
+  # it takes the Harnessed of this workspace, and the guide tests have one Harnessed copy.
+  '@scribe-ts/test-support>@harnessed-ts/core': 'workspace:*'
+  '@scribe-ts/test-support>@harnessed-ts/dom': 'workspace:*'
+  '@scribe-ts/test-support>@harnessed-ts/should': 'workspace:*'
   # 13.3.0 is younger than the minimum release age, and the Cypress preprocessor
   # asks for ^13 — it would resolve there and fail the frozen install. Lift the
   # pin once 13.3 is old enough to pass the policy, and lift every copy

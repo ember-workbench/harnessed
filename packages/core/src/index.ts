@@ -52,6 +52,14 @@ export type {
 export type { ChildHarnessOptions, ScopedHarnessConstructor } from './scoped-harness'
 export type { BoundingBox, WaitOptions, WaitState } from './query'
 export {
+  registerRenderer,
+  registeredRenderers,
+  renderHarness,
+  rendererFor,
+  resetRenderers,
+} from './render'
+export type { RegisterRendererOptions, Renderer, RenderOptions, RenderResult } from './render'
+export {
   beforeNavigate,
   createQuery,
   navigationFor,

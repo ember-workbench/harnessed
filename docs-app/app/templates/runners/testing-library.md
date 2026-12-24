@@ -19,6 +19,17 @@ await form.signInAs('ada@example.com', 'hunter2')
 await form.error.should.be.null()
 ```
 
+To render and construct in one call, register the renderer once in the setup file. See
+[Render a harness](../writing-harnesses/rendering.md).
+
+```tsx
+import { useTestingLibrary } from '@harnessed-ts/dom'
+import { render } from '@testing-library/react' // or /vue, /svelte, /solid
+
+useTestingLibrary(render)
+const form = await LoginFormHarness.render(<LoginForm />)
+```
+
 `container` scopes queries to one render. The default is `document.body`, where portals land. Add
 `harnessedDecorators()` to the Vitest config (see
 [Required setup](../getting-started/installation.md#required-setup)). The matchers extend Vitest's

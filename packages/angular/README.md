@@ -12,6 +12,9 @@ import { render } from '@testing-library/angular/zoneless'
 // a component test, through TestBed or @testing-library/angular
 const { fixture } = await render(LoginForm)
 const form = new LoginFormHarness(angular({ fixture }))
+
+// or, with useAngularRender(render) once in the test setup:
+const rendered = await LoginFormHarness.render(LoginForm)
 await form.signInAs('ada@example.com', 'hunter2')
 
 // with the router provided, a page's goto() drives it
@@ -133,6 +136,6 @@ write a harness once and run it at every level of your own app's tests. The two
 do not interoperate, and can sit side by side in one suite.
 
 Full guide: the
-[harnessed README](https://github.com/joegaudet/harnessed#using-with-angular).
+[harnessed README](https://github.com/ember-workbench/harnessed#using-with-angular).
 
 MIT © Joe Gaudet, Jay Seo

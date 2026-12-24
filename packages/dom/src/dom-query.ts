@@ -19,6 +19,7 @@ import {
   FrameEntryError,
   resolveAll,
   resolveOne,
+  userEventKeys,
 } from '@harnessed-ts/resolve'
 
 /**
@@ -30,9 +31,9 @@ function selectedValues(element: HTMLSelectElement): string[] {
   return [...element.options].filter(option => option.selected).map(option => option.value)
 }
 
-/** Playwright key names such as `Enter` map onto user-event's `{Enter}` syntax. */
+/** A Playwright key or chord in user-event's `keyboard()` syntax. */
 function toKeyboardInput(key: string): string {
-  return key.length === 1 ? key : `{${key}}`
+  return userEventKeys(key, globalThis.navigator?.platform ?? '')
 }
 
 /**

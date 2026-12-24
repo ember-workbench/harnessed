@@ -16,6 +16,7 @@ import {
   isVisibleInLayout,
   resolveAll,
   resolveOne,
+  userEventKeys,
 } from '@harnessed-ts/resolve'
 import { vi } from 'vitest'
 import { locators, page, userEvent } from 'vitest/browser'
@@ -82,9 +83,9 @@ function actionOptions(options?: WaitOptions): { timeout: number } {
   return { timeout: timeoutFor(options?.timeout) }
 }
 
-/** Playwright key names such as `Enter` map onto the user-event `{Enter}` syntax. */
+/** A Playwright key or chord in user-event's `keyboard()` syntax. */
 function toKeyboardInput(key: string): string {
-  return key.length === 1 ? key : `{${key}}`
+  return userEventKeys(key, globalThis.navigator?.platform ?? '')
 }
 
 /**

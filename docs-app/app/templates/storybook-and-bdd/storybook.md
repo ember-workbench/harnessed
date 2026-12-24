@@ -139,7 +139,7 @@ const meta = {
 - **Vitest addon.** Await `storybookTest()` in `vitest.config.ts`. Embroider looks for Babel in the
   plugin list, to share it with Vite's dependency scan. It does not look inside a pending promise.
 
-[`examples/storybook-ember`](https://github.com/joegaudet/harnessed/blob/main/examples/storybook-ember) is a complete setup.
+[`examples/storybook-ember`](https://github.com/ember-workbench/harnessed/blob/main/examples/storybook-ember) is a complete setup.
 
 **Mocking:** use `harnessed()` from `@harnessed-ts/storybook/mock` in the preview. On a story, set
 `parameters: { harnessed: { mocks: [UsersApi] } }`. See [Mocking APIs](../mocking/mocking-apis.md).

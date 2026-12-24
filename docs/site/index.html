@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      if (location.hostname === 'joegaudet.com')
+        location.replace(
+          'https://ember-workbench.dev/harnessed' +
+            location.pathname.slice(10) +
+            location.search +
+            location.hash,
+        )
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>harnessed</title>
@@ -9,13 +18,13 @@
       content="Test harnesses for components and pages: like page objects, for every major JavaScript test runner. Write a harness once. Run it in jsdom or in any real browser."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://joegaudet.com/harnessed/" />
+    <meta property="og:url" content="https://ember-workbench.dev/harnessed/" />
     <meta property="og:title" content="harnessed" />
     <meta
       property="og:description"
       content="Test harnesses for components and pages: like page objects, for every major JavaScript test runner. Write a harness once. Run it in jsdom or in any real browser."
     />
-    <meta property="og:image" content="https://joegaudet.com/harnessed/og-image.png" />
+    <meta property="og:image" content="https://ember-workbench.dev/harnessed/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="harnessed: test harnesses for components and pages." />
@@ -53,9 +62,10 @@
           <li><a href="guide/">Guide</a></li>
           <li><a href="#runners">Runners</a></li>
           <li class="wide-only"><a href="#mocking">Mocking</a></li>
+          <li class="wide-only"><a href="#design">Design</a></li>
           <li class="wide-only"><a href="#use-cases">Use cases</a></li>
           <li class="wide-only"><a href="#try">Try it</a></li>
-          <li><a href="https://github.com/joegaudet/harnessed">GitHub</a></li>
+          <li><a href="https://github.com/ember-workbench/harnessed">GitHub</a></li>
         </ul>
       </div>
     </nav>
@@ -83,7 +93,7 @@
           </p>
           <div class="hero-actions">
             <a href="guide/getting-started/installation.md" role="button">Get started</a>
-            <a href="https://github.com/joegaudet/harnessed" role="button" class="ghost">
+            <a href="https://github.com/ember-workbench/harnessed" role="button" class="ghost">
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
                 <path
                   fill="currentColor"
@@ -272,7 +282,14 @@
     <main class="container">
       <section id="features">
         <p class="eyebrow">Why harnessed</p>
-        <h2>One API for each level of test</h2>
+        <h2>
+          One API for each level of test<a
+            class="section-link"
+            href="#features"
+            aria-label="Link to “One API for each level of test”"
+            >#</a
+          >
+        </h2>
         <div class="features">
           <article>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -320,7 +337,14 @@
 
       <section id="harness">
         <p class="eyebrow">Concepts</p>
-        <h2>What a harness is</h2>
+        <h2>
+          What a harness is<a
+            class="section-link"
+            href="#harness"
+            aria-label="Link to “What a harness is”"
+            >#</a
+          >
+        </h2>
         <p>
           A harness is a class that drives a component the way a person does. The name of each
           method says what the component <em>does</em>. Tests state intent. The harness owns the DOM
@@ -366,11 +390,29 @@ await form.signInAs('ada@example.com', 'hunter2')
 await form.error.should.be.null()</code></pre>
           </article>
         </div>
+        <p>
+          Under a runner that renders, one call renders the component and returns its harness. The
+          call waits for the host. Register the runner's renderer once, in the test setup.
+        </p>
+        <pre><code class="language-typescript">const form = await LoginFormHarness.render(&lt;template&gt;&lt;LoginForm /&gt;&lt;/template&gt;) // Ember
+const form = await LoginFormHarness.render(&lt;LoginForm /&gt;) // React, Testing Library or Vitest browser
+const form = await LoginFormHarness.render(LoginForm) // Angular</code></pre>
+        <p>
+          <a href="guide/writing-harnesses/rendering.md">Render a harness</a>
+          in the guide lists the setup for each runner.
+        </p>
       </section>
 
       <section id="mocking">
         <p class="eyebrow">Mocking</p>
-        <h2>One API mock for each runner</h2>
+        <h2>
+          One API mock for each runner<a
+            class="section-link"
+            href="#mocking"
+            aria-label="Link to “One API mock for each runner”"
+            >#</a
+          >
+        </h2>
         <p>
           <code>@harnessed-ts/mock</code> describes the backend that a test needs. Each driver
           intercepts requests in its own way. Playwright uses <code>page.route</code>, and Cypress
@@ -424,9 +466,61 @@ expect(await profile.error()).toBe('500')</code></pre>
         <p><a href="guide/mocking/mocking-apis.md">Mocking APIs, in full</a>.</p>
       </section>
 
+      <section id="design">
+        <p class="eyebrow">Design matching</p>
+        <h2>
+          One matcher for the whole screen<a
+            class="section-link"
+            href="#design"
+            aria-label="Link to “One matcher for the whole screen”"
+            >#</a
+          >
+        </h2>
+        <p>
+          A harness knows its host. <code>matchDesign</code> renders the design in the same state
+          and at the same size. Then it compares each <code>data-region</code>: its place, its size,
+          its text and its pixels. A failure names the region, so a reviewer reads "the retry button
+          moved 14 px", not only a red image.
+        </p>
+        <pre><code class="language-typescript">import '@harnessed-ts/playwright/design'
+
+await card.placeOrder()
+await expect(card).toMatchDesign('ui/checkout.html#pay=declined', {
+  mask: ['orderNumber'], // checks the place, not the text
+})
+await card.should.be.inState('declined')</code></pre>
+        <ul>
+          <li>
+            <strong>Strict by default</strong>: each region may differ in 1% of its pixels and move
+            2 px. Change the limits for one call or for the suite.
+          </li>
+          <li>
+            <strong>Proof in the report</strong>: the design, the screen and the diff go into the
+            Playwright report, with a JSON record of each region.
+          </li>
+          <li>
+            <strong>The state of a machine</strong>: <code>toBeInState</code> reads
+            <code>data-machine</code> and <code>data-state</code>, which Switchyard sets in test
+            builds.
+          </li>
+          <li>
+            <strong>The same words in Gherkin</strong>:
+            <code>Then the "order card" matches the design "…"</code>, from one shared step.
+          </li>
+        </ul>
+        <p><a href="guide/writing-harnesses/design-matching.md">Design matching, in full</a>.</p>
+      </section>
+
       <section id="see-it-run">
         <p class="eyebrow">In action</p>
-        <h2>The same demo in five runners</h2>
+        <h2>
+          The same demo in five runners<a
+            class="section-link"
+            href="#see-it-run"
+            aria-label="Link to “The same demo in five runners”"
+            >#</a
+          >
+        </h2>
         <p>
           Each recording below runs the same <code>demo()</code> function and harness classes under
           a different runner. The app under test is a React app or its Ember port. CI runs this demo
@@ -483,7 +577,9 @@ expect(await profile.error()).toBe('500')</code></pre>
 
       <section id="try">
         <p class="eyebrow">Playground</p>
-        <h2>Try it live</h2>
+        <h2>
+          Try it live<a class="section-link" href="#try" aria-label="Link to “Try it live”">#</a>
+        </h2>
         <p>
           The live example runs a harness and its Vitest spec in jsdom, in your browser, on
           StackBlitz. Edit the test or the form. The test then runs again. Browser runners need a
@@ -504,7 +600,14 @@ expect(await profile.error()).toBe('500')</code></pre>
 
       <section id="runners">
         <p class="eyebrow">Compatibility</p>
-        <h2>Supported runners</h2>
+        <h2>
+          Supported runners<a
+            class="section-link"
+            href="#runners"
+            aria-label="Link to “Supported runners”"
+            >#</a
+          >
+        </h2>
         <p>
           Every package is <code>@harnessed-ts/&lt;name&gt;</code>. Each runner passes the same
           conformance catalog on every pull request.
@@ -529,19 +632,19 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>In the page</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/ci.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/ci.yml/badge.svg?branch=main"
                     alt="ci status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-vue.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-vue.yml/badge.svg?branch=main"
                     alt="Vue status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-solid.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-solid.yml/badge.svg?branch=main"
                     alt="Solid status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-svelte.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-svelte.yml/badge.svg?branch=main"
                     alt="Svelte status"
                   />
                 </td>
@@ -553,7 +656,7 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>In the page (not in CI)</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-node-test.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-node-test.yml/badge.svg?branch=main"
                     alt="node:test status"
                   />
                 </td>
@@ -565,7 +668,7 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>In the page (not in CI)</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-bun-test.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-bun-test.yml/badge.svg?branch=main"
                     alt="Bun test status"
                   />
                 </td>
@@ -577,15 +680,15 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td><code>page.route</code></td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/ci.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/ci.yml/badge.svg?branch=main"
                     alt="ci status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-playwright-ember.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-playwright-ember.yml/badge.svg?branch=main"
                     alt="Playwright Ember status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-playwright-frameworks.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-playwright-frameworks.yml/badge.svg?branch=main"
                     alt="Playwright Vue, Solid, Svelte and Angular status"
                   />
                 </td>
@@ -597,15 +700,15 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>In the page</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-ember-qunit.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-ember-qunit.yml/badge.svg?branch=main"
                     alt="ember-qunit status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-ember-exam.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-ember-exam.yml/badge.svg?branch=main"
                     alt="ember-exam status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-ember-vitest.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-ember-vitest.yml/badge.svg?branch=main"
                     alt="Ember Vitest status"
                   />
                 </td>
@@ -617,11 +720,11 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>Not yet</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-angular.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-angular.yml/badge.svg?branch=main"
                     alt="Angular status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-angular-cypress-ct.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-angular-cypress-ct.yml/badge.svg?branch=main"
                     alt="Angular Cypress component status"
                   />
                 </td>
@@ -633,19 +736,19 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td><code>cy.mock</code></td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-cypress-e2e.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-e2e.yml/badge.svg?branch=main"
                     alt="Cypress e2e status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-cypress-ct.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-ct.yml/badge.svg?branch=main"
                     alt="Cypress component status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-cypress-ember.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-ember.yml/badge.svg?branch=main"
                     alt="Cypress Ember status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-cypress-ct-frameworks.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-ct-frameworks.yml/badge.svg?branch=main"
                     alt="Cypress component Vue and Svelte status"
                   />
                 </td>
@@ -657,7 +760,7 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>WebDriver BiDi</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-webdriverio.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-webdriverio.yml/badge.svg?branch=main"
                     alt="WebdriverIO status"
                   />
                 </td>
@@ -669,7 +772,7 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>In the page</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-vitest-browser.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-vitest-browser.yml/badge.svg?branch=main"
                     alt="Vitest browser status"
                   />
                 </td>
@@ -681,11 +784,11 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>Not yet</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-nightwatch.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-nightwatch.yml/badge.svg?branch=main"
                     alt="Nightwatch status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-nightwatch-ct.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-nightwatch-ct.yml/badge.svg?branch=main"
                     alt="Nightwatch component status"
                   />
                 </td>
@@ -697,7 +800,7 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>Request interception</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-puppeteer.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-puppeteer.yml/badge.svg?branch=main"
                     alt="Puppeteer status"
                   />
                 </td>
@@ -709,7 +812,7 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>Request hook; no sockets</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-testcafe.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-testcafe.yml/badge.svg?branch=main"
                     alt="TestCafe status"
                   />
                 </td>
@@ -721,11 +824,11 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td>Per story, in <code>parameters</code></td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-storybook.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-storybook.yml/badge.svg?branch=main"
                     alt="Storybook status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-storybook-ember.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-storybook-ember.yml/badge.svg?branch=main"
                     alt="Storybook Ember status"
                   />
                 </td>
@@ -740,19 +843,19 @@ expect(await profile.error()).toBe('500')</code></pre>
                 <td><code>world.mocks</code> (not Nightwatch)</td>
                 <td>
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-gherkin-playwright-bdd.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-playwright-bdd.yml/badge.svg?branch=main"
                     alt="playwright-bdd status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-gherkin-cucumber.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-cucumber.yml/badge.svg?branch=main"
                     alt="cucumber-js status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-gherkin-cypress.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-cypress.yml/badge.svg?branch=main"
                     alt="Cypress cucumber status"
                   />
                   <img
-                    src="https://github.com/joegaudet/harnessed/actions/workflows/conformance-gherkin-nightwatch.yml/badge.svg?branch=main"
+                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-nightwatch.yml/badge.svg?branch=main"
                     alt="Nightwatch cucumber status"
                   />
                 </td>
@@ -770,12 +873,12 @@ expect(await profile.error()).toBe('500')</code></pre>
         <details id="setup-dom">
           <summary>Testing Library (jsdom)</summary>
           <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/dom @testing-library/dom @testing-library/user-event</code></pre>
-          <pre><code class="language-tsx">import { dom } from '@harnessed-ts/dom'
+          <pre><code class="language-tsx">import { useTestingLibrary } from '@harnessed-ts/dom'
 import '@harnessed-ts/dom/matchers' // toBeAbsent, toBeSelected, toReadAs
-import userEvent from '@testing-library/user-event'
+import { render } from '@testing-library/react'
 
-const { baseElement } = render(&lt;LoginForm /&gt;)
-const form = new LoginFormHarness(dom({ user: userEvent.setup(), container: baseElement }))
+useTestingLibrary(render) // once, in the setup file
+const form = await LoginFormHarness.render(&lt;LoginForm /&gt;)
 await form.signInAs('ada@example.com', 'hunter2')
 expect(await form.error()).toBeNull()</code></pre>
           <p>Mocking the API:</p>
@@ -841,12 +944,14 @@ await mock(pw(page)).use(UsersApi)</code></pre>
           <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/ember @harnessed-ts/qunit
 npm i -D @testing-library/dom</code></pre>
           <pre><code class="language-typescript">// tests/test-helper.ts
+import { render } from '@ember/test-helpers'
+import { useEmberRender } from '@harnessed-ts/ember'
 import { install } from '@harnessed-ts/qunit'
 install(QUnit)
+useEmberRender(render)
 
-// a rendering test
-await render(&lt;template&gt;&lt;LoginForm /&gt;&lt;/template&gt;)
-const form = new LoginFormHarness(ember())
+// a rendering test: render, then get the harness, in one call
+const form = await LoginFormHarness.render(&lt;template&gt;&lt;LoginForm /&gt;&lt;/template&gt;)
 await form.signInAs('ada@example.com', 'hunter2')
 await assert.harness(form.error).isAbsent()
 
@@ -866,10 +971,13 @@ await mock(ember()).use(UsersApi)</code></pre>
 const HARNESS_FILES = /\.(harness|page)\.ts$/
 plugins: [harnessedDecorators({ include: HARNESS_FILES }), angular({ transformFilter: (_c, id) =&gt; !HARNESS_FILES.test(id) })]
 
+// the test setup
+import { useAngularRender } from '@harnessed-ts/angular'
+import { render } from '@testing-library/angular/zoneless'
+useAngularRender(render)
+
 // a test: every action settles at fixture.whenStable()
-import { angular } from '@harnessed-ts/angular'
-const { fixture } = await render(LoginForm)
-const form = new LoginFormHarness(angular({ fixture }))
+const form = await LoginFormHarness.render(LoginForm)
 await form.signInAs('ada@example.com', 'hunter2')</code></pre>
         </details>
 
@@ -927,12 +1035,12 @@ await mock(wdio(browser)).use(UsersApi)</code></pre>
           <summary>Vitest browser mode</summary>
           <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/vitest-browser @testing-library/dom
 npm i -D @vitest/browser-playwright vitest-browser-react</code></pre>
-          <pre><code class="language-tsx">import { vitestBrowser } from '@harnessed-ts/vitest-browser'
+          <pre><code class="language-tsx">import { useVitestBrowserRender } from '@harnessed-ts/vitest-browser'
 import '@harnessed-ts/vitest-browser/matchers'
 import { render } from 'vitest-browser-react'
 
-await render(&lt;LoginForm /&gt;)
-const form = new LoginFormHarness(vitestBrowser())
+useVitestBrowserRender(render) // once, in the setup file
+const form = await LoginFormHarness.render(&lt;LoginForm /&gt;)
 await form.signInAs('ada@example.com', 'hunter2')
 expect(await form.error()).toBeNull()</code></pre>
           <p>Mocking the API:</p>
@@ -1024,7 +1132,9 @@ export const Loaded = { parameters: { harnessed: { mocks: [UsersApi] } } }</code
 
       <section id="use-cases">
         <p class="eyebrow">Patterns</p>
-        <h2>Use cases</h2>
+        <h2>
+          Use cases<a class="section-link" href="#use-cases" aria-label="Link to “Use cases”">#</a>
+        </h2>
 
         <div class="use-cases">
           <article>
@@ -1151,6 +1261,11 @@ Then('the total is {string}', async ({ world }, total) =&gt; {
                 <strong><code>@harnessed-ts/claude</code></strong
                 >: installs a Claude Code skill that writes harnesses in your project's conventions.
               </li>
+              <li>
+                <strong><code>@harnessed-ts/skills</code></strong
+                >: installs the usage skill, which tells a coding agent how to test with harnesses
+                and <code>.should</code> matchers. Run <code>npx harnessed-skills</code>.
+              </li>
             </ul>
             <p><a href="guide/tooling/eslint-plugin.md">Read the guide →</a></p>
             <pre><code class="language-javascript">// eslint.config.js
@@ -1159,12 +1274,12 @@ export default [harnessed.configs.recommended]</code></pre>
           </article>
         </div>
         <p>
-          For Ember, <a href="https://joegaudet.com/ember-formwright/">Formwright</a> (forms) and
-          <a href="https://joegaudet.com/ember-joinery/">Joinery</a> (shadcn/ui components) ship a
-          harness class for each field and component they render. So their tests read the same way.
-          If a statechart models the behaviour,
-          <a href="https://joegaudet.com/switchyard/">switchyard</a> turns every path through the
-          machine into a test. Each test drives the UI through your harness.
+          For Ember, <a href="https://ember-workbench.dev/ember-formwright/">Formwright</a> (forms)
+          and <a href="https://ember-workbench.dev/ember-joinery/">Joinery</a> (shadcn/ui
+          components) ship a harness class for each field and component they render. So their tests
+          read the same way. If a statechart models the behaviour,
+          <a href="https://ember-workbench.dev/switchyard/">switchyard</a> turns every path through
+          the machine into a test. Each test drives the UI through your harness.
         </p>
       </section>
     </main>
@@ -1174,29 +1289,48 @@ export default [harnessed.configs.recommended]</code></pre>
     <footer class="wb-footer">
 <div class="wb-inner">
 <div class="wb-row">
-<p class="wb-brand"><a class="wb-name" href="./"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="24" height="24">harnessed</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a> <span>and Jay Seo</span></span></p>
+<p class="wb-brand"><a class="wb-name" href="./"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="24" height="24">harnessed</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a> <span>and Jay Seo</span></span></p>
 <ul class="wb-links">
 <li><a href="guide/">Guide</a></li>
-<li><a href="https://github.com/joegaudet/harnessed">GitHub</a></li>
-<li><a href="https://github.com/joegaudet/harnessed/blob/main/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/ember-workbench/harnessed">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/harnessed/blob/main/CONTRIBUTING.md">Contributing</a></li>
 </ul>
 </div>
 <div class="wb-family">
-<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
-<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
-<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
-<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
-<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
-<li><a href="https://joegaudet.com/harnessed/" aria-current="page"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
-<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
 </ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

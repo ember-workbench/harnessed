@@ -25,6 +25,17 @@ const app = await bootstrapApplication(AppComponent, config)
 const shell = new ShellPage(angular({ app }))
 ```
 
+To render and construct in one call, register the renderer once in the test setup. See
+[Render a harness](../writing-harnesses/rendering.md).
+
+```ts
+import { useAngularRender } from '@harnessed-ts/angular'
+import { render } from '@testing-library/angular/zoneless'
+
+useAngularRender(render)
+const form = await LoginFormHarness.render(LoginForm)
+```
+
 **Two kinds of decorators.** `@Component` needs `experimentalDecorators`. Harnesses use standard
 decorators. Split them by file name, in the build and in the type-check:
 

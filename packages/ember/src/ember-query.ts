@@ -230,7 +230,8 @@ const MODIFIERS: Record<string, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'> =
  * keydown to the focused element, the browser's default action unless a handler
  * prevented it, then keyup to whatever has focus after that, as a browser sends a key.
  * A Playwright chord (`Shift+ArrowDown`) holds its modifiers down around the last key,
- * and the events sent while they are down carry their flags.
+ * and the events sent while they are down carry their flags. Each event has the `code`
+ * of its key on a US keyboard.
  */
 function pressLikeABrowser(element: Element, chord: string): void {
   const document = element.ownerDocument
@@ -242,7 +243,14 @@ function pressLikeABrowser(element: Element, chord: string): void {
   const flags: KeyboardEventInit = {}
   const send = (type: 'keydown' | 'keyup', key: string) =>
     focused().dispatchEvent(
-      new KeyboardEvent(type, { key, bubbles: true, cancelable: true, composed: true, ...flags }),
+      new KeyboardEvent(type, {
+        key,
+        code: codeOf(key),
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        ...flags,
+      }),
     )
   for (const [index, key] of keys.entries()) {
     const modifier = MODIFIERS[key]
@@ -263,6 +271,41 @@ function pressLikeABrowser(element: Element, chord: string): void {
     flags[modifier] = false
     send('keyup', key)
   }
+}
+
+/** The `code` of each printable symbol on a US keyboard: the physical key, shifted or not. */
+const SYMBOL_CODES: Record<string, string> = Object.fromEntries(
+  (
+    [
+      ['Minus', '-_'],
+      ['Equal', '=+'],
+      ['BracketLeft', '[{'],
+      ['BracketRight', ']}'],
+      ['Backslash', '\\|'],
+      ['Semicolon', ';:'],
+      ['Quote', `'"`],
+      ['Comma', ',<'],
+      ['Period', '.>'],
+      ['Slash', '/?'],
+      ['Backquote', '`~'],
+      ['Space', ' '],
+      ...[...')!@#$%^&*('].map((shifted, digit) => [`Digit${digit}`, shifted]),
+    ] as const
+  ).flatMap(([code, symbols]) => [...symbols].map(symbol => [symbol, code])),
+)
+
+/**
+ * The `code` a US keyboard sends for `key`, as Playwright and user-event set it. Apps
+ * match shortcuts on `code`, so a key event without one matches nothing. A named key
+ * (`ArrowRight`, `Enter`, `F5`) is its own code; a modifier is its left-hand key; an
+ * unknown key is `''`, as a browser sends for an unidentified key.
+ */
+function codeOf(key: string): string {
+  if (/^[a-z]$/i.test(key)) return `Key${key.toUpperCase()}`
+  if (/^[0-9]$/.test(key)) return `Digit${key}`
+  if (key in MODIFIERS) return `${key}Left`
+  if (key.length === 1) return SYMBOL_CODES[key] ?? ''
+  return key
 }
 
 /** Playwright's `ControlOrMeta`: Meta on macOS, Control elsewhere. */

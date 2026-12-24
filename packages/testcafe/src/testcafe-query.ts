@@ -279,11 +279,19 @@ export class TestCafeQuery extends Query {
   }
 
   override async check(options?: WaitOptions): Promise<void> {
-    if (!(await this.isChecked(options))) await this.click(options)
+    await this.setChecked(true, options)
   }
 
   override async uncheck(options?: WaitOptions): Promise<void> {
-    if (await this.isChecked(options)) await this.click(options)
+    await this.setChecked(false, options)
+  }
+
+  /** Reads the state, then clicks if it must, within the one timeout. */
+  private async setChecked(wanted: boolean, options?: WaitOptions): Promise<void> {
+    const timeout = timeoutFor(options?.timeout)
+    const deadline = Date.now() + timeout
+    if ((await this.isChecked({ timeout })) === wanted) return
+    await this.click({ timeout: Math.max(deadline - Date.now(), 0) })
   }
 
   /**

@@ -81,6 +81,16 @@ describe('install: the config file', () => {
   })
 })
 
+describe('install: the layout', () => {
+  it('takes an override that is undefined as not given', () => {
+    const root = repo({ 'package.json': pkg({}) })
+    const layout = { pages: undefined, components: 'ui' } as InstallOptions['layout']
+    const { context } = install({ root, layout, dryRun: true })
+    expect(context.pages).toBe('src/pages')
+    expect(context.components).toBe('ui')
+  })
+})
+
 describe('install: dry run', () => {
   it('lists the per-runner examples it would write, and writes nothing', () => {
     const root = repo({ 'package.json': pkg({ testcafe: '^3.0.0' }) })

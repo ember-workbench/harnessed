@@ -272,9 +272,9 @@ export function renderConfig(context: RenderContext): string {
 /**
  * Where this repo keeps its harnesses, and what its test ids look like.
  *
- * Nothing loads this file automatically yet. Pass the runtime half to
- * \`configure()\`, give \`layout.harnesses\` to @harnessed-ts/eslint-plugin as rule
- * options, and re-run \`npx @harnessed-ts/claude install\` after changing it.
+ * @harnessed-ts/eslint-plugin and this installer read it. The drivers do not: pass
+ * \`testIdAttribute\` and \`defaultTimeout\` to \`configure()\` in your test setup.
+ * Re-run \`npx @harnessed-ts/claude install\` after changing it.
  */
 export default defineConfig({
   testIdAttribute: ${literal(context.testIdAttribute)},

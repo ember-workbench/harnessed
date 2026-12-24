@@ -89,6 +89,17 @@ describe('detectRunners: monorepos', () => {
     expect(detectRunners(root)).toEqual(['cypress', 'puppeteer'])
   })
 
+  it('reads a pnpm-workspace.yaml whose list is on one line', () => {
+    const root = repo({
+      'package.json': pkg({ prettier: '^3.0.0' }),
+      'pnpm-workspace.yaml': "packages: ['apps/*/client', \"tools\", '!old'] # all\n",
+      'apps/web/client/package.json': pkg({ cypress: '^16.0.0' }),
+      'tools/package.json': pkg({ puppeteer: '^25.0.0' }),
+      'other/package.json': pkg({ testcafe: '^3.0.0' }),
+    })
+    expect(detectRunners(root)).toEqual(['cypress', 'puppeteer'])
+  })
+
   it('without a workspace config, scans packages one and two levels down', () => {
     const root = repo({
       'package.json': pkg({ prettier: '^3.0.0' }),

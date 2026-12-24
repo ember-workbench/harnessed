@@ -37,7 +37,7 @@ export interface InstallResult {
   runners: Runner[]
 }
 
-/** Drops keys the config did not set, so they do not overwrite detection with undefined. */
+/** Drops keys that are not set, so they do not overwrite detection with undefined. */
 function definedOnly(values: Partial<RenderContext>): Partial<RenderContext> {
   return Object.fromEntries(
     Object.entries(values).filter(([, value]) => value !== undefined),
@@ -99,7 +99,7 @@ function buildContext(
       pageTestId: existing?.testIdPattern?.page,
       testIdAttribute: existing?.testIdAttribute,
     }),
-    ...overrides,
+    ...definedOnly(overrides),
   }
 }
 

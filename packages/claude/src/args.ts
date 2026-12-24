@@ -101,6 +101,9 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
       index += 1
     } else if (option !== undefined) {
       options[option] = true
+    } else if (typeof arg === 'string' && arg.startsWith('-')) {
+      // Not a positional: a mistyped --dry-run must not write.
+      throw new Error(`harnessed: unknown option "${arg}" (see --help)`)
     } else {
       positional.push(arg)
     }

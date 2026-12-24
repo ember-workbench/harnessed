@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
+import { meta } from '../src/index'
 
 /**
  * ESLint 8.57 with a legacy `.eslintrc`, the way an app that has not moved to
@@ -12,6 +13,7 @@ import { afterAll, describe, expect, it } from 'vitest'
  */
 const require = createRequire(import.meta.url)
 const plugin = require('../dist/index.cjs') as {
+  meta: { name: string; version: string }
   rules: Record<string, unknown>
   configs: Record<string, { plugins?: unknown; rules?: Record<string, unknown> }>
 }
@@ -51,6 +53,12 @@ async function lint(code: string, path: string, config: Record<string, unknown>)
 }
 
 describe('under ESLint 8 and .eslintrc', () => {
+  it('gives its real version, which the ESLint cache is keyed on', () => {
+    const { version } = require('../package.json') as { version: string }
+    expect(plugin.meta).toEqual({ name: '@harnessed-ts/eslint-plugin', version })
+    expect(meta).toEqual(plugin.meta)
+  })
+
   it('require() hands eslintrc the rules and configs at the top level, not under .default', () => {
     expect(Object.keys(plugin.rules)).toContain('no-raw-locator-in-test')
     expect(plugin.configs['legacy-recommended']?.plugins).toEqual(['@harnessed-ts'])

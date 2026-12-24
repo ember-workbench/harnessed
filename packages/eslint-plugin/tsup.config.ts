@@ -7,5 +7,7 @@ export default defineConfig({
   dts: false,
   sourcemap: true,
   clean: false,
+  // The CJS build has no `import.meta.url`.
+  shims: true,
   external: ['eslint', '@harnessed-ts/config'],
 })

@@ -38,7 +38,13 @@ function normalise(filename: string): string {
 
 export function inAnyDir(filename: string, dirs: string[]): boolean {
   const path = normalise(filename)
-  return dirs.some(dir => path.includes(`/${dir}/`) || path.startsWith(`${dir}/`))
+  return dirs.some(given => {
+    // `./tests/harness/` names the same directory as `tests/harness`.
+    const dir = normalise(given)
+      .replace(/^(\.\/)+/, '')
+      .replace(/\/+$/, '')
+    return path.includes(`/${dir}/`) || path.startsWith(`${dir}/`)
+  })
 }
 
 function dirsOf(
@@ -161,19 +167,18 @@ const globCache = new Map<string, RegExp>()
 
 /**
  * A glob matcher small enough to own. `**` crosses directories, `*` and `?` do
- * not, `{a,b}` alternates over literal alternatives (no nesting, no wildcards
- * inside the braces). No dependency, because this plugin has none and a crash
+ * not, `{a,b}` alternates (no nesting). No dependency, because this plugin has none and a crash
  * here takes a consumer's whole build down. Memoised: it runs per file.
  */
 function globToRegExp(glob: string): RegExp {
   const cached = globCache.get(glob)
   if (cached !== undefined) return cached
-  const compiled = compileGlob(glob)
+  const compiled = new RegExp(`^${globSource(glob)}$`)
   globCache.set(glob, compiled)
   return compiled
 }
 
-function compileGlob(glob: string): RegExp {
+function globSource(glob: string): string {
   let source = ''
   for (let index = 0; index < glob.length; index += 1) {
     const char = glob[index]!
@@ -199,7 +204,7 @@ function compileGlob(glob: string): RegExp {
         const alternatives = glob
           .slice(index + 1, close)
           .split(',')
-          .map(alternative => alternative.replace(/[.+^$()|[\]\\]/g, '\\$&'))
+          .map(globSource)
         source += `(?:${alternatives.join('|')})`
         index = close
       }
@@ -207,7 +212,7 @@ function compileGlob(glob: string): RegExp {
       source += char.replace(/[.+^$()|[\]\\]/g, '\\$&')
     }
   }
-  return new RegExp(`^${source}$`)
+  return source
 }
 
 /** True when the (normalised) filename matches any of the globs. */

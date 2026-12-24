@@ -11,7 +11,7 @@ import awaitShould from '../src/rules/await-should'
 import noReachThroughCast from '../src/rules/no-reach-through-cast'
 import requireHost from '../src/rules/require-host'
 import requireWaitForReady from '../src/rules/require-wait-for-ready'
-import { classifyConstructed, matchesAnyGlob } from '../src/shared'
+import { classifyConstructed, inAnyDir, matchesAnyGlob } from '../src/shared'
 
 // RuleTester drives the rules through ESLint itself, so a rule that crashes on a
 // shape it did not expect fails here rather than in a consumer's build.
@@ -124,6 +124,11 @@ describe('require-host', () => {
         code: `@Harness({ host: testId('form') }) class FormHarness extends ComponentHarness {}`,
       },
       {
+        name: 'a decorator through a namespace import',
+        filename: '/repo/harness/components/Form.harness.ts',
+        code: `@core.Harness({ host: core.testId('form') }) class FormHarness extends core.ComponentHarness {}`,
+      },
+      {
         name: 'an abstract base may leave the host to its subclasses',
         filename: '/repo/harness/components/Base.harness.ts',
         code: `abstract class BaseHarness extends ComponentHarness { async heading() { return '' } }`,
@@ -167,6 +172,12 @@ describe('require-host', () => {
         filename: '/repo/harness/components/Form.harness.ts',
         code: `class FormHarness extends ComponentHarness {}`,
         errors: [{ messageId: 'missing' }],
+      },
+      {
+        name: 'another decorator, or @Harness without its host, gives no host',
+        filename: '/repo/harness/components/Form.harness.ts',
+        code: `@Other() class AHarness extends ComponentHarness {} @Harness class BHarness extends ComponentHarness {}`,
+        errors: [{ messageId: 'missing' }, { messageId: 'missing' }],
       },
       {
         name: 'a mixin-style base is still a harness',
@@ -867,6 +878,31 @@ describe('shared helpers', () => {
     expect(matchesAnyGlob('/repo/e2e/foo.spec.js', ['**/*.{spec,test}.{js,ts}'])).toBe(true)
   })
 
+  it('matchesAnyGlob takes a wildcard inside braces', () => {
+    const globs = ['**/{*.e2e,?_*}.ts']
+    expect(matchesAnyGlob('/repo/src/pay.e2e.ts', globs)).toBe(true)
+    expect(matchesAnyGlob('/repo/src/a_pay.ts', globs)).toBe(true)
+    expect(matchesAnyGlob('/repo/src/pay.ts', globs)).toBe(false)
+  })
+
+  it('matchesAnyGlob takes every other character as itself', () => {
+    expect(matchesAnyGlob('/repo/a+(b)/x{y.ts', ['**/a+(b)/x{?.ts'])).toBe(true)
+    expect(matchesAnyGlob('/repo/ab/xy.ts', ['**/a+(b)/x{?.ts'])).toBe(false)
+    expect(matchesAnyGlob('/repo/src/deep/file', ['/repo/**'])).toBe(true)
+    expect(matchesAnyGlob('/other/repo/file', ['/repo/**'])).toBe(false)
+    expect(matchesAnyGlob('/repo/a/b.ts', ['**/a/{b.ts,c}'])).toBe(true)
+    expect(matchesAnyGlob('/repo/a/bxts', ['**/a/{b.ts,c}'])).toBe(false)
+  })
+
+  it('inAnyDir takes a directory with a leading ./ or a trailing /', () => {
+    for (const dir of ['tests/harness', './tests/harness', 'tests/harness/', './tests/harness//']) {
+      expect(inAnyDir('/repo/tests/harness/Form.harness.ts', [dir]), dir).toBe(true)
+      expect(inAnyDir('tests/harness/Form.harness.ts', [dir]), dir).toBe(true)
+      expect(inAnyDir('/repo/tests/harnesses/Form.ts', [dir]), dir).toBe(false)
+    }
+    expect(inAnyDir('C:\\repo\\tests\\harness\\Form.ts', ['tests\\harness'])).toBe(true)
+  })
+
   it('classifyConstructed tells pages from component harnesses', () => {
     expect(classifyConstructed('CheckoutPage')).toBe('page')
     expect(classifyConstructed('CheckoutRoute')).toBe('page')
@@ -956,6 +992,14 @@ describe('await-mock-install', () => {
       {
         name: 'awaited through a variable',
         code: `const api = mock(env); await api.post('/api/x').reply(created())`,
+      },
+      {
+        name: 'a variable with no initial value',
+        code: `let app; beforeEach(() => { app = express(); app.use(json()); app.get('/').reply(1) })`,
+      },
+      {
+        name: 'variables that are initialised from each other are not a mock',
+        code: `var api = api; api.use(users); var a = b; var b = a; a.ready()`,
       },
       { name: 'returned from a callback', code: `cy.mock(api => api.get('/x').reply([]))` },
       {

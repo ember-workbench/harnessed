@@ -25,7 +25,7 @@ function property(member: Node): string | undefined {
   return key?.type === 'Identifier' ? (key['name'] as string) : undefined
 }
 
-function resolveInit(identifier: Node, scope: Scope.Scope): Node | undefined {
+function resolveInit(identifier: Node, scope: Scope.Scope): Node | null | undefined {
   const name = identifier['name'] as string
   let current: Scope.Scope | null = scope
   while (current !== null) {
@@ -33,7 +33,7 @@ function resolveInit(identifier: Node, scope: Scope.Scope): Node | undefined {
     if (variable !== undefined) {
       const def = variable.defs[0]
       if (def?.type !== 'Variable') return undefined
-      return (def.node as unknown as Node)['init'] as Node | undefined
+      return (def.node as unknown as Node)['init'] as Node | null
     }
     current = current.upper
   }
@@ -45,9 +45,15 @@ function resolveInit(identifier: Node, scope: Scope.Scope): Node | undefined {
  * variable initialised from one, or something named `mocks` — the fixture,
  * `world.mocks`, a play function's `context.mocks`.
  */
-function isMock(node: Node | undefined, scope: Scope.Scope): boolean {
-  if (node === undefined) return false
-  if (node.type === 'AwaitExpression') return isMock(node['argument'] as Node, scope)
+function isMock(
+  node: Node | null | undefined,
+  scope: Scope.Scope,
+  seen = new Set<Node>(),
+): boolean {
+  // Seen: `var a = b; var b = a` leads back to where it started.
+  if (node === undefined || node === null || seen.has(node)) return false
+  seen.add(node)
+  if (node.type === 'AwaitExpression') return isMock(node['argument'] as Node, scope, seen)
   if (node.type === 'CallExpression') {
     const callee = node['callee'] as Node
     return callee.type === 'Identifier' && FACTORIES.has(callee['name'] as string)
@@ -55,7 +61,7 @@ function isMock(node: Node | undefined, scope: Scope.Scope): boolean {
   if (node.type === 'MemberExpression') return property(node) === 'mocks'
   if (node.type === 'Identifier') {
     if (node['name'] === 'mocks') return true
-    return isMock(resolveInit(node, scope), scope)
+    return isMock(resolveInit(node, scope), scope, seen)
   }
   return false
 }

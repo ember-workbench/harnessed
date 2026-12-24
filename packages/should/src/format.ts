@@ -1,7 +1,6 @@
 /** The text of a value that has no JSON form, or undefined for any other value. */
 function showPlain(value: unknown): string | undefined {
   if (value === undefined) return 'undefined'
-  if (typeof value === 'function') return value.name === '' ? 'a function' : value.name
   if (typeof value === 'bigint') return `${value}n`
   if (typeof value === 'symbol') return String(value)
   return undefined
@@ -17,6 +16,8 @@ function showInstance(value: unknown): string | undefined {
 
 /** A value as a failure message prints it: strings quoted, structures as JSON. */
 export function show(value: unknown): string {
+  // A function is answered with its `name` as it is, also when that is not a string.
+  if (typeof value === 'function') return value.name === '' ? 'a function' : value.name
   const special = showPlain(value) ?? showInstance(value)
   if (special !== undefined) return special
   try {

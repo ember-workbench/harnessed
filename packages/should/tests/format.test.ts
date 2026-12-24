@@ -68,3 +68,14 @@ describe('sizeOf', () => {
     expect(sizeOf({})).toBeUndefined()
   })
 })
+
+describe('show of a function whose name is not a string', () => {
+  it('answers the name as it is, as before', () => {
+    const noName = (): number => 1
+    Object.defineProperty(noName, 'name', { value: undefined })
+    expect(show(noName)).toBeUndefined()
+    const nullName = (): number => 1
+    Object.defineProperty(nullName, 'name', { value: null })
+    expect(show(nullName)).toBeNull()
+  })
+})

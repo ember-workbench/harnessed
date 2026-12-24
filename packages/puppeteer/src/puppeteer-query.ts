@@ -12,6 +12,8 @@ import { filesOnDisk } from '@harnessed-ts/resolve/inject'
 import type { ElementHandle, KeyInput, Page } from 'puppeteer'
 import { PUPPETEER_DRIVER } from './driver-id'
 import type { PuppeteerEnv } from './env'
+import { prepareEdit } from './page-edit'
+import type { NotEditable } from './page-edit'
 import {
   countIn,
   disposeAll,
@@ -38,9 +40,6 @@ interface Target {
  * value is not text, so typing characters into them means nothing.
  */
 const SET_VALUE_TYPES = ['color', 'date', 'time', 'datetime-local', 'month', 'range', 'week']
-
-/** Why an element cannot be typed into yet; each may change while a fill waits. */
-type NotEditable = 'disabled' | 'readonly' | 'unfocused'
 
 const NOT_EDITABLE: Record<NotEditable, string> = {
   disabled: 'it is disabled',
@@ -89,14 +88,7 @@ export class PuppeteerQuery extends Query {
     const entered = await enterFrames(this.page, this.scope, lookup, timeout)
     if (entered === null) return null
     try {
-      const element = await oneIn(
-        entered.frame,
-        entered.prefix,
-        entered.scope,
-        this.selector,
-        lookup,
-        timeout,
-      )
+      const element = await oneIn({ ...entered, selector: this.selector }, lookup, timeout)
       if (element === null) {
         await disposeAll(entered.hosts)
         return null
@@ -424,57 +416,11 @@ export class PuppeteerQuery extends Query {
     }
     if (entered === null) return 0
     try {
-      return await countIn(entered.frame, entered.prefix, entered.scope, this.selector)
+      return await countIn({ ...entered, selector: this.selector })
     } finally {
       await disposeAll(entered.hosts)
     }
   }
-}
-
-/**
- * The page side of `fill()`: makes the element ready to take typed text, or
- * says why it cannot yet. Serialised into the page: no closures.
- */
-function prepareEdit(
-  node: Element,
-  setValueTypes: string[],
-  next: string,
-): 'done' | 'type' | NotEditable {
-  const element = node as HTMLElement
-  const control = node.localName === 'input' || node.localName === 'textarea'
-  if (!control && !element.isContentEditable) {
-    throw new Error(
-      `harnessed: fill() needs an <input>, <textarea> or [contenteditable] element, not a <${node.localName}>.`,
-    )
-  }
-  const input = node as HTMLInputElement
-  // `:disabled` covers a control disabled by an ancestor fieldset.
-  if (control && node.matches(':disabled')) return 'disabled'
-  if (control && input.readOnly) return 'readonly'
-  element.focus()
-  const active = node.ownerDocument.activeElement
-  // Inside a contenteditable host, focus lands on the host.
-  const host = active as HTMLElement | null
-  const focused =
-    active === node || (!control && host !== null && host.isContentEditable && host.contains(node))
-  if (!focused) return 'unfocused'
-  if (node.localName === 'input' && setValueTypes.includes(input.type)) {
-    input.value = next
-    if (input.value !== next) throw new Error(`harnessed: malformed value "${next}".`)
-    node.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
-    node.dispatchEvent(new Event('change', { bubbles: true }))
-    return 'done'
-  }
-  if (control) {
-    input.select()
-    return 'type'
-  }
-  const range = node.ownerDocument.createRange()
-  range.selectNodeContents(node)
-  const selection = node.ownerDocument.getSelection()
-  selection?.removeAllRanges()
-  selection?.addRange(range)
-  return 'type'
 }
 
 async function release(target: Target): Promise<void> {

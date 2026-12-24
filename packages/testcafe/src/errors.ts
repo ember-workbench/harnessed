@@ -48,20 +48,26 @@ export function messageOf(error: unknown): string {
  */
 export function toError(error: unknown, context?: string): Error {
   if (error instanceof Error) return error
-  const { code, errMsg, errStack, reason } = (error ?? {}) as TestCafeError
+  const { errMsg } = (error ?? {}) as TestCafeError
   if (typeof errMsg === 'string') {
     return reviveStrictViolation(
       new Error(errMsg.replace(/^[A-Za-z]*Error: /, ''), { cause: error }),
     )
   }
-  // Anything else is TestCafe's own failure, which it renders from a code; say
-  // what the code means, and keep the code and the original object so its
-  // report stays reachable.
+  return new Error(`harnessed: ${describeFailure(error, context)}.`, { cause: error })
+}
+
+/**
+ * TestCafe's own failure, which it renders from a code: say what the code
+ * means, and keep the code so its report stays reachable.
+ */
+function describeFailure(error: unknown, context?: string): string {
+  const { code, errStack, reason } = (error ?? {}) as TestCafeError
   const what = context === undefined ? 'TestCafe failed' : `TestCafe could not ${context}`
   const known = code === undefined ? undefined : REASONS[code]
   const detail = typeof reason === 'string' && reason.trim() !== '' ? `: ${reason.trim()}` : ''
   const why = known === undefined ? '' : `: ${known}${detail}`
   const which = code === undefined ? '' : ` (TestCafe error ${code})`
   const page = typeof errStack === 'string' ? `: the page raised ${errStack.split('\n')[0]}` : ''
-  return new Error(`harnessed: ${what}${why}${which}${page}.`, { cause: error })
+  return `${what}${why}${which}${page}`
 }

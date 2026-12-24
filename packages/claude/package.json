@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/claude",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Installs the harness authoring skill, rules, and templates into a repo's .claude/ directory.",
   "keywords": [
     "claude",
@@ -23,11 +23,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/harnessed.git",
+    "url": "git+https://github.com/ember-workbench/harnessed.git",
     "directory": "packages/claude"
   },
-  "homepage": "https://github.com/joegaudet/harnessed#readme",
-  "bugs": "https://github.com/joegaudet/harnessed/issues",
+  "homepage": "https://github.com/ember-workbench/harnessed#readme",
+  "bugs": "https://github.com/ember-workbench/harnessed/issues",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

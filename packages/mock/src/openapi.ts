@@ -153,60 +153,66 @@ export function openApi(doc: OpenApiDocument, options?: OpenApiOptions): Exchang
       if (mode === 'responses') return []
       const op = find(request)
       if (op === undefined) return missing(request)
-      const problems: string[] = []
-      for (const param of op.definition.parameters) {
-        const resolved = resolveRef(doc, param)
-        if (
-          resolved.in === 'query' &&
-          resolved.required === true &&
-          resolved.name !== undefined &&
-          request.query[resolved.name] === undefined
-        ) {
-          problems.push(
-            `${op.method} ${op.path}: required query parameter "${resolved.name}" is missing`,
-          )
-        }
-      }
-      const body = op.definition.requestBody && resolveRef(doc, op.definition.requestBody)
-      if (body !== undefined) {
-        const schema = jsonSchemaOf(body.content)
-        if (request.rawBody === null || bodyText(request.rawBody) === '') {
-          if (body.required === true)
-            problems.push(`${op.method} ${op.path}: request body is required`)
-        } else if (schema !== undefined) {
-          for (const issue of validateSchema(doc, schema, request.body, '')) {
-            problems.push(`${op.method} ${op.path} request body${issue}`)
-          }
-        }
-      }
-      return problems
+      return [...queryProblems(doc, op, request), ...bodyProblems(doc, op, request)]
     },
     validateReply(request, reply) {
       if (mode === 'requests' || reply.fault !== undefined || reply.passthrough === true) return []
       const op = find(request)
       if (op === undefined) return missing(request)
-      const responses = op.definition.responses ?? {}
-      const status = String(reply.status)
-      const declared = responses[status] ?? responses[`${status[0]}XX`] ?? responses['default']
-      if (declared === undefined) {
-        return [`${op.method} ${op.path}: status ${status} is not documented`]
-      }
-      const response = resolveRef(doc, declared)
-      const schema = jsonSchemaOf(response.content)
-      if (schema === undefined) return []
-      const type = reply.headers['content-type'] ?? ''
-      if (!/json/i.test(type)) return []
-      let value: unknown
-      try {
-        value = JSON.parse(reply.body === null ? 'null' : bodyText(reply.body))
-      } catch {
-        return [`${op.method} ${op.path} ${status}: body is not valid JSON`]
-      }
-      return validateSchema(doc, schema, value, '').map(
-        issue => `${op.method} ${op.path} ${status} response${issue}`,
-      )
+      return replyProblems(doc, op, reply)
     },
   }
+}
+
+/** Required query parameters of the operation that the request leaves out. */
+function queryProblems(doc: OpenApiDocument, op: Operation, request: MockRequest): string[] {
+  const problems: string[] = []
+  for (const param of op.definition.parameters) {
+    const resolved = resolveRef(doc, param)
+    if (
+      resolved.in === 'query' &&
+      resolved.required === true &&
+      resolved.name !== undefined &&
+      request.query[resolved.name] === undefined
+    ) {
+      problems.push(
+        `${op.method} ${op.path}: required query parameter "${resolved.name}" is missing`,
+      )
+    }
+  }
+  return problems
+}
+
+function bodyProblems(doc: OpenApiDocument, op: Operation, request: MockRequest): string[] {
+  const body = op.definition.requestBody && resolveRef(doc, op.definition.requestBody)
+  if (body === undefined) return []
+  const schema = jsonSchemaOf(body.content)
+  if (request.rawBody === null || bodyText(request.rawBody) === '') {
+    return body.required === true ? [`${op.method} ${op.path}: request body is required`] : []
+  }
+  if (schema === undefined) return []
+  return validateSchema(doc, schema, request.body, '').map(
+    issue => `${op.method} ${op.path} request body${issue}`,
+  )
+}
+
+function replyProblems(doc: OpenApiDocument, op: Operation, reply: MockReply): string[] {
+  const responses = op.definition.responses ?? {}
+  const status = String(reply.status)
+  const declared = responses[status] ?? responses[`${status[0]}XX`] ?? responses['default']
+  if (declared === undefined) return [`${op.method} ${op.path}: status ${status} is not documented`]
+  const schema = jsonSchemaOf(resolveRef(doc, declared).content)
+  if (schema === undefined) return []
+  if (!/json/i.test(reply.headers['content-type'] ?? '')) return []
+  let value: unknown
+  try {
+    value = JSON.parse(reply.body === null ? 'null' : bodyText(reply.body))
+  } catch {
+    return [`${op.method} ${op.path} ${status}: body is not valid JSON`]
+  }
+  return validateSchema(doc, schema, value, '').map(
+    issue => `${op.method} ${op.path} ${status} response${issue}`,
+  )
 }
 
 function jsonSchemaOf(content: Record<string, MediaTypeObject> | undefined): Schema | undefined {
@@ -268,13 +274,51 @@ export function validateSchema(
   const schema = resolveRef(doc, input)
   if (schema === true) return []
   if (schema === false) return [` at ${at || '/'}: no value is allowed here`]
-  const here = (message: string): string => ` at ${at || '/'}: ${message}`
-  const passes = (part: Schema): boolean => validateSchema(doc, part, value, at).length === 0
-  const issues: string[] = []
-
   if (value === null && schema.nullable === true) return []
 
+  // The recursion into a part or a child is made here and nowhere else, so a level of the
+  // value costs one frame of the stack, as it did when this was one function: a deep body
+  // still validates.
+  const issues: string[] = []
   for (const part of schema.allOf ?? []) issues.push(...validateSchema(doc, part, value, at))
+  issues.push(...combinatorIssues(doc, schema, value, at))
+  const typeIssue = typeProblem(schema, value, at)
+  if (typeIssue !== undefined) return [...issues, typeIssue]
+  issues.push(...valueIssues(schema, value, at))
+  for (const step of shapeSteps(schema, value, at)) {
+    if (typeof step === 'string') issues.push(step)
+    else issues.push(...validateSchema(doc, step.schema, step.value, step.at))
+  }
+  return issues
+}
+
+/** A message, or a part of the value that is still to be validated against its own schema. */
+type Step = string | { schema: Schema; value: unknown; at: string }
+
+/** The keywords of the kind of the value, in order: messages, and the children to validate. */
+function shapeSteps(schema: SchemaObject, value: unknown, at: string): Step[] {
+  if (typeof value === 'string') return stringIssues(schema, value, at)
+  if (typeof value === 'number') return numberIssues(schema, value, at)
+  if (Array.isArray(value)) return arraySteps(schema, value, at)
+  if (typeOf(value) === 'object') return objectSteps(schema, value as Record<string, unknown>, at)
+  return []
+}
+
+const issueAt =
+  (at: string) =>
+  (message: string): string =>
+    ` at ${at || '/'}: ${message}`
+
+/** The `anyOf`, `oneOf` and `not` keywords, in that order. `allOf` is read before them. */
+function combinatorIssues(
+  doc: OpenApiDocument,
+  schema: SchemaObject,
+  value: unknown,
+  at: string,
+): string[] {
+  const here = issueAt(at)
+  const passes = (part: Schema): boolean => validateSchema(doc, part, value, at).length === 0
+  const issues: string[] = []
   if (schema.anyOf !== undefined && !schema.anyOf.some(passes)) {
     issues.push(here('matches none of anyOf'))
   }
@@ -282,81 +326,105 @@ export function validateSchema(
     const passing = schema.oneOf.filter(passes).length
     if (passing !== 1) issues.push(here(`matches ${passing} of oneOf, expected exactly 1`))
   }
-  if (schema.not !== undefined && passes(schema.not))
+  if (schema.not !== undefined && passes(schema.not)) {
     issues.push(here('matches a schema it must not'))
-
-  if (schema.type !== undefined) {
-    const types = Array.isArray(schema.type) ? schema.type : [schema.type]
-    const actual = typeOf(value)
-    const ok = types.some(type => type === actual || (type === 'number' && actual === 'integer'))
-    if (!ok) return [...issues, here(`expected ${types.join(' or ')}, got ${actual}`)]
   }
+  return issues
+}
+
+/** The issue of a value of the wrong `type`, or `undefined` when the type fits. */
+function typeProblem(schema: SchemaObject, value: unknown, at: string): string | undefined {
+  if (schema.type === undefined) return undefined
+  const types = Array.isArray(schema.type) ? schema.type : [schema.type]
+  const actual = typeOf(value)
+  const ok = types.some(type => type === actual || (type === 'number' && actual === 'integer'))
+  return ok ? undefined : issueAt(at)(`expected ${types.join(' or ')}, got ${actual}`)
+}
+
+/** The `enum` and `const` keywords. */
+function valueIssues(schema: SchemaObject, value: unknown, at: string): string[] {
+  const here = issueAt(at)
+  const issues: string[] = []
   if (schema.enum !== undefined && !schema.enum.some(item => deepEqual(item, value))) {
     issues.push(here(`${JSON.stringify(value)} is not one of ${JSON.stringify(schema.enum)}`))
   }
   if ('const' in schema && !deepEqual(schema.const, value)) {
     issues.push(here(`expected ${JSON.stringify(schema.const)}`))
   }
+  return issues
+}
 
-  if (typeof value === 'string') {
-    if (schema.minLength !== undefined && value.length < schema.minLength) {
-      issues.push(here(`shorter than ${schema.minLength}`))
-    }
-    if (schema.maxLength !== undefined && value.length > schema.maxLength) {
-      issues.push(here(`longer than ${schema.maxLength}`))
-    }
-    if (schema.pattern !== undefined && !new RegExp(schema.pattern, 'u').test(value)) {
-      issues.push(here(`does not match ${schema.pattern}`))
-    }
-    const format = schema.format === undefined ? undefined : FORMATS[schema.format]
-    if (format !== undefined && !format.test(value)) {
-      issues.push(here(`is not a valid ${schema.format}`))
-    }
+function stringIssues(schema: SchemaObject, value: string, at: string): Step[] {
+  const here = issueAt(at)
+  const issues: string[] = []
+  if (schema.minLength !== undefined && value.length < schema.minLength) {
+    issues.push(here(`shorter than ${schema.minLength}`))
   }
-  if (typeof value === 'number') {
-    if (schema.minimum !== undefined && value < schema.minimum) {
-      issues.push(here(`below minimum ${schema.minimum}`))
-    }
-    if (schema.maximum !== undefined && value > schema.maximum) {
-      issues.push(here(`above maximum ${schema.maximum}`))
-    }
-    if (typeof schema.exclusiveMinimum === 'number' && value <= schema.exclusiveMinimum) {
-      issues.push(here(`not above ${schema.exclusiveMinimum}`))
-    }
-    if (typeof schema.exclusiveMaximum === 'number' && value >= schema.exclusiveMaximum) {
-      issues.push(here(`not below ${schema.exclusiveMaximum}`))
-    }
+  if (schema.maxLength !== undefined && value.length > schema.maxLength) {
+    issues.push(here(`longer than ${schema.maxLength}`))
   }
-  if (Array.isArray(value)) {
-    if (schema.minItems !== undefined && value.length < schema.minItems) {
-      issues.push(here(`fewer than ${schema.minItems} items`))
-    }
-    if (schema.maxItems !== undefined && value.length > schema.maxItems) {
-      issues.push(here(`more than ${schema.maxItems} items`))
-    }
-    const items = schema.items
-    if (items !== undefined && !Array.isArray(items)) {
-      value.forEach((item, index) =>
-        issues.push(...validateSchema(doc, items, item, `${at}/${index}`)),
-      )
-    }
+  if (schema.pattern !== undefined && !new RegExp(schema.pattern, 'u').test(value)) {
+    issues.push(here(`does not match ${schema.pattern}`))
   }
-  if (typeOf(value) === 'object') {
-    const record = value as Record<string, unknown>
-    for (const key of schema.required ?? []) {
-      if (!(key in record)) issues.push(here(`missing required property "${key}"`))
-    }
-    const properties = schema.properties ?? {}
-    const additional = schema.additionalProperties
-    for (const [key, item] of Object.entries(record)) {
-      const declared = properties[key]
-      if (declared !== undefined) {
-        issues.push(...validateSchema(doc, declared, item, `${at}/${key}`))
-      } else if (additional === false) {
-        issues.push(here(`unexpected property "${key}"`))
-      } else if (typeof additional === 'object') {
-        issues.push(...validateSchema(doc, additional, item, `${at}/${key}`))
-      }
+  const format = schema.format === undefined ? undefined : FORMATS[schema.format]
+  if (format !== undefined && !format.test(value)) {
+    issues.push(here(`is not a valid ${schema.format}`))
+  }
+  return issues
+}
+
+function numberIssues(schema: SchemaObject, value: number, at: string): Step[] {
+  const here = issueAt(at)
+  const issues: string[] = []
+  if (schema.minimum !== undefined && value < schema.minimum) {
+    issues.push(here(`below minimum ${schema.minimum}`))
+  }
+  if (schema.maximum !== undefined && value > schema.maximum) {
+    issues.push(here(`above maximum ${schema.maximum}`))
+  }
+  if (typeof schema.exclusiveMinimum === 'number' && value <= schema.exclusiveMinimum) {
+    issues.push(here(`not above ${schema.exclusiveMinimum}`))
+  }
+  if (typeof schema.exclusiveMaximum === 'number' && value >= schema.exclusiveMaximum) {
+    issues.push(here(`not below ${schema.exclusiveMaximum}`))
+  }
+  return issues
+}
+
+function arraySteps(schema: SchemaObject, value: unknown[], at: string): Step[] {
+  const here = issueAt(at)
+  const issues: Step[] = []
+  if (schema.minItems !== undefined && value.length < schema.minItems) {
+    issues.push(here(`fewer than ${schema.minItems} items`))
+  }
+  if (schema.maxItems !== undefined && value.length > schema.maxItems) {
+    issues.push(here(`more than ${schema.maxItems} items`))
+  }
+  const items = schema.items
+  if (items !== undefined && !Array.isArray(items)) {
+    value.forEach((item, index) =>
+      issues.push({ schema: items, value: item, at: `${at}/${index}` }),
+    )
+  }
+  return issues
+}
+
+function objectSteps(schema: SchemaObject, record: Record<string, unknown>, at: string): Step[] {
+  const here = issueAt(at)
+  const issues: Step[] = []
+  for (const key of schema.required ?? []) {
+    if (!(key in record)) issues.push(here(`missing required property "${key}"`))
+  }
+  const properties = schema.properties ?? {}
+  const additional = schema.additionalProperties
+  for (const [key, item] of Object.entries(record)) {
+    const declared = properties[key]
+    if (declared !== undefined) {
+      issues.push({ schema: declared, value: item, at: `${at}/${key}` })
+    } else if (additional === false) {
+      issues.push(here(`unexpected property "${key}"`))
+    } else if (typeof additional === 'object') {
+      issues.push({ schema: additional, value: item, at: `${at}/${key}` })
     }
   }
   return issues

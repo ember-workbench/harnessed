@@ -7,8 +7,8 @@ const WorkbenchFooter = <template>
 <ul class="wb-links">
 <li><a href="https://ember-workbench.dev/harnessed/">Home</a></li>
 <li><a href="https://ember-workbench.dev/harnessed/guide/">Guide</a></li>
-<li><a href="https://github.com/joegaudet/harnessed">GitHub</a></li>
-<li><a href="https://github.com/joegaudet/harnessed/blob/main/CONTRIBUTING.md">Contributing</a></li>
+<li><a href="https://github.com/ember-workbench/harnessed">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/harnessed/blob/main/CONTRIBUTING.md">Contributing</a></li>
 </ul>
 </div>
 <div class="wb-family">

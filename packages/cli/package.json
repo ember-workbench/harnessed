@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/cli",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Copy the Ember driver and the QUnit and Chai bridges of Harnessed into your Ember app, and update them: shadcn's `add`, for test harnesses.",
   "keywords": [
     "testing",

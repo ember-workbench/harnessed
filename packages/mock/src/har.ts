@@ -3,7 +3,7 @@ import { HANDLER } from './handler'
 import type { HandlerDefinition } from './handler'
 import { bodyText } from './request'
 import type { ObservedExchange } from './transport'
-import type { MockRequest } from './types'
+import type { MockReply, MockRequest, RawRequest } from './types'
 
 /** The subset of HAR 1.2 this package reads and writes. */
 export interface Har {
@@ -89,65 +89,59 @@ function replayedHeaders(recorded: readonly { name: string; value: string }[]) {
   return headers
 }
 
+function bodyOf({ text, encoding }: HarEntry['response']['content']): string | Uint8Array | null {
+  if (text === undefined) return null
+  return encoding === 'base64' ? base64ToBytes(text) : text
+}
+
+function recordedReply({ status, headers, content }: HarEntry['response']): MockReply {
+  // A browser records 0 for a request that got no response.
+  if (status === 0) return networkError()
+  return reply(bodyOf(content), content.mimeType || undefined, {
+    status,
+    headers: replayedHeaders(headers),
+  })
+}
+
+const ORIGIN = '[a-z][a-z0-9+.-]*://[^/]+'
+
+function patternOf(href: string, anyOrigin: boolean): RegExp {
+  if (!anyOrigin) return new RegExp(`^${escapeRegExp(href)}$`)
+  const path = href.replace(new RegExp(`^${ORIGIN}`, 'i'), '')
+  return new RegExp(`^${ORIGIN}${escapeRegExp(path)}$`, 'i')
+}
+
+const withoutHash = (url: string): string => url.split('#')[0]!
+
+function handlerOf({ request, response }: HarEntry, options: FromHarOptions): HandlerDefinition {
+  const href = withoutHash(request.url)
+  const sameBody = ({ rawBody }: MockRequest): boolean =>
+    bodyText(rawBody) === (request.postData?.text ?? '')
+  return {
+    [HANDLER]: true,
+    method: request.method.toUpperCase(),
+    pattern: patternOf(href, options.anyOrigin === true),
+    respond: recordedReply(response),
+    name: `HAR ${request.method} ${href}`,
+    predicates: options.match === 'url+body' ? [sameBody] : [],
+  }
+}
+
 /**
  * Compiles a HAR into handlers. Repeated requests replay in recorded order: each
  * entry answers once, and the last one for a URL keeps answering.
  */
 export function harHandlers(har: Har, options?: FromHarOptions): HandlerDefinition[] {
   const entries = har.log.entries.filter(entry => options?.filter?.(entry.request.url) ?? true)
-  const seen = new Map<string, number>()
-  const total = new Map<string, number>()
-  const keyOf = (entry: HarEntry): string =>
-    `${entry.request.method} ${entry.request.url.split('#')[0]}${
-      options?.match === 'url+body' ? ` ${entry.request.postData?.text ?? ''}` : ''
+  const keyOf = ({ request }: HarEntry): string =>
+    `${request.method} ${withoutHash(request.url)}${
+      options?.match === 'url+body' ? ` ${request.postData?.text ?? ''}` : ''
     }`
-  for (const entry of entries) total.set(keyOf(entry), (total.get(keyOf(entry)) ?? 0) + 1)
-
+  const last = new Map(entries.map(entry => [keyOf(entry), entry]))
   const handlers = entries.map(entry => {
-    const key = keyOf(entry)
-    const index = (seen.get(key) ?? 0) + 1
-    seen.set(key, index)
-    const href = entry.request.url.split('#')[0]!
-    const content = entry.response.content
-    const body =
-      content.text === undefined
-        ? null
-        : content.encoding === 'base64'
-          ? base64ToBytes(content.text)
-          : content.text
-    const { status } = entry.response
-    // A browser records 0 for a request that got no response.
-    const recorded =
-      status === 0
-        ? networkError()
-        : reply(body, content.mimeType || undefined, {
-            status,
-            headers: replayedHeaders(entry.response.headers),
-          })
-    const predicates =
-      options?.match === 'url+body'
-        ? [
-            (request: MockRequest) =>
-              bodyText(request.rawBody) === (entry.request.postData?.text ?? ''),
-          ]
-        : []
-    const definition: HandlerDefinition = {
-      [HANDLER]: true,
-      method: entry.request.method.toUpperCase(),
-      pattern:
-        options?.anyOrigin === true
-          ? new RegExp(
-              `^[a-z][a-z0-9+.-]*://[^/]+${escapeRegExp(href.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, ''))}$`,
-              'i',
-            )
-          : new RegExp(`^${escapeRegExp(href)}$`),
-      respond: recorded,
-      name: `HAR ${entry.request.method} ${href}`,
-      predicates,
-      // Every entry but the last for its URL answers once, in recorded order.
-      ...(index < total.get(key)! ? { times: 1 } : {}),
-    }
-    return definition
+    const handler = handlerOf(entry, options ?? {})
+    // Every entry but the last for its URL answers once, in recorded order.
+    return last.get(keyOf(entry)) === entry ? handler : { ...handler, times: 1 }
   })
   // Last registered wins, so the earliest entry has to sit on top.
   return handlers.reverse()
@@ -157,68 +151,63 @@ function pairs(record: Record<string, string>): { name: string; value: string }[
   return Object.entries(record).map(([name, value]) => ({ name, value }))
 }
 
+const TEXT_TYPE = /^(text\/|application\/(json|xml|javascript|[a-z.+-]*\+(json|xml)))/i
+
+/** The body as text, or as base64 when its type is not text. */
+function contentOf(
+  body: ObservedExchange['body'],
+  mimeType: string,
+): HarEntry['response']['content'] {
+  if (body === null) return { size: 0, mimeType }
+  const size = body.length
+  if (typeof body === 'string' || TEXT_TYPE.test(mimeType)) {
+    return { size, mimeType, text: bodyText(body) }
+  }
+  return { size, mimeType, text: bytesToBase64(body), encoding: 'base64' }
+}
+
+function requestOf({ method, url, headers, body }: RawRequest): HarEntry['request'] {
+  const { href, searchParams } = new URL(url)
+  const text = body === null ? undefined : bodyText(body)
+  return {
+    method: method.toUpperCase(),
+    url: href,
+    httpVersion: 'HTTP/1.1',
+    headers: pairs(headers),
+    queryString: [...searchParams].map(([name, value]) => ({ name, value })),
+    headersSize: -1,
+    bodySize: text?.length ?? 0,
+    cookies: [],
+    ...(text === undefined ? {} : { postData: { mimeType: headers['content-type'] ?? '', text } }),
+  }
+}
+
+function responseOf({ status, statusText, headers, body }: ObservedExchange): HarEntry['response'] {
+  const content = contentOf(body, headers['content-type'] ?? '')
+  return {
+    status,
+    statusText,
+    httpVersion: 'HTTP/1.1',
+    headers: pairs(headers),
+    content,
+    redirectURL: headers['location'] ?? '',
+    headersSize: -1,
+    bodySize: content.size,
+    cookies: [],
+  }
+}
+
 /** Builds a HAR from observed exchanges. */
 export function toHar(exchanges: readonly ObservedExchange[]): Har {
+  const entries = exchanges.map((exchange): HarEntry => ({
+    startedDateTime: new Date(exchange.startedAt).toISOString(),
+    time: exchange.durationMs,
+    request: requestOf(exchange.request),
+    response: responseOf(exchange),
+    cache: {},
+    timings: { send: 0, wait: exchange.durationMs, receive: 0 },
+  }))
   return {
-    log: {
-      version: '1.2',
-      creator: { name: '@harnessed-ts/mock', version: '1' },
-      entries: exchanges.map(exchange => {
-        const url = new URL(exchange.request.url)
-        const requestText =
-          exchange.request.body === null ? undefined : bodyText(exchange.request.body)
-        const mimeType = exchange.headers['content-type'] ?? ''
-        const isText = /^(text\/|application\/(json|xml|javascript|[a-z.+-]*\+(json|xml)))/i.test(
-          mimeType,
-        )
-        const content: HarEntry['response']['content'] =
-          exchange.body === null
-            ? { size: 0, mimeType }
-            : typeof exchange.body === 'string'
-              ? { size: exchange.body.length, mimeType, text: exchange.body }
-              : isText
-                ? { size: exchange.body.length, mimeType, text: bodyText(exchange.body) }
-                : {
-                    size: exchange.body.length,
-                    mimeType,
-                    text: bytesToBase64(exchange.body),
-                    encoding: 'base64',
-                  }
-        const entry: HarEntry = {
-          startedDateTime: new Date(exchange.startedAt).toISOString(),
-          time: exchange.durationMs,
-          request: {
-            method: exchange.request.method.toUpperCase(),
-            url: url.href,
-            httpVersion: 'HTTP/1.1',
-            headers: pairs(exchange.request.headers),
-            queryString: [...url.searchParams].map(([name, value]) => ({ name, value })),
-            headersSize: -1,
-            bodySize: requestText?.length ?? 0,
-            cookies: [],
-          },
-          response: {
-            status: exchange.status,
-            statusText: exchange.statusText,
-            httpVersion: 'HTTP/1.1',
-            headers: pairs(exchange.headers),
-            content,
-            redirectURL: exchange.headers['location'] ?? '',
-            headersSize: -1,
-            bodySize: content.size,
-            cookies: [],
-          },
-          cache: {},
-          timings: { send: 0, wait: exchange.durationMs, receive: 0 },
-        }
-        if (requestText !== undefined) {
-          entry.request.postData = {
-            mimeType: exchange.request.headers['content-type'] ?? '',
-            text: requestText,
-          }
-        }
-        return entry
-      }),
-    },
+    log: { version: '1.2', creator: { name: '@harnessed-ts/mock', version: '1' }, entries },
   }
 }

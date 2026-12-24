@@ -19,7 +19,7 @@ import { fromMsw, isMswHandler } from './msw'
 import type { MswHandlerLike } from './msw'
 import { openApi } from './openapi'
 import type { ExchangeValidator, OpenApiDocument, OpenApiOptions } from './openapi'
-import { toMockRequest } from './request'
+import { lowerHeaders, queryRecord, toMockRequest } from './request'
 import { standardIssues } from './schema'
 import { matchesText } from './text-match'
 import { transportFor } from './transport'
@@ -156,6 +156,61 @@ function messageOf(error: unknown): string {
   return (error as Error)?.message ?? String(error)
 }
 
+/** The OpenAPI document's validator first, then the ones given. */
+function validatorsOf<State>({ openapi, validators }: MockOptions<State>): ExchangeValidator[] {
+  if (openapi === undefined) return [...(validators ?? [])]
+  const validator =
+    'document' in openapi ? openApi(openapi.document, openapi.options) : openApi(openapi)
+  return [validator, ...(validators ?? [])]
+}
+
+/** The value a schema checks: the JSON of the body, or the body when it is not JSON. */
+function jsonBodyOf(body: string | Uint8Array): unknown {
+  try {
+    return JSON.parse(typeof body === 'string' ? body : new TextDecoder().decode(body))
+  } catch {
+    return body
+  }
+}
+
+/**
+ * A plain object straight after a class is its overrides; a handler definition is
+ * plain too, but carries the brand.
+ */
+function isPlainOverrides(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    Object.getPrototypeOf(value) === Object.prototype &&
+    !isHandlerDefinition(value)
+  )
+}
+
+function isApiHarnessInstance(value: unknown): value is ApiHarness {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as ApiHarness).handlers === 'function'
+  )
+}
+
+/** A request on its way through the handlers. */
+interface Exchange {
+  readonly raw: RawRequest
+  readonly method: string
+  readonly url: URL
+  /** When it arrived. */
+  readonly at: number
+}
+
+/** What became of a request, for the log. */
+interface Outcome {
+  readonly body?: unknown
+  readonly params?: Record<string, string>
+  readonly handler?: string
+  readonly status?: number | undefined
+}
+
 function describeFilter(filter: CallFilter): string {
   if (typeof filter === 'string') return filter
   if (filter instanceof RegExp) return String(filter)
@@ -208,14 +263,7 @@ export class ApiMock<State = unknown> {
       this.#state = structuredClone(options.state) as State
     }
     if ('openapi' in options || 'validators' in options) {
-      const validators = [...(this.#options.validators ?? [])]
-      const spec = this.#options.openapi
-      if (spec !== undefined) {
-        validators.unshift(
-          'document' in spec ? openApi(spec.document, spec.options) : openApi(spec),
-        )
-      }
-      this.#validators = validators
+      this.#validators = validatorsOf(this.#options)
     }
     return this
   }
@@ -521,36 +569,25 @@ export class ApiMock<State = unknown> {
       const item = items[i]
       if (Array.isArray(item)) {
         out.push(...this.#expand(item))
-      } else if (isHandlerDefinition(item)) {
-        out.push(item)
       } else if (isApiHarnessClass(item)) {
-        const next = items[i + 1]
-        // A plain object straight after a class is its overrides; a handler
-        // definition is plain too, but carries the brand.
-        const overrides =
-          typeof next === 'object' &&
-          next !== null &&
-          Object.getPrototypeOf(next) === Object.prototype &&
-          !isHandlerDefinition(next)
-            ? (items[++i] as Record<string, unknown>)
-            : undefined
+        const overrides = isPlainOverrides(items[i + 1]) ? items[++i] : undefined
         out.push(...new item().handlers(overrides as never))
-      } else if (
-        typeof item === 'object' &&
-        item !== null &&
-        typeof (item as ApiHarness).handlers === 'function'
-      ) {
-        out.push(...(item as ApiHarness).handlers())
-      } else if (isMswHandler(item)) {
-        out.push(fromMsw(item, this.#options.baseUrl))
       } else {
-        throw new TypeError(
-          `harnessed: api.use() was given something it does not understand: ${Object.prototype.toString.call(item)}. ` +
-            'It takes handlers from http.*/graphql.*, API harness classes or instances, and MSW handlers.',
-        )
+        out.push(...this.#definitionsOf(item))
       }
     }
     return out
+  }
+
+  /** The handlers of one item that stands on its own. */
+  #definitionsOf(item: unknown): readonly HandlerDefinition<unknown>[] {
+    if (isHandlerDefinition(item)) return [item]
+    if (isApiHarnessInstance(item)) return item.handlers()
+    if (isMswHandler(item)) return [fromMsw(item, this.#options.baseUrl)]
+    throw new TypeError(
+      `harnessed: api.use() was given something it does not understand: ${Object.prototype.toString.call(item)}. ` +
+        'It takes handlers from http.*/graphql.*, API harness classes or instances, and MSW handlers.',
+    )
   }
 
   #add(definition: HandlerDefinition<unknown>, beneath: boolean): ActiveHandler {
@@ -617,37 +654,33 @@ export class ApiMock<State = unknown> {
     return json(value)
   }
 
-  async #validate(
-    request: MockRequest,
-    reply: MockReply | undefined,
-    active: ActiveHandler,
-  ): Promise<string[]> {
+  async #requestProblems(request: MockRequest): Promise<string[]> {
     const problems: string[] = []
     for (const validator of this.#validators) {
-      if (reply === undefined)
-        problems.push(...((await validator.validateRequest?.(request)) ?? []))
-      else problems.push(...(await this.#replyProblems(validator, request, reply)))
-    }
-    const schema = active.definition.replySchema
-    if (reply !== undefined && schema !== undefined && reply.body !== null) {
-      let value: unknown
-      try {
-        value = JSON.parse(
-          typeof reply.body === 'string' ? reply.body : new TextDecoder().decode(reply.body),
-        )
-      } catch {
-        value = reply.body
-      }
-      const issues = await standardIssues(schema, value).catch(error => [
-        `the schema threw: ${messageOf(error)}`,
-      ])
-      problems.push(...issues.map(issue => `${active.name} reply: ${issue}`))
+      problems.push(...((await validator.validateRequest?.(request)) ?? []))
     }
     return problems
   }
 
-  /** What a validator says of a reply. One that throws is a problem of its own. */
   async #replyProblems(
+    request: MockRequest,
+    reply: MockReply,
+    active: ActiveHandler,
+  ): Promise<string[]> {
+    const problems: string[] = []
+    for (const validator of this.#validators) {
+      problems.push(...(await this.#problemsOf(validator, request, reply)))
+    }
+    const schema = active.definition.replySchema
+    if (schema === undefined || reply.body === null) return problems
+    const issues = await standardIssues(schema, jsonBodyOf(reply.body)).catch(error => [
+      `the schema threw: ${messageOf(error)}`,
+    ])
+    return [...problems, ...issues.map(issue => `${active.name} reply: ${issue}`)]
+  }
+
+  /** What a validator says of a reply. One that throws is a problem of its own. */
+  async #problemsOf(
     validator: ExchangeValidator,
     request: MockRequest,
     reply: MockReply,
@@ -673,86 +706,94 @@ export class ApiMock<State = unknown> {
 
   async #dispatch(raw: RawRequest): Promise<DispatchResult> {
     const url = new URL(raw.url)
-    const method = raw.method.toUpperCase()
+    const exchange: Exchange = { raw, url, method: raw.method.toUpperCase(), at: Date.now() }
     const policed = this.#isPoliced(url, raw)
-    const at = Date.now()
 
     if (this.#offline && policed) {
-      this.#record(this.#call(raw, undefined, undefined, {}, undefined, at), undefined)
+      this.#record(this.#call(exchange, {}), undefined)
       return { kind: 'error', fault: 'network-error' }
     }
 
     for (let i = this.#handlers.length - 1; i >= 0; i--) {
       // Absent after a reset() while a handler above ran.
       const active = this.#handlers[i]
-      const params = active?.matchesRoute(method, url) ?? null
+      const params = active?.matchesRoute(exchange.method, url) ?? null
       if (active === undefined || params === null) continue
-      const request = toMockRequest(raw, params, this.#state)
-      if (!(await this.#accepts(active, request))) continue
-      // Another request can have used it up while its predicates ran. It is counted before
-      // it answers, so that a request at the same time does not get the same `.once()`.
-      if (active.remaining <= 0) continue
-      active.remaining -= 1
-
-      let reply: MockReply | undefined
-      try {
-        for (const problem of await this.#validate(request, undefined, active)) this.#fail(problem)
-        const respond = active.definition.respond
-        const value =
-          typeof respond === 'function'
-            ? await (respond as ResponderFn<Record<string, string>, State>)(request)
-            : respond
-        reply = await this.#toReply(value)
-      } catch (error) {
-        this.#fail(
-          `${active.name} threw while answering ${method} ${url.href}: ${(error as Error)?.stack ?? String(error)}`,
-        )
-        reply = buildReply(String((error as Error)?.message ?? error), 'text/plain', {
-          status: 500,
-        })
-      }
-      // `undefined` falls through, as in MSW: a handler may decline a request.
-      if (reply === undefined) {
-        // A declined request does not use up a `.once()`.
-        active.remaining += 1
-        continue
-      }
-
-      for (const problem of await this.#validate(request, reply, active)) this.#fail(problem)
-      if (reply.file !== undefined) {
-        try {
-          reply = { ...reply, body: readFileSync(reply.file) }
-        } catch (error) {
-          this.#fail((error as Error).message.replace(/^harnessed: /, ''))
-          reply = buildReply(null, undefined, { status: 500 })
-        }
-      }
-
-      this.#record(
-        this.#call(
-          raw,
-          request.body,
-          active.name,
-          params,
-          reply.fault === undefined ? reply.status : undefined,
-          at,
-        ),
-        active,
-      )
-      await wait((this.#options.latency ?? 0) + (active.definition.delay ?? 0) + (reply.delay ?? 0))
-
-      if (reply.passthrough === true) return { kind: 'passthrough' }
-      if (reply.fault === 'hang') return this.#hang()
-      if (reply.fault !== undefined) return { kind: 'error', fault: reply.fault }
-      return { kind: 'reply', reply }
+      const result = await this.#answer(active, params, exchange)
+      if (result !== undefined) return result
     }
 
     if (!policed) return { kind: 'passthrough' }
-    this.#record(
-      this.#call(raw, toMockRequest(raw, {}, this.#state).body, undefined, {}, undefined, at),
-      undefined,
-    )
-    return this.#unhandled(raw, method, url)
+    const { body } = toMockRequest(raw, {}, this.#state)
+    this.#record(this.#call(exchange, { body }), undefined)
+    return this.#unhandled(raw, exchange.method, url)
+  }
+
+  /** What a handler whose route matches does with the request. `undefined` when it declines. */
+  async #answer(
+    active: ActiveHandler,
+    params: Record<string, string>,
+    exchange: Exchange,
+  ): Promise<DispatchResult | undefined> {
+    const request = toMockRequest(exchange.raw, params, this.#state)
+    if (!(await this.#accepts(active, request))) return undefined
+    // Another request can have used it up while its predicates ran. It is counted before
+    // it answers, so that a request at the same time does not get the same `.once()`.
+    if (active.remaining <= 0) return undefined
+    active.remaining -= 1
+
+    const answered = await this.#respond(active, request)
+    // `undefined` falls through, as in MSW: a handler may decline a request, which
+    // does not use up a `.once()`.
+    if (answered === undefined) {
+      active.remaining += 1
+      return undefined
+    }
+
+    const problems = await this.#replyProblems(request, answered, active)
+    for (const problem of problems) this.#fail(problem)
+    const reply = this.#withFile(answered)
+    const status = reply.fault === undefined ? reply.status : undefined
+    const outcome = { body: request.body, handler: active.name, params, status }
+    this.#record(this.#call(exchange, outcome), active)
+    await wait((this.#options.latency ?? 0) + (active.definition.delay ?? 0) + (reply.delay ?? 0))
+    return this.#resultOf(reply)
+  }
+
+  /** The handler's reply. One that throws answers with a 500, and is reported. */
+  async #respond(active: ActiveHandler, request: MockRequest): Promise<MockReply | undefined> {
+    try {
+      for (const problem of await this.#requestProblems(request)) this.#fail(problem)
+      const respond = active.definition.respond
+      const value =
+        typeof respond === 'function'
+          ? await (respond as ResponderFn<Record<string, string>, unknown>)(request)
+          : respond
+      return await this.#toReply(value)
+    } catch (error) {
+      this.#fail(
+        `${active.name} threw while answering ${request.method} ${request.url.href}: ${(error as Error)?.stack ?? String(error)}`,
+      )
+      return buildReply(String(messageOf(error)), 'text/plain', { status: 500 })
+    }
+  }
+
+  /** The reply with its file read, or a 500 when the file cannot be read. */
+  #withFile(reply: MockReply): MockReply {
+    if (reply.file === undefined) return reply
+    try {
+      return { ...reply, body: readFileSync(reply.file) }
+    } catch (error) {
+      this.#fail((error as Error).message.replace(/^harnessed: /, ''))
+      return buildReply(null, undefined, { status: 500 })
+    }
+  }
+
+  #resultOf(reply: MockReply): DispatchResult | Promise<DispatchResult> {
+    if (reply.passthrough === true) return { kind: 'passthrough' }
+    if (reply.fault === 'hang') return this.#hang()
+    if (reply.fault !== undefined) return { kind: 'error', fault: reply.fault }
+    return { kind: 'reply', reply }
   }
 
   #unhandled(raw: RawRequest, method: string, url: URL): DispatchResult {
@@ -790,28 +831,15 @@ export class ApiMock<State = unknown> {
     return { kind: 'error', fault: 'network-error' }
   }
 
-  #call(
-    raw: RawRequest,
-    body: unknown,
-    handler: string | undefined,
-    params: Record<string, string>,
-    status: number | undefined,
-    at: number,
-  ): RecordedCall {
-    const url = new URL(raw.url)
-    const query: Record<string, string> = {}
-    url.searchParams.forEach((value, key) => {
-      query[key] = value
-    })
-    const headers: Record<string, string> = {}
-    for (const [key, value] of Object.entries(raw.headers)) headers[key.toLowerCase()] = value
+  #call({ raw, method, url, at }: Exchange, outcome: Outcome): RecordedCall {
+    const { body, params = {}, handler, status } = outcome
     return {
-      method: raw.method.toUpperCase(),
+      method,
       url: url.href,
-      headers,
+      headers: lowerHeaders(raw.headers),
       body,
       params,
-      query,
+      query: queryRecord(url),
       handler,
       status,
       at,

@@ -38,38 +38,28 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
 }
 
+/**
+ * `/**` at the end, `**`, `*`, `:id`, OpenAPI's `{id}` (so a path copied from a
+ * spec works as written), or one other character.
+ */
+const PATH_TOKEN = /\/\*\*$|\*\*?|:([A-Za-z_][A-Za-z0-9_]*)|\{([A-Za-z_][A-Za-z0-9_]*)\}|[^]/g
+
+const PATH_WILDCARDS = new Map([
+  // `/**` at the end also matches the bare prefix: `/api/**` covers `/api`.
+  ['/**', '(?:/.*)?'],
+  ['**', '.*'],
+  ['*', '[^/]*'],
+])
+
 /** Compiles a path pattern (no origin) into a RegExp over `URL.pathname`. */
 function compilePath(path: string): { regexp: RegExp; names: string[] } {
   const names: string[] = []
-  let source = ''
-  for (let i = 0; i < path.length;) {
-    if (path.startsWith('**', i)) {
-      // `/**` at the end also matches the bare prefix: `/api/**` covers `/api`.
-      if (path.slice(i + 2) === '' && source.endsWith('/')) {
-        source = source.slice(0, -1) + '(?:/.*)?'
-      } else {
-        source += '.*'
-      }
-      i += 2
-    } else if (path[i] === '*') {
-      source += '[^/]*'
-      i += 1
-    } else if (path[i] === ':' && /[A-Za-z_]/.test(path[i + 1] ?? '')) {
-      const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(path.slice(i + 1))![0]
-      names.push(name)
-      source += '([^/]+?)'
-      i += 1 + name.length
-    } else if (path[i] === '{' && /^\{[A-Za-z_][A-Za-z0-9_]*\}/.test(path.slice(i))) {
-      // OpenAPI's `{id}`, so a path copied from a spec works as written.
-      const name = /^\{([A-Za-z_][A-Za-z0-9_]*)\}/.exec(path.slice(i))![1]!
-      names.push(name)
-      source += '([^/]+?)'
-      i += name.length + 2
-    } else {
-      source += escapeRegExp(path[i]!)
-      i += 1
-    }
-  }
+  const source = path.replace(PATH_TOKEN, (token: string, colon?: string, braces?: string) => {
+    const name = colon ?? braces
+    if (name === undefined) return PATH_WILDCARDS.get(token) ?? escapeRegExp(token)
+    names.push(name)
+    return '([^/]+?)'
+  })
   // A trailing slash is not significant: `/users` and `/users/` are one resource.
   return { regexp: new RegExp(`^${source.replace(/\/$/, '')}/?$`), names }
 }
@@ -85,47 +75,63 @@ function decoded(segment: string): string {
 
 const ABSOLUTE = /^[a-z][a-z0-9+.-]*:\/\//i
 
+function compileRegExp(pattern: RegExp): CompiledPattern {
+  return {
+    source: String(pattern),
+    match: url => {
+      pattern.lastIndex = 0
+      const result = pattern.exec(url.href)
+      return result === null ? null : { ...(result.groups ?? {}) }
+    },
+  }
+}
+
+/** A string pattern in its parts. With no `origin`, it matches on any. */
+interface Located {
+  origin: RegExp | null
+  path: string
+  source: string
+}
+
+/** `https://*.example.com/users`: `*` matches in one label of the host, `**` in any number. */
+function locateAbsolute(pattern: string, url: string): Located {
+  const at = url.indexOf('/', url.indexOf('//') + 2)
+  const host = at === -1 ? url : url.slice(0, at)
+  const source = host
+    .split('**')
+    .map(part => part.split('*').map(escapeRegExp).join('[^./]*'))
+    .join('.*')
+  return {
+    origin: new RegExp(`^${source}$`, 'i'),
+    path: at === -1 ? '/' : url.slice(at),
+    source: pattern,
+  }
+}
+
+function locate(pattern: string, baseUrl: string | undefined): Located {
+  const path = pattern.split('?')[0]!.split('#')[0]!
+  if (ABSOLUTE.test(path)) return locateAbsolute(pattern, path)
+  const rooted = path.startsWith('/') ? path : `/${path}`
+  if (baseUrl === undefined) {
+    return { origin: null, path: path.startsWith('*') ? path : rooted, source: pattern }
+  }
+  const base = new URL(baseUrl)
+  const full = base.pathname.replace(/\/$/, '') + rooted
+  return {
+    origin: new RegExp(`^${escapeRegExp(base.origin)}$`, 'i'),
+    path: full,
+    source: `${base.origin}${full}`,
+  }
+}
+
 /**
  * Turns a pattern into a matcher. A relative pattern matches on any origin,
  * unless a `baseUrl` is given, which pins it to that origin and prefixes its
  * path.
  */
 export function compilePattern(pattern: UrlPattern, baseUrl?: string): CompiledPattern {
-  if (pattern instanceof RegExp) {
-    return {
-      source: String(pattern),
-      match: url => {
-        pattern.lastIndex = 0
-        const result = pattern.exec(url.href)
-        return result === null ? null : { ...(result.groups ?? {}) }
-      },
-    }
-  }
-
-  let origin: RegExp | null = null
-  let path = pattern.split('?')[0]!.split('#')[0]!
-  let source = pattern
-
-  if (ABSOLUTE.test(path)) {
-    const at = path.indexOf('/', path.indexOf('//') + 2)
-    const host = at === -1 ? path : path.slice(0, at)
-    path = at === -1 ? '/' : path.slice(at)
-    origin = new RegExp(
-      `^${host
-        .split('**')
-        .map(part => part.split('*').map(escapeRegExp).join('[^./]*'))
-        .join('.*')}$`,
-      'i',
-    )
-  } else if (baseUrl !== undefined) {
-    const base = new URL(baseUrl)
-    origin = new RegExp(`^${escapeRegExp(base.origin)}$`, 'i')
-    path = base.pathname.replace(/\/$/, '') + (path.startsWith('/') ? path : `/${path}`)
-    source = `${base.origin}${path}`
-  } else if (!path.startsWith('/') && !path.startsWith('*')) {
-    path = `/${path}`
-  }
-
+  if (pattern instanceof RegExp) return compileRegExp(pattern)
+  const { origin, path, source } = locate(pattern, baseUrl)
   const { regexp, names } = compilePath(path)
   return {
     source,

@@ -114,11 +114,8 @@ function serverBase(doc: OpenApiDocument): string {
   return path.replace(/\/$/, '')
 }
 
-/**
- * A validator for `mock(env, { validators: [openApi(doc)] })` — or pass the
- * document as `openapi` and this is built for you.
- */
-export function openApi(doc: OpenApiDocument, options?: OpenApiOptions): ExchangeValidator {
+/** Every operation of the document, literal paths before templated ones. */
+function operationsOf(doc: OpenApiDocument): Operation[] {
   const base = serverBase(doc)
   const operations: Operation[] = []
   for (const [path, item] of Object.entries(doc.paths)) {
@@ -136,9 +133,17 @@ export function openApi(doc: OpenApiDocument, options?: OpenApiOptions): Exchang
       })
     }
   }
-  // Literal segments before templated ones, so `/users/me` wins over `/users/{id}`.
-  operations.sort((a, b) => (a.path.match(/\{/g)?.length ?? 0) - (b.path.match(/\{/g)?.length ?? 0))
+  // So `/users/me` wins over `/users/{id}`.
+  const params = ({ path }: Operation): number => path.match(/\{/g)?.length ?? 0
+  return operations.sort((a, b) => params(a) - params(b))
+}
 
+/**
+ * A validator for `mock(env, { validators: [openApi(doc)] })` — or pass the
+ * document as `openapi` and this is built for you.
+ */
+export function openApi(doc: OpenApiDocument, options?: OpenApiOptions): ExchangeValidator {
+  const operations = operationsOf(doc)
   const mode = options?.validate ?? 'both'
   const strict = options?.strict ?? true
   const find = (request: MockRequest): Operation | undefined =>
@@ -196,14 +201,18 @@ function bodyProblems(doc: OpenApiDocument, op: Operation, request: MockRequest)
   )
 }
 
-function replyProblems(doc: OpenApiDocument, op: Operation, reply: MockReply): string[] {
+/** What the operation declares for a status: the status itself, its range, or the default. */
+function declaredResponse(op: Operation, status: string): ResponseObject | undefined {
   const responses = op.definition.responses ?? {}
+  return responses[status] ?? responses[`${status[0]}XX`] ?? responses['default']
+}
+
+function replyProblems(doc: OpenApiDocument, op: Operation, reply: MockReply): string[] {
   const status = String(reply.status)
-  const declared = responses[status] ?? responses[`${status[0]}XX`] ?? responses['default']
+  const declared = declaredResponse(op, status)
   if (declared === undefined) return [`${op.method} ${op.path}: status ${status} is not documented`]
   const schema = jsonSchemaOf(resolveRef(doc, declared).content)
-  if (schema === undefined) return []
-  if (!/json/i.test(reply.headers['content-type'] ?? '')) return []
+  if (schema === undefined || !/json/i.test(reply.headers['content-type'] ?? '')) return []
   let value: unknown
   try {
     value = JSON.parse(reply.body === null ? 'null' : bodyText(reply.body))
@@ -272,8 +281,8 @@ export function validateSchema(
   at: string,
 ): string[] {
   const schema = resolveRef(doc, input)
-  if (schema === true) return []
-  if (schema === false) return [` at ${at || '/'}: no value is allowed here`]
+  if (typeof schema === 'boolean')
+    return schema ? [] : [` at ${at || '/'}: no value is allowed here`]
   if (value === null && schema.nullable === true) return []
 
   // The recursion into a part or a child is made here and nowhere else, so a level of the
@@ -363,41 +372,52 @@ function patternOf(source: string): RegExp {
   }
 }
 
-function stringIssues(schema: SchemaObject, value: string, at: string): Step[] {
-  const here = issueAt(at)
-  const issues: string[] = []
-  if (schema.minLength !== undefined && value.length < schema.minLength) {
-    issues.push(here(`shorter than ${schema.minLength}`))
-  }
-  if (schema.maxLength !== undefined && value.length > schema.maxLength) {
-    issues.push(here(`longer than ${schema.maxLength}`))
-  }
-  if (schema.pattern !== undefined && !patternOf(schema.pattern).test(value)) {
-    issues.push(here(`does not match ${schema.pattern}`))
-  }
-  const format = schema.format === undefined ? undefined : FORMATS[schema.format]
-  if (format !== undefined && !format.test(value)) {
-    issues.push(here(`is not a valid ${schema.format}`))
-  }
-  return issues
+/** A keyword with a limit: whether the value breaks it, and what to say then. */
+type Rule<Limit> = [
+  limit: Limit | undefined,
+  breaks: (limit: Limit) => boolean,
+  message: (limit: Limit) => string,
+]
+
+/** The messages of the rules that are set and broken, in order. */
+function broken<Limit>(rules: readonly Rule<Limit>[], at: string): string[] {
+  return rules.flatMap(([limit, breaks, message]) =>
+    limit !== undefined && breaks(limit) ? [issueAt(at)(message(limit))] : [],
+  )
 }
 
+function stringIssues(schema: SchemaObject, value: string, at: string): Step[] {
+  const lengths: Rule<number>[] = [
+    [schema.minLength, limit => value.length < limit, limit => `shorter than ${limit}`],
+    [schema.maxLength, limit => value.length > limit, limit => `longer than ${limit}`],
+  ]
+  const texts: Rule<string>[] = [
+    [
+      schema.pattern,
+      pattern => !patternOf(pattern).test(value),
+      pattern => `does not match ${pattern}`,
+    ],
+    [
+      schema.format,
+      format => FORMATS[format]?.test(value) === false,
+      format => `is not a valid ${format}`,
+    ],
+  ]
+  return [...broken(lengths, at), ...broken(texts, at)]
+}
+
+/** The boolean form of the exclusive limits, from OpenAPI 3.0, is not read. */
+const numeric = (limit: number | boolean | undefined): number | undefined =>
+  typeof limit === 'number' ? limit : undefined
+
 function numberIssues(schema: SchemaObject, value: number, at: string): Step[] {
-  const here = issueAt(at)
-  const issues: string[] = []
-  if (schema.minimum !== undefined && value < schema.minimum) {
-    issues.push(here(`below minimum ${schema.minimum}`))
-  }
-  if (schema.maximum !== undefined && value > schema.maximum) {
-    issues.push(here(`above maximum ${schema.maximum}`))
-  }
-  if (typeof schema.exclusiveMinimum === 'number' && value <= schema.exclusiveMinimum) {
-    issues.push(here(`not above ${schema.exclusiveMinimum}`))
-  }
-  if (typeof schema.exclusiveMaximum === 'number' && value >= schema.exclusiveMaximum) {
-    issues.push(here(`not below ${schema.exclusiveMaximum}`))
-  }
-  return issues
+  const rules: Rule<number>[] = [
+    [schema.minimum, limit => value < limit, limit => `below minimum ${limit}`],
+    [schema.maximum, limit => value > limit, limit => `above maximum ${limit}`],
+    [numeric(schema.exclusiveMinimum), limit => value <= limit, limit => `not above ${limit}`],
+    [numeric(schema.exclusiveMaximum), limit => value >= limit, limit => `not below ${limit}`],
+  ]
+  return broken(rules, at)
 }
 
 function arraySteps(schema: SchemaObject, value: unknown[], at: string): Step[] {
@@ -419,24 +439,21 @@ function arraySteps(schema: SchemaObject, value: unknown[], at: string): Step[] 
 }
 
 function objectSteps(schema: SchemaObject, record: Record<string, unknown>, at: string): Step[] {
-  const here = issueAt(at)
-  const issues: Step[] = []
-  for (const key of schema.required ?? []) {
-    if (!Object.hasOwn(record, key)) issues.push(here(`missing required property "${key}"`))
-  }
+  const missing = (schema.required ?? []).filter(key => !Object.hasOwn(record, key))
+  return [
+    ...missing.map(key => issueAt(at)(`missing required property "${key}"`)),
+    ...Object.entries(record).flatMap(([key, value]) => propertySteps(schema, key, value, at)),
+  ]
+}
+
+/** One property against its own schema, else against `additionalProperties`. */
+function propertySteps(schema: SchemaObject, key: string, value: unknown, at: string): Step[] {
   const properties = schema.properties ?? {}
   const additional = schema.additionalProperties
-  for (const [key, item] of Object.entries(record)) {
-    const declared = Object.hasOwn(properties, key) ? properties[key] : undefined
-    if (declared !== undefined) {
-      issues.push({ schema: declared, value: item, at: `${at}/${key}` })
-    } else if (additional === false) {
-      issues.push(here(`unexpected property "${key}"`))
-    } else if (typeof additional === 'object') {
-      issues.push({ schema: additional, value: item, at: `${at}/${key}` })
-    }
-  }
-  return issues
+  const declared = Object.hasOwn(properties, key) ? properties[key] : undefined
+  if (declared !== undefined) return [{ schema: declared, value, at: `${at}/${key}` }]
+  if (additional === false) return [issueAt(at)(`unexpected property "${key}"`)]
+  return typeof additional === 'object' ? [{ schema: additional, value, at: `${at}/${key}` }] : []
 }
 
 function deepEqual(a: unknown, b: unknown): boolean {

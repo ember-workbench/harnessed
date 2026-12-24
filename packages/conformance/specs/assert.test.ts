@@ -29,6 +29,12 @@ describe('conformance assert', () => {
     nodeAssert.throws(() => assert.deepEqual({ a: '1' }, { a: 1 }))
   })
 
+  it('deepEqual tells arrays of different lengths apart, holes included', () => {
+    nodeAssert.throws(() => assert.deepEqual(new Array(2), []), /deep-equal/)
+    nodeAssert.throws(() => assert.deepEqual([], new Array(2)), /deep-equal/)
+    assert.deepEqual(new Array(2), new Array(2))
+  })
+
   it('deepEqual refuses objects a key walk cannot compare, rather than passing them', () => {
     nodeAssert.throws(() => assert.deepEqual(new Date(0), new Date(1)), /unsupported type Date/)
     nodeAssert.throws(() => assert.deepEqual(new Set([1]), new Set([2])), /unsupported type Set/)

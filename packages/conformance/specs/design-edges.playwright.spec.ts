@@ -79,22 +79,29 @@ test('a masked region that a query maps is left out of the text around it', asyn
   ])
 })
 
-test('a masked region in a frame does not break the text of a region outside it', async ({
+test('a masked region in a frame of another site does not stop the comparison', async ({
   page,
 }) => {
-  const host = await show(page, `<div data-region="line">Due</div><iframe srcdoc="<i>x</i>">`)
-  const inFrame = createQuery(pw(page), [frame(testId('frame'))], role('button'))
-  await page.locator('iframe').evaluate((element: HTMLIFrameElement) => {
-    element.dataset.testid = 'frame'
-    element.srcdoc = '<button>1 May</button>'
-  })
-  await inFrame.waitFor('visible')
+  await page.route('http://pay.test/', route =>
+    route.fulfill({ contentType: 'text/html', body: '<button>1 May</button>' }),
+  )
+  const host = await show(
+    page,
+    `${region('line', 'Due')}<iframe data-testid="frame" src="http://pay.test/"></iframe>`,
+  )
+  const date = createQuery(pw(page), [frame(testId('frame'))], role('button'))
+  await date.waitFor('visible')
   const result = await compareDesign(
     host,
     design(`<main data-design-root>${region('line', 'Due')}</main>`),
-    { mask: ['date'], regions: { date: inFrame }, threshold: 1 },
+    { mask: ['date'], regions: { date }, threshold: 1 },
   )
   expect(result.regions.map(r => [r.name, r.problems])).toEqual([['line', []]])
+})
+
+test('a name that two elements have is one region', async ({ page }) => {
+  const twice = region('a') + region('a')
+  expect((await compare(page, twice, twice)).regions.map(r => r.name)).toEqual(['a'])
 })
 
 test('a folder on a Windows drive is a path, not a URL', () => {
@@ -203,7 +210,7 @@ test('the design root is the option, else the marked element, else the body', as
 
 test('a host that is not visible has no answer, and the design page closes', async ({ page }) => {
   const host = await show(page, region('a'))
-  await page.locator('main').evaluate(element => {
+  await page.locator('main').evaluate((element: HTMLElement) => {
     element.hidden = true
   })
   await expect(compareDesign(host, design(region('a')))).rejects.toThrow(

@@ -9,7 +9,7 @@ import {
 import type * as Core from '@harnessed-ts/core'
 import { afterEach, describe, expect, it } from 'vitest'
 import '../src/register'
-import { AssertionError } from '../src/index'
+import { AssertionError, valueAssertions } from '../src/index'
 import type { TargetAssertion } from '../src/index'
 import { dom } from '@harnessed-ts/dom'
 import userEvent from '@testing-library/user-event'
@@ -68,6 +68,15 @@ describe('value assertions on a harness method', () => {
     expect(await failure(() => form.tags.should.include('owner'))).toBe(
       'expected FormHarness.tags() to include "owner", but it was ["admin","editor"]',
     )
+  })
+
+  it('include does not take a property that is absent as undefined', async () => {
+    const form = show(FULL_FORM)
+    const { include } = valueAssertions
+    const flags = { deep: false }
+    expect(include?.({ age: undefined }, [{ age: undefined }], flags).pass).toBe(true)
+    expect(include?.({}, [{ age: undefined }], flags).pass).toBe(false)
+    await form.profile.should.not.include({ name: 'Ada', age: undefined } as never)
   })
 
   it('above, below and length', async () => {

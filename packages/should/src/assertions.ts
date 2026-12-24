@@ -14,8 +14,8 @@ function includes(haystack: unknown, needle: unknown, deep: boolean): boolean {
     needle !== null
   ) {
     // An object includes another when it has every one of its properties.
-    return Object.entries(needle).every(([key, value]) =>
-      same((haystack as Record<string, unknown>)[key], value),
+    return Object.entries(needle).every(
+      ([key, value]) => key in haystack && same((haystack as Record<string, unknown>)[key], value),
     )
   }
   return false

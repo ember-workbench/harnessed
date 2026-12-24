@@ -23,6 +23,12 @@ describe('show', () => {
   })
 })
 
+describe('show of a date that is not valid', () => {
+  it('prints it and does not throw', () => {
+    expect(show(new Date(NaN))).toBe('Invalid Date')
+  })
+})
+
 describe('deepEqual', () => {
   it('compares primitives and rejects mixed kinds', () => {
     expect(deepEqual(1, 1)).toBe(true)
@@ -38,6 +44,28 @@ describe('deepEqual', () => {
     expect(deepEqual(new Date(1), new Date(2))).toBe(false)
     expect(deepEqual(/a/g, /a/g)).toBe(true)
     expect(deepEqual(/a/g, /a/i)).toBe(false)
+  })
+
+  it('compares an error, a URL and its parameters by their text', () => {
+    expect(deepEqual(new Error('a'), new Error('a'))).toBe(true)
+    expect(deepEqual(new Error('a'), new Error('b'))).toBe(false)
+    const coded = (code: string) => Object.assign(new Error('a'), { code })
+    expect(deepEqual(coded('x'), coded('x'))).toBe(true)
+    expect(deepEqual(coded('x'), coded('y'))).toBe(false)
+    expect(deepEqual(new URL('http://a.test/'), new URL('http://a.test/'))).toBe(true)
+    expect(deepEqual(new URL('http://a.test/'), new URL('http://b.test/'))).toBe(false)
+    expect(deepEqual(new URLSearchParams('q=1'), new URLSearchParams('q=2'))).toBe(false)
+  })
+
+  it('takes two dates that are not valid as equal', () => {
+    expect(deepEqual(new Date(NaN), new Date(NaN))).toBe(true)
+    expect(deepEqual(new Date(NaN), new Date(0))).toBe(false)
+  })
+
+  it('pairs each member of a Set one time', () => {
+    const twice = new Set([{ n: 1 }, { n: 1 }])
+    expect(deepEqual(twice, new Set([{ n: 1 }, { n: 2 }]))).toBe(false)
+    expect(deepEqual(twice, new Set([{ n: 1 }, { n: 1 }]))).toBe(true)
   })
 
   it('compares Map and Set by content', () => {

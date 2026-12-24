@@ -98,10 +98,14 @@ export function stepLabel(
   name: string = method.name,
 ): string {
   const params = parameterNames(method)
+  const plain = plainNames(method)
   const last = params.at(-1) ?? ''
   const rest = last.startsWith('...') ? last : ''
+  // The source can deceive each of the two readings, so one that finds a secret is sufficient.
   const shown = args.map((arg, index) =>
-    isSecret(params[index] ?? rest) ? JSON.stringify(REDACTED) : formatArg(arg),
+    isSecret(params[index] ?? rest) || isSecret(plain[index] ?? '')
+      ? JSON.stringify(REDACTED)
+      : formatArg(arg),
   )
   return `${className}.${name}(${shown.join(', ')})`
 }
@@ -134,10 +138,17 @@ function toJson(arg: unknown): string {
 
 const COMMENT = /\/\*.*?\*\/|\/\/[^\n]*/gs
 // A regular expression after `=`, a bracket or an operator. Its text can have a quote or a bracket.
-const REGEX = /(?<=[=(,:?[{!&|>]\s*)\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n])+\//
+const REGEX = /(?<=[=(,:?[{!&|>]\s*)\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\//
 // A comment, a string, a bracket or a comma: what can separate or hide a parameter.
 const PUNCTUATION = /\/\*.*?\*\/|\/\/[^\n]*|(["'`])(?:\\.|(?!\1)[^\\])*\1|[()[\]{},]/
 const TOKEN = new RegExp(`${REGEX.source}|${PUNCTUATION.source}`, 'gs')
+
+/** The names between the first two parentheses, with no knowledge of default values. */
+function plainNames(method: (...args: never[]) => unknown): string[] {
+  const list = /\(([^)]*)\)/.exec(Function.prototype.toString.call(method))?.[1] ?? ''
+  if (/[{[]/.test(list)) return []
+  return list.split(',').map(param => param.replace(/[=:].*$/s, '').trim())
+}
 
 /** Parameter names from the source. A destructured parameter has an empty name. */
 function parameterNames(method: (...args: never[]) => unknown): string[] {

@@ -147,6 +147,9 @@ describe('withSteps', () => {
   })
 })
 
+const fromSource = (source: string) =>
+  new Function(`return ${source}`)() as (...args: never[]) => unknown
+
 describe('stepLabel', () => {
   it('redacts a positional argument whose parameter name looks secret', () => {
     expect(
@@ -222,10 +225,30 @@ describe('stepLabel', () => {
     ['a quote', async (label = /O'Brien/, password: string) => [label, password, "it's"]],
     ['two slashes', async (label = /https?:\/\//, password: string) => [label, password]],
     ['a class', async (label = /[/(]/, password: string) => [label, password]],
+    [
+      'an operator before it',
+      async (label = 'x' + /\(/.source, password: string) => [label, password],
+    ],
   ])('masks a secret after a regular expression with %s', (_name, method) => {
     expect(stepLabel('FormHarness', method, ['ada', 'hunter2'], 'signIn')).toBe(
       'FormHarness.signIn("ada", "•••")',
     )
+  })
+
+  it('masks a secret after a comment and a regular expression', () => {
+    // The build of this test removes a comment, so the method comes from its source.
+    const method = fromSource('async (label = /* c */ /\\(/, password) => [label, password]')
+    expect(stepLabel('FormHarness', method, ['ada', 'hunter2'], 'signIn')).toBe(
+      'FormHarness.signIn("ada", "•••")',
+    )
+  })
+
+  it('reads a default value with many character classes in a short time', () => {
+    const text = `\`\${"\`"}(/${'[a]'.repeat(40)}\``
+    const method = fromSource(`async (label = ${text}, password) => [label, password]`)
+    const start = performance.now()
+    stepLabel('FormHarness', method, ['ada', 'hunter2'], 'signIn')
+    expect(performance.now() - start).toBeLessThan(1000)
   })
 
   it('redacts each argument of a rest parameter whose name looks secret', () => {

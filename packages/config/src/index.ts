@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { HarnessedConfig } from '@harnessed-ts/core'
 import { createJiti } from 'jiti'
 
@@ -32,6 +32,8 @@ export function findConfig(root: string = process.cwd()): string | undefined {
  * within a run.
  */
 export function loadConfig(root: string = process.cwd()): HarnessedConfig | undefined {
+  // An absolute path: jiti refuses a relative one, and the key must not change with `cwd`.
+  root = resolve(root)
   if (cache.has(root)) return cache.get(root)
 
   const file = findConfig(root)
@@ -90,7 +92,7 @@ function isRepoRoot(dir: string): boolean {
  * `package.json` is the root. With neither, there is no project, and no config.
  */
 export function loadConfigFor(filename: string): HarnessedConfig | undefined {
-  const dirs = ancestors(dirname(filename))
+  const dirs = ancestors(dirname(resolve(filename)))
   const root = dirs.find(isRepoRoot) ?? dirs.find(hasManifest)
   if (root === undefined) return undefined
   for (const dir of dirs.slice(0, dirs.indexOf(root) + 1)) {

@@ -10,7 +10,10 @@ import requireHost from '../src/rules/require-host'
 const CONFIGURED = join(import.meta.dirname, 'fixtures/configured')
 
 describe('harnessed.config.ts', () => {
+  const cwd = process.cwd()
+
   beforeEach(clearConfigCache)
+  afterEach(() => process.chdir(cwd))
 
   it('is loaded from disk, TypeScript and all', () => {
     expect(loadConfig(CONFIGURED)?.layout?.harnesses).toBe('lib/harnesses')
@@ -23,6 +26,19 @@ describe('harnessed.config.ts', () => {
   it('is found by walking up from the file being checked', () => {
     const deep = join(CONFIGURED, 'lib/harnesses/nested/Form.harness.ts')
     expect(loadConfigFor(deep)?.layout?.harnesses).toBe('lib/harnesses')
+  })
+
+  it('is loaded from a relative root', () => {
+    process.chdir(CONFIGURED)
+    expect(loadConfig('.')?.layout?.harnesses).toBe('lib/harnesses')
+  })
+
+  it('is found for a relative filename, such as the <input> of ESLint', () => {
+    process.chdir(CONFIGURED)
+    expect(loadConfigFor('<input>')?.layout?.harnesses).toBe('lib/harnesses')
+    process.chdir(import.meta.dirname)
+    const relative = 'fixtures/configured/lib/Form.harness.ts'
+    expect(loadConfigFor(relative)?.layout?.harnesses).toBe('lib/harnesses')
   })
 })
 

@@ -3,6 +3,7 @@ import type { Dispatcher, InstalledTransport, RawRequest } from '@harnessed-ts/m
 import { RequestHook, RequestMock } from 'testcafe'
 import { TESTCAFE_DRIVER } from './driver-id'
 import type { TestCafeEnv } from './env'
+import { mockHeaders } from './mock-headers'
 
 /**
  * The parts of hammerhead's request event this transport reads and writes.
@@ -31,7 +32,7 @@ interface ResponseMockClass {
   from(init: {
     body: Buffer | string
     statusCode: number
-    headers: Record<string, string>
+    headers: Record<string, string | string[]>
   }): unknown
 }
 
@@ -50,14 +51,22 @@ function responseMockClass(): ResponseMockClass {
 /** A port nothing listens on: sending a request there is how a network failure is staged. */
 const UNREACHABLE = { hostname: '127.0.0.1', port: 9 }
 
+/** Whether TestCafe drives this browser itself (Chrome and Edge) or proxies its pages. */
+function isNative(t: TestController): boolean {
+  const { testRun } = t as unknown as { testRun?: { isNativeAutomation?: boolean } }
+  return testRun?.isNativeAutomation === true
+}
+
 class MockHook extends RequestHook {
   readonly #dispatcher: Dispatcher
+  readonly #native: boolean
   readonly #ResponseMock = responseMockClass()
   disposed = false
 
-  constructor(dispatcher: Dispatcher) {
+  constructor(dispatcher: Dispatcher, native: boolean) {
     super(undefined, {})
     this.#dispatcher = dispatcher
+    this.#native = native
   }
 
   override async onRequest(event: object): Promise<void> {
@@ -88,7 +97,7 @@ class MockHook extends RequestHook {
       this.#ResponseMock.from({
         body: reply.body === null ? '' : Buffer.from(reply.body),
         statusCode: reply.status,
-        headers: reply.headers,
+        headers: mockHeaders(reply.headers, this.#native),
       }),
     )
   }
@@ -97,7 +106,7 @@ class MockHook extends RequestHook {
 }
 
 async function install(t: TestController, dispatcher: Dispatcher): Promise<InstalledTransport> {
-  const hook = new MockHook(dispatcher)
+  const hook = new MockHook(dispatcher, isNative(t))
   await t.addRequestHooks(hook)
   return {
     async dispose() {

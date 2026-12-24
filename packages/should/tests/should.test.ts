@@ -70,6 +70,28 @@ describe('value assertions on a harness method', () => {
     )
   })
 
+  it('include looks in strings, arrays, sets and objects only', () => {
+    const passes = (actual: unknown, member: unknown, deep = false) =>
+      valueAssertions.include?.(actual, [member], { deep }).pass
+    expect(passes('abc', 'b')).toBe(true)
+    expect(passes('a1', 1)).toBe(false)
+    expect(passes([1, 2], 2)).toBe(true)
+    expect(passes([{ n: 1 }], { n: 1 })).toBe(false)
+    expect(passes([{ n: 1 }], { n: 1 }, true)).toBe(true)
+    // A hole is not a member.
+    expect(passes(new Array(1), undefined)).toBe(false)
+    expect(passes(new Set(['a']), 'a')).toBe(true)
+    expect(passes(new Set([{ n: 1 }]), { n: 1 }, true)).toBe(true)
+    expect(passes(new Set(['a']), 'b')).toBe(false)
+    expect(passes({ a: { n: 1 }, b: 2 }, { a: { n: 1 } })).toBe(false)
+    expect(passes({ a: { n: 1 }, b: 2 }, { a: { n: 1 } }, true)).toBe(true)
+    expect(passes({ a: 1 }, 'a')).toBe(false)
+    expect(passes({ a: 1 }, 5)).toBe(false)
+    expect(passes({ a: 1 }, null)).toBe(false)
+    expect(passes(null, {})).toBe(false)
+    expect(passes(5, {})).toBe(false)
+  })
+
   it('include does not take a property that is absent as undefined', async () => {
     const form = show(FULL_FORM)
     const { include } = valueAssertions

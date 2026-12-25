@@ -114,8 +114,8 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     const option = lookUp(BOOLEAN_FLAGS, arg)
     if (option !== undefined) {
       options[option] = true
-    } else if (typeof arg === 'string' && arg.startsWith('-')) {
-      // Not a positional: a mistyped --dry-run must not write.
+    } else if (typeof arg === 'string' && arg.startsWith('-') && arg !== '--') {
+      // Not a positional: a mistyped --dry-run must not write. `pnpm run` gives a `--`.
       throw new Error(`harnessed: unknown option "${arg}" (see --help)`)
     } else {
       positional.push(arg)

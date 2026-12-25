@@ -112,6 +112,14 @@ Layout used (from harnessed.config.ts, with detection filling any gaps):${LAYOUT
     expect(code).toBe(1)
   })
 
+  it('makes a dry run for the arguments that pnpm gives to a script', async () => {
+    const root = repo({ 'package.json': pkg({}) })
+    const { out, err, code } = await run(root, 'install', '--', '--dry-run')
+    expect(out).toContain('Would install (dry run):')
+    expect([err, code]).toEqual(['', undefined])
+    expect(existsSync(join(root, '.claude'))).toBe(false)
+  })
+
   it('writes nothing for an option that it does not know', async () => {
     const root = repo({ 'package.json': pkg({}) })
     const { err, code } = await run(root, 'install', '--dryrun')

@@ -9,6 +9,8 @@ const MOCK_PRIORITY = 1
 /** At the default, so a handler registered by the test can still answer what we pass on. */
 const PASS_PRIORITY = 0
 const POST_GLOBAL = '__harnessedWsPost'
+/** How long the end of a recording waits for the bodies that are still being read. */
+const BODY_LIMIT_MS = 1000
 
 function kindOf(resourceType: string): RawRequest['kind'] {
   if (resourceType === 'fetch') return 'fetch'
@@ -23,6 +25,19 @@ async function quietly(work: () => Promise<unknown>): Promise<void> {
   } catch (error) {
     // The page closed, or another handler resolved the request first.
     if (!/closed|Target|already handled|Session/i.test(String(error))) throw error
+  }
+}
+
+/** Waits for the bodies, up to the limit: an event stream or a long poll can stay open. */
+async function bodiesRead(reading: Iterable<Promise<void>>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const limit = new Promise<void>(resolve => {
+    timer = setTimeout(resolve, BODY_LIMIT_MS)
+  })
+  try {
+    await Promise.race([Promise.all(reading), limit])
+  } finally {
+    clearTimeout(timer)
   }
 }
 
@@ -151,7 +166,7 @@ async function install(page: Page, dispatcher: Dispatcher): Promise<InstalledTra
     async stopRecording() {
       recording = false
       // A response that the page has already seen belongs in the recording.
-      await Promise.all(reading)
+      await bodiesRead(reading)
     },
     webSocketsChanged: enableSockets,
   }

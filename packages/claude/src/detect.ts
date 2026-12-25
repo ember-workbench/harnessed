@@ -296,6 +296,9 @@ const isStringArray = (value: unknown): value is string[] =>
 
 const unquoted = (item: string): string => item.trim().replace(/^(['"])(.*)\1$/, '$2')
 
+// Up to the first `]` that is not in quotes: a comment, or an item, can have one too.
+const ONE_LINE_LIST = /^packages\s*:\s*\[((?:'[^'\n]*'|"[^"\n]*"|[^\]'"#\n])*)\]/m
+
 /** The `packages:` list of a pnpm-workspace.yaml: just enough YAML for that one key. */
 function pnpmWorkspaceGlobs(root: string): string[] | undefined {
   let text: string
@@ -304,7 +307,7 @@ function pnpmWorkspaceGlobs(root: string): string[] | undefined {
   } catch {
     return undefined
   }
-  const inline = /^packages\s*:\s*\[(.*)\]/m.exec(text)?.[1]
+  const inline = ONE_LINE_LIST.exec(text)?.[1]
   if (inline !== undefined) return inline.split(',').map(unquoted).filter(Boolean)
   return packageItems(text)
 }

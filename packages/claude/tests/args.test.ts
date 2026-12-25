@@ -76,6 +76,19 @@ describe('the CLI arguments', () => {
     expect(parseArgs(['--help']).help).toBe(true)
   })
 
+  it('refuses an option that it does not know, and one with its value after "="', () => {
+    expect(() => parseArgs(['install', '--dryrun'])).toThrow(/unknown option "--dryrun"/)
+    expect(() => parseArgs(['install', '--pages=src'])).toThrow(/unknown option "--pages=src"/)
+    expect(() => parseArgs(['-x'])).toThrow(/unknown option "-x"/)
+  })
+
+  it('reads the options after "--", which `pnpm run <script> -- --dry-run` gives', () => {
+    const { command, dryRun } = parseArgs(['install', '--', '--dry-run'])
+    expect([command, dryRun]).toEqual(['install', true])
+    expect(() => parseArgs(['install', '--', '--dryrun'])).toThrow(/unknown option "--dryrun"/)
+    expect(parseArgs(['--', '--dry-run']).command).toBe('--')
+  })
+
   it('takes the next argument as a value, even when it looks like a flag', () => {
     const { layout, dryRun } = parseArgs(['--pages', '--dry-run'])
     expect(layout.pages).toBe('--dry-run')

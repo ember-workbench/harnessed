@@ -294,6 +294,11 @@ function dependencyNames(manifest: Record<string, unknown> | undefined): string[
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every(item => typeof item === 'string')
 
+const unquoted = (item: string): string => item.trim().replace(/^(['"])(.*)\1$/, '$2')
+
+// Up to the first `]` that is not in quotes: a comment, or an item, can have one too.
+const ONE_LINE_LIST = /^packages\s*:\s*\[((?:'[^'\n]*'|"[^"\n]*"|[^\]'"#\n])*)\]/m
+
 /** The `packages:` list of a pnpm-workspace.yaml: just enough YAML for that one key. */
 function pnpmWorkspaceGlobs(root: string): string[] | undefined {
   let text: string
@@ -302,6 +307,13 @@ function pnpmWorkspaceGlobs(root: string): string[] | undefined {
   } catch {
     return undefined
   }
+  const inline = ONE_LINE_LIST.exec(text)?.[1]
+  if (inline !== undefined) return inline.split(',').map(unquoted).filter(Boolean)
+  return packageItems(text)
+}
+
+/** The items under `packages:`, one to a line, up to the next top-level key. */
+function packageItems(text: string): string[] {
   const globs: string[] = []
   let inPackages = false
   for (const line of text.split(/\r?\n/)) {
@@ -317,7 +329,7 @@ function pnpmWorkspaceGlobs(root: string): string[] | undefined {
       if (/^\S/.test(line)) inPackages = false
       continue
     }
-    globs.push(item[1]!.replace(/\s+#.*$/, '').replace(/^(['"])(.*)\1$/, '$2'))
+    globs.push(unquoted(item[1]!.replace(/\s+#.*$/, '')))
   }
   return globs
 }

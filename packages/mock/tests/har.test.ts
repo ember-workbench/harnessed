@@ -214,3 +214,17 @@ describe('harHandlers', () => {
     expect(await bodyOf({ url: 'https://x/c.js' })).toBe('passthrough')
   })
 })
+
+describe('fromHar with a request that got no response', () => {
+  it('fails it, for the 0 of a browser and the -1 of Playwright', () => {
+    for (const status of [0, -1]) {
+      const response = { status, headers: [], content: {} }
+      const har = {
+        log: {
+          entries: [{ request: { method: 'GET', url: 'http://x/a', headers: [] }, response }],
+        },
+      } as unknown as Har
+      expect(harHandlers(har)[0]!.respond, String(status)).toMatchObject({ fault: 'network-error' })
+    }
+  })
+})

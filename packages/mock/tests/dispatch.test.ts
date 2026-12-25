@@ -74,6 +74,18 @@ describe('a pattern with the g flag', () => {
   })
 })
 
+describe('an expected value that is not a string or a pattern', () => {
+  it('is an error, and never matches a part of the text', async () => {
+    fresh()
+    const route = await api.get('/api/x').reply(text('ok'))
+    await bodyOf({ url: 'http://x/api/x?page=10' })
+    for (const page of [1, undefined, null]) {
+      const expected = { query: { page: page as never } }
+      await expect(mockMatchers.toHaveBeenRequestedWith(route, expected)).rejects.toThrow(TypeError)
+    }
+  })
+})
+
 describe('a request that is hard to read', () => {
   it('is answered when its variables parameter is not JSON', async () => {
     fresh()

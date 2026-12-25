@@ -95,8 +95,8 @@ function bodyOf({ text, encoding }: HarEntry['response']['content']): string | U
 }
 
 function recordedReply({ status, headers, content }: HarEntry['response']): MockReply {
-  // A browser records 0 for a request that got no response.
-  if (status === 0) return networkError()
+  // A browser records 0 for a request that got no response, and Playwright -1.
+  if (status <= 0) return networkError()
   return reply(bodyOf(content), content.mimeType || undefined, {
     status,
     headers: replayedHeaders(headers),

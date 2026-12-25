@@ -71,13 +71,25 @@ function searchFrames(from: Document, doc: Document): HTMLIFrameElement[] | unde
  * env's own document: the walk crosses only frames the scope entered.
  */
 function isVisibleByStyle(element: HTMLElement, home: Document): boolean {
-  // The computed `visibility` is inherited, and a descendant can turn it back on, so
-  // the one of the element itself is the answer.
-  if (styleOf(element).visibility === 'hidden' || isTakenOut(element)) return false
+  if (isHidden(element) || isTakenOut(element)) return false
   if (element.ownerDocument === home) return true
   // Carry on from the iframe: a hidden frame hides its content.
   const frame = framePath(home, element.ownerDocument).at(-1)
   return frame === undefined || isVisibleByStyle(frame, home)
+}
+
+/**
+ * Whether the computed `visibility` hides the element. It is inherited, and a descendant
+ * can turn it back on, so the one of the element itself is the answer. But jsdom and
+ * happy-dom give some keywords (`inherit`, `unset`, `revert`) as text: then ask the parent.
+ */
+function isHidden(element: HTMLElement): boolean {
+  for (let current: HTMLElement | null = element; current; current = current.parentElement) {
+    const { visibility } = styleOf(current)
+    if (visibility === 'hidden') return true
+    if (visibility === 'visible' || visibility === 'initial') return false
+  }
+  return false
 }
 
 /** Whether the element, or an ancestor in its document, takes it off the screen. */

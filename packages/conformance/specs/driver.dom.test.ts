@@ -2,7 +2,7 @@ import { configure, createQuery, frame, resetConfig, testId } from '@harnessed-t
 import type { Query, Selector } from '@harnessed-ts/core'
 import { dom } from '@harnessed-ts/dom'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 /** What the dom driver answers from computed style, and its own edges: no other driver has them. */
 function query(html: string, selector: Selector, scope: Selector[] = []): Query {
@@ -11,6 +11,7 @@ function query(html: string, selector: Selector, scope: Selector[] = []): Query 
 }
 
 afterEach(() => {
+  vi.restoreAllMocks()
   document.body.innerHTML = ''
   resetConfig()
 })
@@ -46,6 +47,37 @@ describe('dom driver: isVisible', () => {
     const inner = document.querySelector('iframe')?.contentDocument
     inner!.body.innerHTML = '<p data-testid="target" style="visibility: visible">x</p>'
     expect(await inFrame.isVisible()).toBe(visible)
+  })
+})
+
+describe('dom driver: isVisible, when the DOM gives a CSS keyword and not the inherited value', () => {
+  const nested = (style: string, parent: string) =>
+    `<div style="visibility: ${parent}"><div style="visibility: ${style}">` +
+    `<p data-testid="target" style="visibility: ${style}">x</p></div></div>`
+
+  // jsdom before 30 gives `inherit`, and jsdom 20 and happy-dom give `unset`.
+  // The jsdom of this repo gives the inherited value, so the test puts the text back.
+  it.each(['inherit', 'unset'])('asks the parent for "%s"', async keyword => {
+    const real = window.getComputedStyle.bind(window)
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(element => {
+      const style = real(element)
+      if ((element as HTMLElement).style.visibility !== keyword) return style
+      return { ...style, display: style.display, opacity: style.opacity, visibility: keyword }
+    })
+    expect(await query(nested(keyword, 'hidden'), target).isVisible()).toBe(false)
+    expect(await query(nested(keyword, 'visible'), target).isVisible()).toBe(true)
+  })
+
+  it.each(['revert', 'revert-layer', 'collapse'])('asks the parent for "%s"', async keyword => {
+    expect(await query(nested(keyword, 'hidden'), target).isVisible()).toBe(false)
+    expect(await query(nested(keyword, 'visible'), target).isVisible()).toBe(true)
+  })
+
+  it('stops at the first element that is visible', async () => {
+    const shown = `<div style="visibility: hidden">${nested('revert', 'visible')}</div>`
+    expect(await query(shown, target).isVisible()).toBe(true)
+    const initial = `<div style="visibility: hidden">${nested('revert', 'initial')}</div>`
+    expect(await query(initial, target).isVisible()).toBe(true)
   })
 })
 

@@ -23,44 +23,48 @@ function describeNode(node: FixtureNode | string | undefined): string {
     .join('')}>`
 }
 
+/** The first attribute, by name, that two elements do not share. */
+function attributeDifference(a: FixtureNode, e: FixtureNode, here: string): string | undefined {
+  const keys = [...new Set([...Object.keys(a.attrs), ...Object.keys(e.attrs)])].sort()
+  const key = keys.find(name => a.attrs[name] !== e.attrs[name])
+  if (key === undefined) return undefined
+  return (
+    `${here}: attribute "${key}" is ${JSON.stringify(a.attrs[key] ?? null)}, ` +
+    `expected ${JSON.stringify(e.attrs[key] ?? null)}`
+  )
+}
+
+function isNode(child: FixtureNode | string | undefined): child is FixtureNode {
+  return typeof child === 'object' && child !== null
+}
+
+function walk(a: FixtureNode, e: FixtureNode, path: string): string | undefined {
+  const here = `${path}${path === '' ? '' : ' > '}${e.tag}`
+  if (a.tag !== e.tag) return `${here}: rendered ${describeNode(a)}, expected ${describeNode(e)}`
+  const attribute = attributeDifference(a, e, here)
+  if (attribute !== undefined) return attribute
+  const length = Math.max(a.children.length, e.children.length)
+  for (let index = 0; index < length; index++) {
+    const actual = a.children[index]
+    const expected = e.children[index]
+    if (isNode(actual) && isNode(expected)) {
+      const found = walk(actual, expected, here)
+      if (found !== undefined) return found
+    } else if (actual !== expected) {
+      return (
+        `${here}, child ${index + 1}: rendered ${describeNode(actual)}, ` +
+        `expected ${describeNode(expected)}`
+      )
+    }
+  }
+  return undefined
+}
+
 /**
  * The first place two trees disagree, as a path from the stage and both sides —
  * a port's author needs "the second label has no `for`", not two pages of JSON.
  */
 export function firstDifference(actual: FixtureNode, expected: FixtureNode): string | undefined {
-  const walk = (a: FixtureNode, e: FixtureNode, path: string): string | undefined => {
-    const here = `${path}${path === '' ? '' : ' > '}${e.tag}`
-    if (a.tag !== e.tag) return `${here}: rendered ${describeNode(a)}, expected ${describeNode(e)}`
-    const keys = new Set([...Object.keys(a.attrs), ...Object.keys(e.attrs)])
-    for (const key of [...keys].sort()) {
-      if (a.attrs[key] !== e.attrs[key]) {
-        return (
-          `${here}: attribute "${key}" is ${JSON.stringify(a.attrs[key] ?? null)}, ` +
-          `expected ${JSON.stringify(e.attrs[key] ?? null)}`
-        )
-      }
-    }
-    const length = Math.max(a.children.length, e.children.length)
-    for (let index = 0; index < length; index++) {
-      const actualChild = a.children[index]
-      const expectedChild = e.children[index]
-      if (
-        typeof actualChild === 'object' &&
-        typeof expectedChild === 'object' &&
-        actualChild !== null &&
-        expectedChild !== null
-      ) {
-        const found = walk(actualChild, expectedChild, here)
-        if (found !== undefined) return found
-      } else if (actualChild !== expectedChild) {
-        return (
-          `${here}, child ${index + 1}: rendered ${describeNode(actualChild)}, ` +
-          `expected ${describeNode(expectedChild)}`
-        )
-      }
-    }
-    return undefined
-  }
   return walk(actual, expected, '')
 }
 

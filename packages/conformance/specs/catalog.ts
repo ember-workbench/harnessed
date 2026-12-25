@@ -460,7 +460,7 @@ export const specs: Spec[] = [
     name: 'attribute() returns null for an attribute that is not set',
     async run(ctx) {
       const grid = new CardGridHarness(await ctx.show('cards'))
-      assert.equal(await grid.chosenLabel(), null)
+      assert.equal(await grid.cardAt(0).title(), null)
     },
   },
   {

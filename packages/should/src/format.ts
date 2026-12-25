@@ -9,7 +9,8 @@ function showPlain(value: unknown): string | undefined {
 /** The text of an object that JSON does not print well, or undefined for any other value. */
 function showInstance(value: unknown): string | undefined {
   if (value instanceof RegExp) return String(value)
-  if (value instanceof Date) return value.toISOString()
+  if (value instanceof Date)
+    return Number.isNaN(value.getTime()) ? String(value) : value.toISOString()
   if (value instanceof Error) return `${value.name}: ${value.message}`
   return undefined
 }
@@ -35,8 +36,14 @@ function mapsEqual(a: Map<unknown, unknown>, b: Map<unknown, unknown>): boolean 
 }
 
 function setsEqual(a: Set<unknown>, b: Set<unknown>): boolean {
-  const other = [...b]
-  return a.size === other.length && [...a].every(item => other.some(o => deepEqual(item, o)))
+  if (a.size !== b.size) return false
+  const unpaired = [...b]
+  return [...a].every(item => {
+    const index = unpaired.findIndex(other => deepEqual(item, other))
+    if (index === -1) return false
+    unpaired.splice(index, 1)
+    return true
+  })
 }
 
 function keysEqual(a: object, b: object): boolean {
@@ -49,16 +56,19 @@ function keysEqual(a: object, b: object): boolean {
   )
 }
 
+/** Types whose own keys say nothing about their content: their text does. */
+const TEXTUAL = [RegExp, Error, URL, URLSearchParams]
+
 /** Compare two objects of the same prototype by content. */
 function objectsEqual(a: object, b: object): boolean {
-  if (a instanceof Date) return a.getTime() === (b as Date).getTime()
-  if (a instanceof RegExp) return String(a) === String(b)
+  if (a instanceof Date) return Object.is(a.getTime(), (b as Date).getTime())
   if (a instanceof Map) return mapsEqual(a, b as Map<unknown, unknown>)
   if (a instanceof Set) return setsEqual(a, b as Set<unknown>)
+  if (TEXTUAL.some(type => a instanceof type) && String(a) !== String(b)) return false
   return keysEqual(a, b)
 }
 
-/** Structural equality: arrays, plain objects, Map, Set, Date and RegExp by content. */
+/** Structural equality: arrays, plain objects, Map, Set, Date, RegExp, Error and URL by content. */
 export function deepEqual(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false

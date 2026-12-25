@@ -861,10 +861,11 @@ await mock(pw(page)).use(UsersApi)</code></pre>
               the same harness class that you use with the default <code>page</code> fixture.
             </p>
             <p>
-              Store the complete browser-level CDP endpoint in <code>TEST_BROWSER_CDP</code>. Treat
-              it as a secret if it contains credentials. A
-              <a href="https://cloudbrowser.tv/virtual-browser">Cloudbrowser virtual browser</a>
-              can supply this endpoint.
+              Set <code>TEST_BROWSER_CDP</code> to the browser-level CDP endpoint of any dedicated
+              Chromium test browser. Treat the endpoint as a secret if it contains credentials.
+              For a local example, start Chrome with <code>--remote-debugging-port=9222</code> and
+              <code>--user-data-dir</code> pointing to a separate test directory. Then use
+              <code>http://127.0.0.1:9222</code> as the endpoint.
             </p>
             <p>Save this as <code>hosted-test.ts</code>:</p>
             <pre><code class="language-typescript">import { chromium, test as base, type Browser, type Page } from '@playwright/test'

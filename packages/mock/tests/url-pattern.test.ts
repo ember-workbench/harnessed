@@ -48,4 +48,51 @@ describe('compilePattern', () => {
     ).toEqual({})
     expect(match('/users', 'http://localhost/v2/users', 'https://api.example.com/v2')).toBeNull()
   })
+
+  it('reads each kind of segment, and any other character as itself', () => {
+    expect(match('/a/:id.json', 'http://x/a/7.json')).toEqual({ id: '7' })
+    expect(match('/a/:x_1-:y', 'http://x/a/1-2')).toEqual({ x_1: '1', y: '2' })
+    expect(match('/a.b', 'http://x/aXb')).toBeNull()
+    expect(match('/a/:1', 'http://x/a/:1')).toEqual({})
+    expect(match('/a/{1}', 'http://x/a/%7B1%7D')).toBeNull()
+    expect(match('/(a)', 'http://x/(a)')).toEqual({})
+    expect(match('/a/**/z', 'http://x/a/b/c/z')).toEqual({})
+    expect(match('/a**', 'http://x/abc/d')).toEqual({})
+    expect(match('/a/***', 'http://x/a/b/c')).toEqual({})
+    expect(match('/', 'http://x')).toEqual({})
+    expect(match('/users/', 'http://x/users')).toEqual({})
+    expect(match('users', 'http://x/users')).toEqual({})
+    expect(match('*', 'http://x/users')).toBeNull()
+  })
+
+  it('drops the query and the hash of a pattern, and keeps it as written for messages', () => {
+    expect(match('/a?b=1', 'http://x/a?b=2')).toEqual({})
+    expect(match('/a#b', 'http://x/a')).toEqual({})
+    expect(compilePattern('/a?b=1').source).toBe('/a?b=1')
+    expect(compilePattern(/a/g).source).toBe('/a/g')
+    expect(compilePattern('users', 'https://api.test/v2/').source).toBe('https://api.test/v2/users')
+  })
+
+  it('pins an origin with or without a path, and globs in its host', () => {
+    expect(match('https://a.test', 'https://a.test/')).toEqual({})
+    expect(match('https://a.test', 'https://a.test/b')).toBeNull()
+    expect(match('HTTPS://A.test/b', 'https://a.test/b')).toEqual({})
+    expect(match('https://*.a.test/b', 'https://x.y.a.test/b')).toBeNull()
+    expect(match('https://**.a.test/b', 'https://x.y.a.test/b')).toEqual({})
+    expect(match('https://a.test/b', 'https://aXtest/b')).toBeNull()
+    expect(match('https://a.test/b', 'https://b.test/b', 'https://b.test')).toBeNull()
+  })
+
+  it('resolves each relative form against a baseUrl', () => {
+    const base = 'https://api.test/v2/'
+    expect(match('users', 'https://api.test/v2/users', base)).toEqual({})
+    expect(match('**/graphql', 'https://api.test/v2/x/graphql', base)).toEqual({})
+    expect(match('/users', 'https://api.test/users', base)).toBeNull()
+  })
+
+  it('finds a match again with a global pattern, and gives no groups as no params', () => {
+    const pattern = compilePattern(/users/g)
+    const url = new URL('http://x/users')
+    expect([pattern.match(url), pattern.match(url)]).toEqual([{}, {}])
+  })
 })

@@ -7,13 +7,14 @@ export function bodyText(body: RawRequest['body']): string {
   return typeof body === 'string' ? body : decoder.decode(body)
 }
 
-function lowerHeaders(headers: Record<string, string>): Record<string, string> {
+export function lowerHeaders(headers: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {}
   for (const [key, value] of Object.entries(headers)) out[key.toLowerCase()] = value
   return out
 }
 
-function queryRecord(url: URL): Record<string, string> {
+/** A repeated key keeps its last value. */
+export function queryRecord(url: URL): Record<string, string> {
   const out: Record<string, string> = {}
   url.searchParams.forEach((value, key) => {
     out[key] = value
@@ -45,59 +46,81 @@ function add(out: Record<string, string | string[]>, key: string, value: string)
   else out[key] = [existing, value]
 }
 
+/** Whether the body is JSON: by its type, or by its first character when it has none. */
+function isJson(type: string, body: string): boolean {
+  return type.includes('json') || (type === '' && /^\s*[[{]/.test(body))
+}
+
+function formFields(body: string): Record<string, string | string[]> {
+  const out: Record<string, string | string[]> = {}
+  new URLSearchParams(body).forEach((value, key) => add(out, key, value))
+  return out
+}
+
 /** The body, read the way its content type says to. */
 export function parseBody(raw: RawRequest['body'], contentType: string | undefined): unknown {
   if (raw === null) return null
   const textBody = bodyText(raw)
   if (textBody === '') return null
   const type = (contentType ?? '').toLowerCase()
-  if (type.includes('json') || (type === '' && /^\s*[[{]/.test(textBody))) {
-    try {
-      return JSON.parse(textBody)
-    } catch {
-      return textBody
-    }
-  }
-  if (type.includes('application/x-www-form-urlencoded')) {
-    const out: Record<string, string | string[]> = {}
-    new URLSearchParams(textBody).forEach((value, key) => add(out, key, value))
-    return out
-  }
+  if (isJson(type, textBody)) return jsonOr(textBody, textBody)
+  if (type.includes('application/x-www-form-urlencoded')) return formFields(textBody)
   if (type.includes('multipart/form-data')) return parseMultipart(textBody, contentType!)
   return textBody
 }
 
+function jsonOr(value: string, fallback: unknown): unknown {
+  try {
+    return JSON.parse(value)
+  } catch {
+    return fallback
+  }
+}
+
 const OPERATION = /^\s*(query|mutation|subscription)\b\s*([A-Za-z_][A-Za-z0-9_]*)?/m
+
+interface GraphQLPayload {
+  query?: unknown
+  operationName?: unknown
+  variables?: unknown
+}
+
+/** The operation as it was sent: in the query string of a GET, or in the body. */
+function payloadOf(method: string, url: URL, body: unknown): GraphQLPayload | undefined {
+  const search = url.searchParams
+  if (method === 'GET' && search.has('query')) {
+    const variables = search.get('variables')
+    return {
+      query: search.get('query'),
+      operationName: search.get('operationName') ?? undefined,
+      variables: variables === null ? {} : jsonOr(variables, {}),
+    }
+  }
+  return typeof body === 'object' && body !== null && 'query' in body ? body : undefined
+}
+
+/** The type and the name in the first header of a query. */
+function headerOf(query: string): Pick<GraphQLRequest, 'operationType' | 'operationName'> {
+  const header = OPERATION.exec(query)
+  // An anonymous shorthand `{ … }` is a query.
+  const shorthand = /^\s*\{/.test(query) ? 'query' : undefined
+  return {
+    operationType: (header?.[1] ?? shorthand) as GraphQLRequest['operationType'],
+    operationName: header?.[2],
+  }
+}
 
 /** Reads a GraphQL operation from a POST body or a GET query string. */
 export function parseGraphQL(method: string, url: URL, body: unknown): GraphQLRequest | undefined {
-  let payload: { query?: unknown; operationName?: unknown; variables?: unknown } | undefined
-  if (method === 'GET' && url.searchParams.has('query')) {
-    const variables = url.searchParams.get('variables')
-    payload = {
-      query: url.searchParams.get('query'),
-      operationName: url.searchParams.get('operationName') ?? undefined,
-      variables: variables === null ? {} : JSON.parse(variables),
-    }
-  } else if (typeof body === 'object' && body !== null && 'query' in body) {
-    payload = body as typeof payload
-  }
-  if (payload === undefined || typeof payload.query !== 'string') return undefined
-
-  const query = payload.query
-  const header = OPERATION.exec(query)
-  // An anonymous shorthand `{ … }` is a query.
-  const operationType = (header?.[1] ??
-    (/^\s*\{/.test(query) ? 'query' : undefined)) as GraphQLRequest['operationType']
-  const operationName =
-    typeof payload.operationName === 'string' && payload.operationName !== ''
-      ? payload.operationName
-      : header?.[2]
+  const { query, operationName, variables } = payloadOf(method, url, body) ?? {}
+  if (typeof query !== 'string') return undefined
+  const header = headerOf(query)
+  const named = typeof operationName === 'string' && operationName !== ''
   return {
-    operationName,
-    operationType,
+    operationName: named ? operationName : header.operationName,
+    operationType: header.operationType,
     query,
-    variables: (payload.variables as Record<string, unknown> | undefined) ?? {},
+    variables: (variables as Record<string, unknown> | undefined) ?? {},
   }
 }
 

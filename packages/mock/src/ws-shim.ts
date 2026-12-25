@@ -61,7 +61,8 @@ export function wsShim(postGlobal: string): void {
       if (this.readyState >= 2) return
       this.readyState = 2
       post({ type: 'close', id: this.id, code, reason })
-      this.finish(code, reason)
+      // Later, as every event here: the app may still use the socket after close().
+      setTimeout(() => this.finish(code, reason), 0)
     }
 
     emit(event: Event): void {
@@ -71,6 +72,7 @@ export function wsShim(postGlobal: string): void {
     }
 
     finish(code: number, reason: string): void {
+      if (this.readyState === 3) return
       this.readyState = 3
       sockets.delete(this.id)
       this.emit(new CloseEvent('close', { code, reason, wasClean: true }))
@@ -110,7 +112,8 @@ export function wsShim(postGlobal: string): void {
       reason?: string
     }
     const socket = sockets.get(message.id)
-    if (socket === undefined) return
+    // The app may have closed it before the answer came; then only its close event is left.
+    if (socket === undefined || socket.readyState === 2) return
     if (message.type === 'accept') {
       socket.readyState = 1
       socket.emit(new Event('open'))

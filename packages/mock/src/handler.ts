@@ -1,8 +1,16 @@
 import { isStandardSchema, standardIssues } from './schema'
 import type { InferOutput, StandardSchemaV1 } from './schema'
+import { matchesFields, matchesHeaders, matchesText } from './text-match'
 import { compilePattern } from './url-pattern'
 import type { CompiledPattern, PathParams, UrlPattern } from './url-pattern'
-import type { HandlerResult, MockRequest, RecordedCall, ReplyValue, Responder } from './types'
+import type {
+  GraphQLRequest,
+  HandlerResult,
+  MockRequest,
+  RecordedCall,
+  ReplyValue,
+  Responder,
+} from './types'
 
 /** Brands a handler definition, so `api.use()` tells one from an overrides object. */
 export const HANDLER: unique symbol = Symbol.for('harnessed.mock.handler') as never
@@ -140,21 +148,19 @@ export class ActiveHandler {
   }
 
   async matchesRequest(request: MockRequest): Promise<boolean> {
-    const gql = this.definition.graphql
-    if (gql !== undefined) {
-      const operation = request.graphql
-      if (operation === undefined) return false
-      if (gql.type !== 'operation' && operation.operationType !== gql.type) return false
-      if (gql.name !== undefined) {
-        const name = operation.operationName ?? ''
-        if (typeof gql.name === 'string' ? gql.name !== name : !gql.name.test(name)) return false
-      }
-    }
-    for (const predicate of this.definition.predicates ?? []) {
+    const { graphql: wanted, predicates } = this.definition
+    if (wanted !== undefined && !matchesOperation(request.graphql, wanted)) return false
+    for (const predicate of predicates ?? []) {
       if (!(await predicate(request))) return false
     }
     return true
   }
+}
+
+function matchesOperation(operation: GraphQLRequest | undefined, wanted: GraphQLMatch): boolean {
+  if (operation === undefined) return false
+  if (wanted.type !== 'operation' && operation.operationType !== wanted.type) return false
+  return wanted.name === undefined || matchesText(operation.operationName ?? '', wanted.name)
 }
 
 /** A registered handler, as the test holds it: for assertions and removal. */
@@ -197,7 +203,7 @@ export class MockedRoute {
 
 /** True when every key in `subset` is present in `value` and equal, recursively. */
 export function partialMatch(value: unknown, subset: unknown): boolean {
-  if (subset instanceof RegExp) return typeof value === 'string' && subset.test(value)
+  if (subset instanceof RegExp) return typeof value === 'string' && matchesText(value, subset)
   if (typeof subset !== 'object' || subset === null) return Object.is(value, subset)
   if (typeof value !== 'object' || value === null) return false
   if (Array.isArray(subset)) {
@@ -263,25 +269,13 @@ export class RouteBuilder<Params extends Record<string, string>, State, Body = u
 
   /** Matches only when every given query parameter equals (or matches) its value. */
   withQuery(query: Record<string, string | RegExp>): this {
-    this.#predicates.push(request =>
-      Object.entries(query).every(([key, wanted]) => {
-        const actual = request.query[key]
-        if (actual === undefined) return false
-        return typeof wanted === 'string' ? actual === wanted : wanted.test(actual)
-      }),
-    )
+    this.#predicates.push(request => matchesFields(request.query, query))
     return this
   }
 
   /** Matches only when every given header equals (or matches) its value. Names are case-insensitive. */
   withHeaders(headers: Record<string, string | RegExp>): this {
-    this.#predicates.push(request =>
-      Object.entries(headers).every(([key, wanted]) => {
-        const actual = request.headers[key.toLowerCase()]
-        if (actual === undefined) return false
-        return typeof wanted === 'string' ? actual === wanted : wanted.test(actual)
-      }),
-    )
+    this.#predicates.push(request => matchesHeaders(request.headers, headers))
     return this
   }
 

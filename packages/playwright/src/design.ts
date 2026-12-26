@@ -105,15 +105,22 @@ function playwrightOf(subject: Assertable): { page: Page; locator: Locator } {
   return query.playwright
 }
 
+/** A URL scheme. One letter before the colon is a Windows drive. */
+const SCHEME = /^[a-z][a-z\d+.-]+:/i
+
 /** Resolves a design ref against `base`, or against the URL of the page under test. */
 export function resolveDesign(ref: string, base: string | undefined, pageUrl: string): string {
-  if (/^[a-z][a-z\d+.-]*:/i.test(ref)) return ref
+  if (SCHEME.test(ref)) return ref
   if (base === undefined) return new URL(ref, pageUrl).href
-  const root = /^[a-z][a-z\d+.-]*:/i.test(base)
+  const root = SCHEME.test(base)
     ? base
     : pathToFileURL(isAbsolute(base) ? base : `${process.cwd()}/${base}`).href
   return new URL(ref, root.endsWith('/') ? root : `${root}/`).href
 }
+
+/** Selects the elements whose `attribute` is `value`. JSON escapes quotes as CSS does. */
+const attributeIs = (attribute: string, value: string): string =>
+  `[${attribute}=${JSON.stringify(value)}]`
 
 interface Box {
   x: number
@@ -125,7 +132,13 @@ interface Box {
 async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready
-    await Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined)))
+    // A spinner, a paused animation and one that follows the scroll never finish by
+    // themselves. The screenshot stops them.
+    const ending = document.getAnimations().filter(animation => {
+      const end = animation.effect?.getComputedTiming().endTime
+      return animation.playState === 'running' && typeof end === 'number' && end !== Infinity
+    })
+    await Promise.all(ending.map(a => a.finished.catch(() => undefined)))
   })
 }
 
@@ -156,16 +169,225 @@ function direction(dx: number, dy: number): string {
 }
 
 /** The text of a region, without the text of the masked regions in it. */
-async function textOf(locator: Locator, masked: ReadonlySet<string>): Promise<string> {
-  return locator.first().evaluate(
-    (element: Element, names: string[]) => {
-      const copy = element.cloneNode(true) as Element
-      for (const name of names)
-        copy.querySelectorAll(`[data-region="${name}"]`).forEach(n => n.remove())
-      return copy.textContent ?? ''
+async function textOf(locator: Locator, masks: readonly Locator[]): Promise<string> {
+  const region = await locator.first().elementHandle()
+  if (region === null) return ''
+  const frame = await region.ownerFrame()
+  const masked = (await Promise.all(masks.map(mask => mask.elementHandles()))).flat()
+  // Only an element of the same document can be in the region, or go to its script.
+  const frames = await Promise.all(masked.map(element => element.ownerFrame()))
+  return region.evaluate(
+    (element, others) => {
+      const inside = others.filter(other => other !== element && element.contains(other))
+      const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+      let text = ''
+      while (texts.nextNode() !== null) {
+        const node = texts.currentNode
+        if (!inside.some(other => other.contains(node))) text += node.nodeValue ?? ''
+      }
+      return text
     },
-    [...masked],
+    masked.filter((_, index) => frames[index] === frame),
   )
+}
+
+/** One of the two pages of a comparison. */
+interface Side {
+  /** The host on the screen, or the root of the design. */
+  readonly whole: Locator
+  region(name: string): Locator
+}
+
+interface Comparison {
+  /** The page of the design. It also compares the pixels. */
+  readonly page: Page
+  readonly design: Side
+  readonly app: Side
+  readonly masked: ReadonlySet<string>
+  readonly threshold: number
+  readonly tolerance: number
+}
+
+/** The places of the design root and of the host, which the place of a region is relative to. */
+interface Origins {
+  readonly design: Box
+  readonly app: Box
+}
+
+const masksOf = (side: Side, { masked }: Comparison): Locator[] =>
+  [...masked].map(name => side.region(name))
+
+/** Loads the design in its own page, and waits until both pages are at rest. */
+async function openDesign(
+  design: Page,
+  url: string,
+  page: Page,
+  options: DesignOptions,
+): Promise<void> {
+  const viewport = options.viewport ?? page.viewportSize()
+  if (viewport) await design.setViewportSize(viewport)
+  if (options.theme) await design.emulateMedia({ colorScheme: options.theme })
+  await design.goto(url, { waitUntil: 'load' })
+  await Promise.all([settle(design), settle(page)])
+}
+
+async function rootOf(design: Page, ref: string, selector: string | undefined): Promise<Locator> {
+  const rootSelector = selector ?? '[data-design-root]'
+  let root = design.locator(rootSelector).first()
+  if (selector === undefined && (await root.count()) === 0) root = design.locator('body')
+  if ((await root.count()) === 0)
+    throw new Error(`harnessed: the design ${ref} has no ${rootSelector}.`)
+  return root
+}
+
+/** The regions of the design, each name one time, in the order of the page. */
+async function regionsOf(root: Locator): Promise<{ name: string; masked: boolean }[]> {
+  return root.evaluate((element: Element) => {
+    const found: { name: string; masked: boolean }[] = []
+    for (const node of element.querySelectorAll<HTMLElement>('[data-region]')) {
+      const name = node.dataset.region ?? ''
+      if (!found.some(f => f.name === name)) found.push({ name, masked: 'mask' in node.dataset })
+    }
+    return found
+  })
+}
+
+const designSide = (root: Locator): Side => ({
+  whole: root,
+  region: name => root.locator(attributeIs('data-region', name)),
+})
+
+/** The regions on the screen: from the query that `regions` maps, else by `data-region`. */
+function appSide(host: Locator, regions: DesignOptions['regions']): Side {
+  return {
+    whole: host,
+    region(name) {
+      const mapped = regions?.[name]
+      return mapped ? playwrightOf(mapped).locator : host.locator(attributeIs('data-region', name))
+    },
+  }
+}
+
+function report(result: RegionResult, problem: RegionProblem, note: string): void {
+  result.pass = false
+  result.problems.push(problem)
+  result.notes.push(`region "${result.name}" ${note}`)
+}
+
+function comparePlace(
+  result: RegionResult,
+  want: Box,
+  got: Box,
+  { origins, tolerance }: { origins: Origins; tolerance: number },
+): void {
+  const dx = Math.round(got.x - origins.app.x - (want.x - origins.design.x))
+  const dy = Math.round(got.y - origins.app.y - (want.y - origins.design.y))
+  const dw = Math.round(got.width - want.width)
+  const dh = Math.round(got.height - want.height)
+  Object.assign(result, { dx, dy, dw, dh })
+  if (Math.abs(dx) > tolerance || Math.abs(dy) > tolerance) {
+    report(result, 'moved', `moved ${direction(dx, dy)}`)
+  }
+  if (Math.abs(dw) > tolerance || Math.abs(dh) > tolerance) {
+    report(result, 'resized', `changed size by ${dw} px wide and ${dh} px high`)
+  }
+}
+
+async function compareText(result: RegionResult, comparison: Comparison): Promise<void> {
+  const { design, app } = comparison
+  const [want, got] = await Promise.all([
+    textOf(design.region(result.name), masksOf(design, comparison)),
+    textOf(app.region(result.name), masksOf(app, comparison)),
+  ])
+  if (words(want) !== words(got)) {
+    report(result, 'text', `reads "${words(got)}", the design reads "${words(want)}"`)
+  }
+}
+
+/** The pixels of a region on both sides, or of the whole host with no name. */
+async function pixelsOf(comparison: Comparison, name?: string): Promise<PixelResult> {
+  const { page, design, app } = comparison
+  const part = (side: Side): Locator => (name === undefined ? side.whole : side.region(name))
+  return comparePixels(
+    page,
+    await shot(part(design), masksOf(design, comparison)),
+    await shot(part(app), masksOf(app, comparison)),
+  )
+}
+
+const overLimit = (ratio: number, threshold: number): string =>
+  `differs in ${percent(ratio)} of its pixels (limit ${percent(threshold)})`
+
+async function compareRegion(
+  name: string,
+  comparison: Comparison,
+  origins: Origins,
+): Promise<RegionResult> {
+  const { design, app, threshold, tolerance } = comparison
+  const masked = comparison.masked.has(name)
+  const result: RegionResult = { name, pass: true, masked, problems: [], notes: [] }
+  const [want, got] = await Promise.all([boxOf(design.region(name)), boxOf(app.region(name))])
+  if (!want) return result // A region that the design hides in this state.
+  if (!got) {
+    report(result, 'missing', 'is missing from the screen')
+    return result
+  }
+  comparePlace(result, want, got, { origins, tolerance })
+  if (masked) return result
+  await compareText(result, comparison)
+  const { ratio } = await pixelsOf(comparison, name)
+  result.ratio = ratio
+  if (ratio > threshold) report(result, 'pixels', overLimit(ratio, threshold))
+  return result
+}
+
+/** The verdict on every region. With no regions, the whole screen is the one region. */
+function verdictOf(
+  ref: string,
+  regions: readonly RegionResult[],
+  ratio: number,
+  threshold: number,
+): Pick<DesignResult, 'pass' | 'message'> {
+  const pass = regions.length > 0 ? regions.every(r => r.pass) : ratio <= threshold
+  if (pass) return { pass, message: `the screen matches the design ${ref}` }
+  const notes =
+    regions.length > 0
+      ? regions.flatMap(r => r.notes)
+      : [`the screen ${overLimit(ratio, threshold)}`]
+  return {
+    pass,
+    message: `the screen does not match the design ${ref}:\n  ${notes.join('\n  ')}`,
+  }
+}
+
+/** What one call of `compareDesign` asks, with every default filled in. */
+interface Settings {
+  readonly base: string | undefined
+  readonly threshold: number
+  readonly tolerance: number
+}
+
+const settingsOf = (options: DesignOptions): Settings => ({
+  base: options.base ?? shared.base,
+  threshold: options.threshold ?? shared.threshold ?? 0.01,
+  tolerance: options.tolerance ?? shared.tolerance ?? 2,
+})
+
+/** Compares each region of the design with the screen, in the order of the design. */
+async function compareRegions(
+  comparison: Comparison,
+  names: readonly string[],
+  ref: string,
+): Promise<RegionResult[]> {
+  const { design, app } = comparison
+  const [rootBox, hostBox] = await Promise.all([boxOf(design.whole), boxOf(app.whole)])
+  if (!rootBox || !hostBox)
+    throw new Error(`harnessed: the host is not visible, so it cannot match ${ref}.`)
+  const regions: RegionResult[] = []
+  for (const name of names) {
+    regions.push(await compareRegion(name, comparison, { design: rootBox, app: hostBox }))
+  }
+  return regions
 }
 
 /**
@@ -177,133 +399,39 @@ export async function compareDesign(
   ref: string,
   options: DesignOptions = {},
 ): Promise<DesignResult> {
-  const { page, locator: host } = playwrightOf(subject)
-  const threshold = options.threshold ?? shared.threshold ?? 0.01
-  const tolerance = options.tolerance ?? shared.tolerance ?? 2
-  const url = resolveDesign(ref, options.base ?? shared.base, page.url())
+  const { page: appPage, locator: host } = playwrightOf(subject)
+  const { base, threshold, tolerance } = settingsOf(options)
+  const url = resolveDesign(ref, base, appPage.url())
 
-  const design = await page.context().newPage()
+  const page = await appPage.context().newPage()
   try {
-    const viewport = options.viewport ?? page.viewportSize()
-    if (viewport) await design.setViewportSize(viewport)
-    if (options.theme) await design.emulateMedia({ colorScheme: options.theme })
-    await design.goto(url, { waitUntil: 'load' })
-    await Promise.all([settle(design), settle(page)])
-
-    const rootSelector = options.root ?? '[data-design-root]'
-    let root = design.locator(rootSelector).first()
-    if (options.root === undefined && (await root.count()) === 0) root = design.locator('body')
-    if ((await root.count()) === 0)
-      throw new Error(`harnessed: the design ${ref} has no ${rootSelector}.`)
-
-    const names = await root.evaluate((element: Element) => {
-      const found: { name: string; masked: boolean }[] = []
-      for (const node of element.querySelectorAll<HTMLElement>('[data-region]')) {
-        const name = node.dataset.region ?? ''
-        if (!found.some(f => f.name === name)) found.push({ name, masked: 'mask' in node.dataset })
-      }
-      return found
-    })
-
-    const appRegion = (name: string): Locator => {
-      const mapped = options.regions?.[name]
-      return mapped ? playwrightOf(mapped).locator : host.locator(`[data-region="${name}"]`)
-    }
-    const designRegion = (name: string): Locator => root.locator(`[data-region="${name}"]`)
+    await openDesign(page, url, appPage, options)
+    const root = await rootOf(page, ref, options.root)
+    const found = await regionsOf(root)
+    const names = found.map(n => n.name)
     const masked = new Set([
       ...(options.mask ?? []),
-      ...names.filter(n => n.masked).map(n => n.name),
+      ...found.filter(n => n.masked).map(n => n.name),
     ])
-    const masksIn = (side: (name: string) => Locator) => [...masked].map(side)
-
-    const [rootBox, hostBox] = await Promise.all([boxOf(root), boxOf(host)])
-    if (!rootBox || !hostBox)
-      throw new Error(`harnessed: the host is not visible, so it cannot match ${ref}.`)
-
-    const regions: RegionResult[] = []
-    for (const { name } of names) {
-      const isMasked = masked.has(name)
-      const result: RegionResult = { name, pass: true, masked: isMasked, problems: [], notes: [] }
-      regions.push(result)
-      const [want, got] = await Promise.all([boxOf(designRegion(name)), boxOf(appRegion(name))])
-      if (!want) continue // A region that the design hides in this state.
-      if (!got) {
-        result.problems.push('missing')
-        result.notes.push(`region "${name}" is missing from the screen`)
-        continue
-      }
-      result.dx = Math.round(got.x - hostBox.x - (want.x - rootBox.x))
-      result.dy = Math.round(got.y - hostBox.y - (want.y - rootBox.y))
-      result.dw = Math.round(got.width - want.width)
-      result.dh = Math.round(got.height - want.height)
-      if (Math.abs(result.dx) > tolerance || Math.abs(result.dy) > tolerance) {
-        result.problems.push('moved')
-        result.notes.push(`region "${name}" moved ${direction(result.dx, result.dy)}`)
-      }
-      if (Math.abs(result.dw) > tolerance || Math.abs(result.dh) > tolerance) {
-        result.problems.push('resized')
-        result.notes.push(
-          `region "${name}" changed size by ${result.dw} px wide and ${result.dh} px high`,
-        )
-      }
-      if (isMasked) continue
-      const [wantText, gotText] = await Promise.all([
-        textOf(designRegion(name), masked),
-        textOf(appRegion(name), masked),
-      ])
-      if (words(wantText) !== words(gotText)) {
-        result.problems.push('text')
-        result.notes.push(
-          `region "${name}" reads "${words(gotText)}", the design reads "${words(wantText)}"`,
-        )
-      }
-      const pixels = await comparePixels(
-        design,
-        await shot(designRegion(name), masksIn(designRegion)),
-        await shot(appRegion(name), masksIn(appRegion)),
-      )
-      result.ratio = pixels.ratio
-      if (pixels.ratio > threshold) {
-        result.problems.push('pixels')
-        result.notes.push(
-          `region "${name}" differs in ${percent(pixels.ratio)} of its pixels (limit ${percent(threshold)})`,
-        )
-      }
-    }
-    for (const r of regions) r.pass = r.problems.length === 0
-
-    const whole: PixelResult = await comparePixels(
-      design,
-      await shot(root, masksIn(designRegion)),
-      await shot(host, masksIn(appRegion)),
-    )
-    // With no regions, the whole screen is the one region.
-    const pass = names.length > 0 ? regions.every(r => r.pass) : whole.ratio <= threshold
-    const notes = regions.flatMap(r => r.notes)
-    if (names.length === 0 && !pass) {
-      notes.push(
-        `the screen differs in ${percent(whole.ratio)} of its pixels (limit ${percent(threshold)})`,
-      )
-    }
-    const message = pass
-      ? `the screen matches the design ${ref}`
-      : `the screen does not match the design ${ref}:\n  ${notes.join('\n  ')}`
-    const result: DesignResult = {
-      ref,
-      pass,
-      threshold,
-      tolerance,
-      ratio: whole.ratio,
-      regions,
-      message,
-      images: { design: whole.design, actual: whole.actual, diff: whole.diff },
-    }
+    const [design, app] = [designSide(root), appSide(host, options.regions)]
+    const comparison: Comparison = { page, design, app, masked, threshold, tolerance }
+    const regions = await compareRegions(comparison, names, ref)
+    const { ratio, ...images } = await pixelsOf(comparison)
+    const { pass, message } = verdictOf(ref, regions, ratio, threshold)
+    const result = { ref, pass, threshold, tolerance, ratio, regions, message, images }
     await attach(result)
     return result
   } finally {
-    await design.close()
+    await page.close()
   }
 }
+
+/**
+ * The HTML report uses the end of an attachment name as a file extension. A `data:`
+ * URL of a few hundred characters makes a file name that the disk refuses, and the
+ * whole report fails.
+ */
+const LONGEST_NAME = 100
 
 /** Adds the images and the JSON record to the running test. Outside a test, it does nothing. */
 async function attach(result: DesignResult): Promise<void> {
@@ -314,10 +442,12 @@ async function attach(result: DesignResult): Promise<void> {
     return
   }
   const { images, ...record } = result
-  await info.attach(`design: ${result.ref}`, { body: images.design, contentType: 'image/png' })
-  await info.attach(`actual: ${result.ref}`, { body: images.actual, contentType: 'image/png' })
-  await info.attach(`diff: ${result.ref}`, { body: images.diff, contentType: 'image/png' })
-  await info.attach(`design-match: ${result.ref}`, {
+  const name =
+    result.ref.length > LONGEST_NAME ? `${result.ref.slice(0, LONGEST_NAME)}…` : result.ref
+  await info.attach(`design: ${name}`, { body: images.design, contentType: 'image/png' })
+  await info.attach(`actual: ${name}`, { body: images.actual, contentType: 'image/png' })
+  await info.attach(`diff: ${name}`, { body: images.diff, contentType: 'image/png' })
+  await info.attach(`design-match: ${name}`, {
     body: JSON.stringify(record, null, 2),
     contentType: 'application/json',
   })
@@ -330,7 +460,7 @@ async function attach(result: DesignResult): Promise<void> {
  */
 export async function machineState(subject: Assertable, machine?: string): Promise<string | null> {
   const { locator: host } = playwrightOf(subject)
-  const select = machine === undefined ? '[data-machine]' : `[data-machine="${machine}"]`
+  const select = machine === undefined ? '[data-machine]' : attributeIs('data-machine', machine)
   const own = await host
     .first()
     .evaluate(

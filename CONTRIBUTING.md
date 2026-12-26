@@ -180,8 +180,9 @@ A release is cut by pushing a tag. Nothing publishes on merge.
 
 `release.yml` checks that the tag is on `main` and matches every public package's version,
 publishes whatever is not already on npm through `scripts/release-kit/publish.mjs` (OIDC trusted
-publishing with provenance; an optional `NPM_TOKEN` secret publishes a package that has no trust setting yet), then creates the GitHub release. If a run
-fails, re-run it: it skips what is already published.
+publishing with provenance; an optional `NPM_TOKEN` secret publishes a package that has no trust
+setting yet), then creates the GitHub release. If a run fails, re-run it: it skips what is
+already published.
 
 `release.yml` and `scripts/release-kit/` come from the Ember Workbench release kit. Do not edit
 them. Change `release-kit.json`, then run `node scripts/release-kit/release-kit.mjs`. The test

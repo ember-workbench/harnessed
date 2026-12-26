@@ -1,6 +1,9 @@
 {
   "repo": "joegaudet/harnessed",
+  "node": "24",
   "npm": {
-    "packages": "packages/*"
-  }
+    "packages": "packages/*",
+    "legalFiles": ["LICENSE"]
+  },
+  "pages": true
 }

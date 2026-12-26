@@ -13,6 +13,7 @@
       "min": 95,
       "margin": 1,
       "packages": {
+        "packages/cypress": 95,
         "packages/testcafe": 86,
         "test-apps/demos": 83,
         "test-apps/solid": 89

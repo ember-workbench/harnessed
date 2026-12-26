@@ -31,7 +31,7 @@
     "@mswjs/interceptors": "^0.45.10",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/user-event": "^14.6.7",
-    "@tsconfig/ember": "^3.0.12",
+    "@tsconfig/ember": "^3.0.13",
     "@types/qunit": "^2.19.14",
     "@types/rsvp": "^4.0.9",
     "broccoli-asset-rev": "^3.0.0",

@@ -308,7 +308,6 @@ export async function enterFrames(
   try {
     for (const [index, link] of scope.entries()) {
       if (link.frame !== true) continue
-      const path = scope.slice(0, index)
       const host = await oneIn(
         { frame, prefix: scope.slice(0, start), scope: scope.slice(start, index), selector: link },
         lookup,
@@ -319,20 +318,7 @@ export async function enterFrames(
         return null
       }
       hosts.push(host)
-      const tag = await host.evaluate(element => element.localName)
-      if (tag !== 'iframe') {
-        // The same refusal, worded the same way, as the resolver's own.
-        throw new FrameEntryError(
-          `harnessed: ${describeScope(path, link)} is marked as a frame but is a <${tag}>, not an <iframe>.`,
-        )
-      }
-      const inner = await host.contentFrame()
-      if (inner === null) {
-        throw new FrameEntryError(
-          `harnessed: ${describeScope(path, link)} has no document to enter: the <iframe> is not attached to a frame.`,
-        )
-      }
-      frame = inner
+      frame = await frameOf(host, scope.slice(0, index), link)
       start = index + 1
     }
   } catch (error) {
@@ -340,6 +326,28 @@ export async function enterFrames(
     throw error
   }
   return { frame, scope: scope.slice(start), prefix: scope.slice(0, start), hosts }
+}
+
+/** The frame inside an iframe that `path` and `link` led to. */
+async function frameOf(
+  host: ElementHandle<Element>,
+  path: readonly Selector[],
+  link: Selector,
+): Promise<Frame> {
+  const tag = await host.evaluate(element => element.localName)
+  if (tag !== 'iframe') {
+    // The same refusal, worded the same way, as the resolver's own.
+    throw new FrameEntryError(
+      `harnessed: ${describeScope(path, link)} is marked as a frame but is a <${tag}>, not an <iframe>.`,
+    )
+  }
+  const inner = await host.contentFrame()
+  if (inner === null) {
+    throw new FrameEntryError(
+      `harnessed: ${describeScope(path, link)} has no document to enter: the <iframe> is not attached to a frame.`,
+    )
+  }
+  return inner
 }
 
 export async function disposeAll(handles: readonly ElementHandle<Element>[]): Promise<void> {

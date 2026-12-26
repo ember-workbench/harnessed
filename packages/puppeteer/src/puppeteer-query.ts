@@ -272,13 +272,15 @@ export class PuppeteerQuery extends Query {
       // Puppeteer types keys as a closed union; the name is passed through as
       // Playwright spells it, and Puppeteer rejects one it does not know.
       const { modifiers, key: main } = chord(key)
-      for (const modifier of modifiers) await this.page.keyboard.down(modifier as KeyInput)
+      const held: KeyInput[] = []
       try {
+        for (const modifier of modifiers as KeyInput[]) {
+          await this.page.keyboard.down(modifier)
+          held.unshift(modifier)
+        }
         await this.page.keyboard.press(main as KeyInput)
       } finally {
-        for (const modifier of modifiers.reverse()) {
-          await this.page.keyboard.up(modifier as KeyInput)
-        }
+        for (const modifier of held) await this.page.keyboard.up(modifier)
       }
     })
   }

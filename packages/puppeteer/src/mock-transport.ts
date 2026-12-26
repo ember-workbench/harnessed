@@ -9,6 +9,8 @@ const MOCK_PRIORITY = 1
 /** At the default, so a handler registered by the test can still answer what we pass on. */
 const PASS_PRIORITY = 0
 const POST_GLOBAL = '__harnessedWsPost'
+/** How long the end of a recording waits for the bodies that are still being read. */
+const BODY_LIMIT_MS = 1000
 
 function kindOf(resourceType: string): RawRequest['kind'] {
   if (resourceType === 'fetch') return 'fetch'
@@ -26,13 +28,49 @@ async function quietly(work: () => Promise<unknown>): Promise<void> {
   }
 }
 
+/** Waits for the bodies, up to the limit: an event stream or a long poll can stay open. */
+async function bodiesRead(reading: Iterable<Promise<void>>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const limit = new Promise<void>(resolve => {
+    timer = setTimeout(resolve, BODY_LIMIT_MS)
+  })
+  try {
+    await Promise.race([Promise.all(reading), limit])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** Lets a request through, unless something else has answered it or the page does not intercept. */
+async function passOn(request: HTTPRequest): Promise<void> {
+  if (request.isInterceptResolutionHandled()) return
+  if (request.interceptResolutionState().action === 'disabled') return
+  await quietly(() => request.continue(request.continueRequestOverrides(), PASS_PRIORITY))
+}
+
+/** The bridge of each page whose sockets are shimmed. The binding and the shim stay on the page. */
+const bridges = new WeakMap<Page, WsBridge>()
+
+async function shimSockets(page: Page, bridge: WsBridge): Promise<void> {
+  const shimmed = bridges.has(page)
+  bridges.set(page, bridge)
+  // A page refuses a second binding with the same name.
+  if (shimmed) return
+  await page.exposeFunction(POST_GLOBAL, (raw: string) => bridges.get(page)?.receive(raw))
+  const script = wsShimScript(POST_GLOBAL)
+  await page.evaluateOnNewDocument(script)
+  // And into the document already loaded, if there is one.
+  await quietly(() => page.evaluate(script))
+}
+
 async function install(page: Page, dispatcher: Dispatcher): Promise<InstalledTransport> {
   let disposed = false
   let recording = false
   const answered = new WeakSet<HTTPRequest>()
 
   const onRequest = async (request: HTTPRequest): Promise<void> => {
-    if (disposed || request.isInterceptResolutionHandled()) return
+    if (disposed) return passOn(request)
+    if (request.isInterceptResolutionHandled()) return
     const raw: RawRequest = {
       method: request.method(),
       url: request.url(),
@@ -64,9 +102,14 @@ async function install(page: Page, dispatcher: Dispatcher): Promise<InstalledTra
 
   // HAR recording reads real responses as they arrive; Puppeteer cannot hold one
   // back, so recording observes rather than intercepts.
-  const onResponse = async (response: HTTPResponse): Promise<void> => {
+  const reading = new Set<Promise<void>>()
+  const onResponse = (response: HTTPResponse): void => {
+    if (!recording || answered.has(response.request())) return
+    const read = record(response).finally(() => reading.delete(read))
+    reading.add(read)
+  }
+  const record = async (response: HTTPResponse): Promise<void> => {
     const request = response.request()
-    if (!recording || answered.has(request)) return
     let body: Uint8Array | null = null
     try {
       body = new Uint8Array(await response.buffer())
@@ -90,6 +133,7 @@ async function install(page: Page, dispatcher: Dispatcher): Promise<InstalledTra
   }
 
   await page.setRequestInterception(true)
+  page.off('request', passOn)
   page.on('request', onRequest)
   page.on('response', onResponse)
 
@@ -102,11 +146,7 @@ async function install(page: Page, dispatcher: Dispatcher): Promise<InstalledTra
         ;(Reflect.get(window, '__harnessedWs') as (raw: string) => void)(message)
       }, raw),
     )
-    await page.exposeFunction(POST_GLOBAL, (raw: string) => bridge.receive(raw))
-    const script = wsShimScript(POST_GLOBAL)
-    await page.evaluateOnNewDocument(script)
-    // And into the document already loaded, if there is one.
-    await quietly(() => page.evaluate(script))
+    await shimSockets(page, bridge)
   }
   await enableSockets()
 
@@ -114,6 +154,10 @@ async function install(page: Page, dispatcher: Dispatcher): Promise<InstalledTra
     async dispose() {
       disposed = true
       page.off('request', onRequest)
+      // Interception stays on, because a handler of the test may need it. A request
+      // that nothing answers then waits without end, so let each one through.
+      page.off('request', passOn)
+      page.on('request', passOn)
       page.off('response', onResponse)
     },
     async startRecording() {
@@ -121,6 +165,8 @@ async function install(page: Page, dispatcher: Dispatcher): Promise<InstalledTra
     },
     async stopRecording() {
       recording = false
+      // A response that the page has already seen belongs in the recording.
+      await bodiesRead(reading)
     },
     webSocketsChanged: enableSockets,
   }

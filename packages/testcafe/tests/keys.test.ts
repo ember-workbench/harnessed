@@ -53,4 +53,9 @@ describe('toTestCafeKey', () => {
     )
     expect(() => toTestCafeKey('Shift+Tabb')).toThrow(/cannot send "Shift\+Tabb"/)
   })
+
+  it('refuses a name that every object has, such as constructor', () => {
+    expect(() => toTestCafeKey('constructor')).toThrow(/cannot send "constructor" under TestCafe/)
+    expect(() => toTestCafeKey('Control+toString')).toThrow(/has no "toString" key/)
+  })
 })

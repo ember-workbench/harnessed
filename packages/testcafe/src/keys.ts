@@ -70,8 +70,8 @@ function toPart(part: string, platform: string | undefined): string | undefined 
   }
   const code = /^(?:Key([A-Z])|Digit(\d))$/.exec(part)
   if (code !== null) return (code[1] ?? code[2]!).toLowerCase()
-  const named = NAMES[part]
-  if (named !== undefined) return named
+  // An own name only: `constructor` is on every object and is no key.
+  if (Object.hasOwn(NAMES, part)) return NAMES[part]
   if (part.length === 1) return part
   return SUPPORTED.has(part) ? part : undefined
 }

@@ -11,7 +11,7 @@
     "@harnessed-ts/core": "workspace:^",
     "@harnessed-ts/gherkin": "workspace:^",
     "@harnessed-ts/playwright": "workspace:^",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.11",
     "playwright-bdd": "^9.2.1",
     "typescript": "^6.0.3"

@@ -9,18 +9,13 @@
       ],
       "depends": [],
       "issue": null,
-      "max": null,
-      "median": 3,
-      "min": null,
       "reqs": [
         "FR-1",
         "FR-3",
         "FR-4",
         "NFR-1"
       ],
-      "state": null,
-      "team": "Core",
-      "title": "Core renderer contract, registry and Harness.render()"
+      "title": "Core renderer contract, registry and Harness.render()Done3 points"
     },
     "prd/2026-12-08-harnessed-render-builder#WI-2": {
       "adrs": [],
@@ -31,15 +26,10 @@
         "WI-1"
       ],
       "issue": null,
-      "max": null,
-      "median": 3,
-      "min": null,
       "reqs": [
         "FR-2"
       ],
-      "state": null,
-      "team": "Drivers",
-      "title": "Ember, Testing Library, Vitest browser and Angular adapters"
+      "title": "Ember, Testing Library, Vitest browser and Angular adaptersDone3 points"
     },
     "prd/2026-12-08-harnessed-render-builder#WI-3": {
       "adrs": [],
@@ -51,16 +41,11 @@
         "WI-2"
       ],
       "issue": null,
-      "max": null,
-      "median": 2,
-      "min": null,
       "reqs": [
         "FR-1",
         "FR-2"
       ],
-      "state": null,
-      "team": "Docs",
-      "title": "Guide page, runner and framework pages, site snippets"
+      "title": "Guide page, runner and framework pages, site snippetsDone2 points"
     }
   },
   "pages": {
@@ -122,5 +107,5 @@
     }
   },
   "tracker": null,
-  "version": 2
+  "version": 1
 }

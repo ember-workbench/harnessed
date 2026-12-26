@@ -156,10 +156,11 @@ mkdir -p /tmp/harnessed-site/media && cp -R docs/site/. /tmp/harnessed-site/ && 
 ```
 
 To preview the knowledge base too, run this before the command above, then open
-http://localhost:8765/docs/index.html:
+http://localhost:8765/docs/index.html. It writes the bundle that `pages.yml` publishes: the viewer,
+each page and the Markdown map.
 
 ```bash
-mkdir -p /tmp/harnessed-site/docs && cp -R docs/prd docs/index.html /tmp/harnessed-site/docs/
+npx @skillsaw/cli@0.6 publish tree --assets files --out /tmp/harnessed-site/docs
 ```
 
 ## Releasing

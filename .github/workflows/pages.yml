@@ -1,8 +1,8 @@
 name: pages
 
 # Publishes docs/site, with the README's GIFs from docs/media, the guide built from
-# docs-app into guide/ and the skillsaw knowledge base (docs/prd, docs/index.html) into
-# docs/, to GitHub Pages.
+# docs-app into guide/ and the skillsaw knowledge base as one bundle in docs/
+# (`skillsaw publish tree`), to GitHub Pages.
 on:
   push:
     branches: [main]
@@ -11,6 +11,8 @@ on:
       - 'docs/media/**'
       - 'docs/prd/**'
       - 'docs/index.html'
+      - 'docs/tree.json'
+      - '.skillsaw/config.json'
       - 'docs-app/**'
       - 'packages/*/src/**'
       - '.github/workflows/pages.yml'
@@ -45,7 +47,8 @@ jobs:
           mkdir -p _site/media
           cp -R docs/site/. _site/
           cp docs/media/*.gif _site/media/
-          mkdir -p _site/docs && cp -R docs/prd docs/index.html _site/docs/
+          # The knowledge base: the viewer, each page at its old address, the Markdown map.
+          npx -y @skillsaw/cli@0.6 publish tree --assets files --out _site/docs
           cp -R docs-app/dist _site/guide
           # Deep links into the guide land on Pages' 404; the app routes them.
           cp docs-app/dist/index.html _site/404.html

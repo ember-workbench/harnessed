@@ -24,6 +24,7 @@
 | `@harnessed-ts/route`          | deprecated: re-exports `PageHarness` as `RouteHarness` for one release                                                                                                                                                              |
 | `@harnessed-ts/eslint-plugin`  | the eleven rules in [ESLint plugin](eslint-plugin.md)                                                                                                                                                                               |
 | `@harnessed-ts/claude`         | authoring skill, rules, templates, and the install CLI                                                                                                                                                                              |
+| `@harnessed-ts/cli`            | copies the source of the Ember driver, its mock and the QUnit and Chai assertions into an Ember app (`npx @harnessed-ts/cli add ember`), as shadcn/ui does                                                                          |
 
 ## Extras in `@harnessed-ts/playwright`
 

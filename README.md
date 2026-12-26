@@ -1163,6 +1163,14 @@ npm i -D @testing-library/dom @testing-library/user-event
 npm i -D @babel/plugin-proposal-decorators @babel/plugin-transform-typescript @babel/plugin-transform-class-static-block
 ```
 
+Or copy the source of the driver and the QUnit assertions into your app, in place of
+`@harnessed-ts/ember` and `@harnessed-ts/qunit`, so that you can change them
+([Copy the source](https://ember-workbench.dev/harnessed/guide/getting-started/copy.md)):
+
+```bash
+npx @harnessed-ts/cli add ember qunit
+```
+
 Add `@harnessed-ts/core/babel` to the app's Babel config (see
 [Required setup](#required-setup)), then build envs with `ember()`. Queries
 resolve through the shared resolver. Clicks and fills go through
@@ -1941,6 +1949,7 @@ config alone.
 | `@harnessed-ts/route`          | deprecated: re-exports `PageHarness` as `RouteHarness` for one release                                                                                                                                                              |
 | `@harnessed-ts/eslint-plugin`  | the eleven rules above                                                                                                                                                                                                              |
 | `@harnessed-ts/claude`         | authoring skill, rules, templates, and the install CLI                                                                                                                                                                              |
+| `@harnessed-ts/cli`            | copies the source of the Ember driver, its mock and the QUnit and Chai assertions into an Ember app (`npx @harnessed-ts/cli add ember`), as shadcn/ui does                                                                          |
 
 ### Extras in `@harnessed-ts/playwright`
 

@@ -35,7 +35,7 @@
     "test:rules": "pnpm --filter @harnessed-ts/eslint-plugin test",
     "clean": "pnpm -r --filter './packages/*' run clean && rm -rf tsconfig.tsbuildinfo",
     "test:scripts": "node --test scripts/*.test.mjs",
-    "test:units": "pnpm test:scripts && pnpm --filter @harnessed-ts/core --filter @harnessed-ts/mock --filter @harnessed-ts/resolve --filter @harnessed-ts/chai --filter @harnessed-ts/should --filter @harnessed-ts/qunit --filter @harnessed-ts/testcafe --filter @harnessed-ts/nightwatch --filter @harnessed-ts/gherkin --filter @harnessed-ts/claude --filter @harnessed-ts/skills --filter @harnessed-ts/storybook test"
+    "test:units": "pnpm test:scripts && pnpm --filter @harnessed-ts/core --filter @harnessed-ts/mock --filter @harnessed-ts/resolve --filter @harnessed-ts/chai --filter @harnessed-ts/should --filter @harnessed-ts/qunit --filter @harnessed-ts/testcafe --filter @harnessed-ts/nightwatch --filter @harnessed-ts/gherkin --filter @harnessed-ts/claude --filter @harnessed-ts/skills --filter @harnessed-ts/storybook --filter @harnessed-ts/cli test"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

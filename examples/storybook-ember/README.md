@@ -6,7 +6,7 @@ panel shows each harness method as a step, and every interaction resolves once
 Ember has settled. The same stories open as fixtures from Playwright through
 `StoryPage`.
 
-[Open in StackBlitz](https://stackblitz.com/github/joegaudet/harnessed/tree/main/examples/storybook-ember?file=src/login-form.stories.gts)
+[Open in StackBlitz](https://stackblitz.com/github/ember-workbench/harnessed/tree/main/examples/storybook-ember?file=src/login-form.stories.gts)
 
 ```bash
 npm install

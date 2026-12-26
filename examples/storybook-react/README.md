@@ -5,7 +5,7 @@ function calls the harness rather than querying the canvas, and the
 Interactions panel shows each harness method as a step. The same stories open
 as fixtures from Playwright through `StoryPage`.
 
-[Open in StackBlitz](https://stackblitz.com/github/joegaudet/harnessed/tree/main/examples/storybook-react?file=src/LoginForm.stories.tsx)
+[Open in StackBlitz](https://stackblitz.com/github/ember-workbench/harnessed/tree/main/examples/storybook-react?file=src/LoginForm.stories.tsx)
 
 ```bash
 npm install

@@ -1,5 +1,5 @@
 {
-  "repo": "joegaudet/harnessed",
+  "repo": "ember-workbench/harnessed",
   "node": "24",
   "npm": {
     "packages": "packages/*",

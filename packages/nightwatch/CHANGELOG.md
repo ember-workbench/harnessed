@@ -1,5 +1,14 @@
 # @harnessed-ts/nightwatch
 
+## 0.15.0
+
+### Patch Changes
+
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [584111e]
+  - @harnessed-ts/core@0.15.0
+  - @harnessed-ts/resolve@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

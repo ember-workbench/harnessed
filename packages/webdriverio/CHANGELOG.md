@@ -1,5 +1,16 @@
 # @harnessed-ts/webdriverio
 
+## 0.15.0
+
+### Patch Changes
+
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [b5f6498]
+- Updated dependencies [584111e]
+  - @harnessed-ts/mock@0.15.0
+  - @harnessed-ts/core@0.15.0
+  - @harnessed-ts/resolve@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

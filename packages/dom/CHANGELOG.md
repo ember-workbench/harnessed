@@ -1,5 +1,19 @@
 # @harnessed-ts/dom
 
+## 0.15.0
+
+### Patch Changes
+
+- b670a00: `isVisible()` answers `true` for a `visibility: visible` node in a hidden parent, as a browser does.
+  `isVisible()`, `count()` and `waitFor()` refuse a `data-test-*` test id that is not a plain name at
+  once, and do not read it as absent.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [b5f6498]
+- Updated dependencies [584111e]
+  - @harnessed-ts/mock@0.15.0
+  - @harnessed-ts/core@0.15.0
+  - @harnessed-ts/resolve@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

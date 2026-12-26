@@ -1,5 +1,19 @@
 # @harnessed-ts/puppeteer
 
+## 0.15.0
+
+### Patch Changes
+
+- e4ae904: After `resetMocks()`, a page can load again: each request had no answer and waited. A second mock
+  of a page can mock sockets. `HarRecording.stop()` waits up to one second for a response that is still
+  being read. A chord that Puppeteer cannot press holds no modifier after it fails.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [b5f6498]
+- Updated dependencies [584111e]
+  - @harnessed-ts/mock@0.15.0
+  - @harnessed-ts/core@0.15.0
+  - @harnessed-ts/resolve@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

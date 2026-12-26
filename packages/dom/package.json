@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/dom",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Testing Library / jsdom driver for @harnessed-ts/core. Framework-agnostic — no React dependency.",
   "keywords": [
     "testing",

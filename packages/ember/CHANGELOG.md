@@ -1,5 +1,20 @@
 # @harnessed-ts/ember
 
+## 0.15.0
+
+### Patch Changes
+
+- 9e94593: `press('Tab')` goes into the element that has focus, such as a dialog, and to the first field when
+  nothing has focus. `press('Shift+Tab')` goes out to an element around it that takes focus, as in a
+  browser. `isVisible()`, `count()` and `waitFor()` refuse a `data-test-*` test id that is not a
+  plain name at once, and do not read it as absent.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [b5f6498]
+- Updated dependencies [584111e]
+  - @harnessed-ts/mock@0.15.0
+  - @harnessed-ts/core@0.15.0
+  - @harnessed-ts/resolve@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

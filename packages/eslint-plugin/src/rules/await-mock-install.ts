@@ -25,7 +25,7 @@ function property(member: Node): string | undefined {
   return key?.type === 'Identifier' ? (key['name'] as string) : undefined
 }
 
-function resolveInit(identifier: Node, scope: Scope.Scope): Node | undefined {
+function resolveInit(identifier: Node, scope: Scope.Scope): Node | null | undefined {
   const name = identifier['name'] as string
   let current: Scope.Scope | null = scope
   while (current !== null) {
@@ -33,7 +33,7 @@ function resolveInit(identifier: Node, scope: Scope.Scope): Node | undefined {
     if (variable !== undefined) {
       const def = variable.defs[0]
       if (def?.type !== 'Variable') return undefined
-      return (def.node as unknown as Node)['init'] as Node | undefined
+      return (def.node as unknown as Node)['init'] as Node | null
     }
     current = current.upper
   }
@@ -45,19 +45,26 @@ function resolveInit(identifier: Node, scope: Scope.Scope): Node | undefined {
  * variable initialised from one, or something named `mocks` — the fixture,
  * `world.mocks`, a play function's `context.mocks`.
  */
-function isMock(node: Node | undefined, scope: Scope.Scope): boolean {
-  if (node === undefined) return false
-  if (node.type === 'AwaitExpression') return isMock(node['argument'] as Node, scope)
+function isMock(start: Node | undefined, scope: Scope.Scope): boolean {
+  // `var a = b; var b = a` leads back to where it started.
+  const seen = new Set<Node>()
+  let node: Node | null | undefined = start
+  while (node !== undefined && node !== null && !seen.has(node)) {
+    seen.add(node)
+    if (node.type === 'AwaitExpression') node = node['argument'] as Node
+    else if (node.type === 'Identifier' && node['name'] !== 'mocks') node = resolveInit(node, scope)
+    else return readsAsMock(node)
+  }
+  return false
+}
+
+/** A call of a factory, or the name `mocks`. */
+function readsAsMock(node: Node): boolean {
   if (node.type === 'CallExpression') {
     const callee = node['callee'] as Node
     return callee.type === 'Identifier' && FACTORIES.has(callee['name'] as string)
   }
-  if (node.type === 'MemberExpression') return property(node) === 'mocks'
-  if (node.type === 'Identifier') {
-    if (node['name'] === 'mocks') return true
-    return isMock(resolveInit(node, scope), scope)
-  }
-  return false
+  return node.type === 'Identifier' || property(node) === 'mocks'
 }
 
 /** Walks `x.get(…).once().delay(…)` back to `x`, if the chain starts at a route method. */
@@ -74,18 +81,17 @@ function routeRoot(call: Node): Node | undefined {
   return undefined
 }
 
+/** Whether `object.name(…)` is `mock.graphql.query(…)` or kin, on a harnessed mock. */
+function installsGraphql(name: string, object: Node, scope: Scope.Scope): boolean {
+  if (!GRAPHQL_METHODS.has(name) || object.type !== 'MemberExpression') return false
+  return property(object) === 'graphql' && isMock(object['object'] as Node, scope)
+}
+
 /** Whether `object.name(…)` installs a harnessed mock. */
 function installsMock(name: string, object: Node, scope: Scope.Scope): boolean {
-  const graphql =
-    GRAPHQL_METHODS.has(name) &&
-    object.type === 'MemberExpression' &&
-    property(object) === 'graphql' &&
-    isMock(object['object'] as Node, scope)
-  return (
-    graphql ||
-    (name === 'reply' && isMock(routeRoot(object), scope)) ||
-    (INSTALLS.has(name) && isMock(object, scope))
-  )
+  if (name === 'reply') return isMock(routeRoot(object), scope)
+  if (INSTALLS.has(name)) return isMock(object, scope)
+  return installsGraphql(name, object, scope)
 }
 
 /**

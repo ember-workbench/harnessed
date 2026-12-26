@@ -265,6 +265,19 @@ describe('harness-public-surface', () => {
         }`,
       },
       {
+        name: 'a public @ChildHarness with an element as its first value',
+        filename: HARNESS,
+        code: `class H extends ComponentHarness { @ChildHarness(Row) accessor row = this.self }`,
+      },
+      {
+        name: 'a public method that returns nothing, or a value read off an element',
+        filename: HARNESS,
+        code: `class H extends ComponentHarness {
+          async open() { if (this.done) return; return this.self?.text() }
+          either() { return this.name ?? 'none' }
+        }`,
+      },
+      {
         name: 'an ES private element field',
         filename: HARNESS,
         code: `class H extends ComponentHarness { @ByLabel('Email') accessor #email!: Query }`,
@@ -376,6 +389,23 @@ describe('harness-public-surface', () => {
           { messageId: 'publicElementField', data: { name: 'hint' } },
           { messageId: 'publicElementField', data: { name: 'line' } },
         ],
+      },
+      {
+        name: 'an element through a cast, an optional chain or either side of ?? and ?:',
+        filename: HARNESS,
+        code: `class H extends ComponentHarness {
+          cast() { return this.self as Query }
+          chain() { return this.self?.first() }
+          left() { return this.self ?? 1 }
+          right() { return 1 ?? this.self }
+          yes() { return a ? this.self : 1 }
+          no() { return a ? 1 : this.self }
+          both() { return a ? (this.self ?? 1) : 1 }
+        }`,
+        errors: ['cast', 'chain', 'left', 'right', 'yes', 'no', 'both'].map(method => ({
+          messageId: 'returnsElement',
+          data: { method },
+        })),
       },
       {
         name: 'a getter that hands out a decorated element',

@@ -59,15 +59,18 @@ function elementTypeIn(node: unknown, appNames: Set<string>): string | undefined
   const typed = node as Node
   const own = typed.type === 'TSTypeReference' ? referencedElementType(typed, appNames) : undefined
   if (own !== undefined) return own
-  for (const [key, value] of Object.entries(typed)) {
-    if (key === 'parent' || key === 'loc' || key === 'range') continue
-    const children = Array.isArray(value) ? value : [value]
-    for (const child of children) {
-      const found = elementTypeIn(child, appNames)
-      if (found !== undefined) return found
-    }
+  for (const child of childrenOf(typed)) {
+    const found = elementTypeIn(child, appNames)
+    if (found !== undefined) return found
   }
   return undefined
+}
+
+const NOT_CHILDREN = new Set(['parent', 'loc', 'range'])
+
+/** The values of a node that can hold other nodes, lists of nodes laid flat. */
+function childrenOf(node: Node): unknown[] {
+  return Object.entries(node).flatMap(([key, value]) => (NOT_CHILDREN.has(key) ? [] : value))
 }
 
 /** The name of a type reference, when it names an element type and not an app type. */
@@ -111,39 +114,29 @@ function fieldKey(member: ClassMember): string | undefined {
   return member.key?.type === 'PrivateIdentifier' ? `#${name}` : name
 }
 
+/** Expressions that hand on what is in them, and where it is. */
+const HANDS_ON = new Map<string, readonly string[]>([
+  ['AwaitExpression', ['argument']],
+  ['ChainExpression', ['expression']],
+  ['TSAsExpression', ['expression']],
+  ['TSNonNullExpression', ['expression']],
+  ['TSSatisfiesExpression', ['expression']],
+  ['ConditionalExpression', ['consequent', 'alternate']],
+  ['LogicalExpression', ['left', 'right']],
+])
+
 /**
  * True when an expression is a query, not something a query said: `this.self`,
  * `this.elementBy(…)`, a decorated element field, or any of those narrowed by
  * `first()` / `last()` / `nth()`.
  */
 function isElement(expression: Node, elementFields: Set<string>): boolean {
-  switch (expression.type) {
-    case 'AwaitExpression':
-      return isElement(expression.argument as Node, elementFields)
-    case 'ChainExpression':
-    case 'TSAsExpression':
-    case 'TSNonNullExpression':
-    case 'TSSatisfiesExpression':
-      return isElement(expression.expression as Node, elementFields)
-    case 'ConditionalExpression':
-      return (
-        isElement(expression.consequent as Node, elementFields) ||
-        isElement(expression.alternate as Node, elementFields)
-      )
-    case 'LogicalExpression':
-      return (
-        isElement(expression.left as Node, elementFields) ||
-        isElement(expression.right as Node, elementFields)
-      )
-    case 'MemberExpression': {
-      const name = thisMemberName(expression)
-      return name === 'self' || (name !== undefined && elementFields.has(name))
-    }
-    case 'CallExpression':
-      return isElementCall(expression, elementFields)
-    default:
-      return false
+  for (const key of HANDS_ON.get(expression.type) ?? []) {
+    if (isElement(expression[key] as Node, elementFields)) return true
   }
+  if (expression.type === 'CallExpression') return isElementCall(expression, elementFields)
+  const name = thisMemberName(expression)
+  return name === 'self' || (name !== undefined && elementFields.has(name))
 }
 
 /** `this.elementBy(…)`, or a query narrowed by `first()` / `last()` / `nth()`. */
@@ -265,7 +258,7 @@ const rule: Rule.RuleModule = {
 
     function checkMember(member: ClassMember, elementFields: Set<string>): void {
       if (METHOD_TYPES.has(member.type)) {
-        if (member.kind !== 'constructor') checkFunction(member, member.value as Fn)
+        checkFunction(member, member.value as Fn)
         return
       }
       if (!FIELD_TYPES.has(member.type) || !isPublicMember(member)) return
@@ -274,11 +267,17 @@ const rule: Rule.RuleModule = {
         reportField(member)
       } else if (isFunction(field.value)) {
         checkFunctionField(member, field, elementFields)
-      } else if (decoratorNames(member).includes('ChildHarness')) {
-        // A child harness may stay public.
-      } else if (isElementValuedField(field, elementFields)) {
+      } else if (handsOutElement(field, elementFields)) {
         reportField(member)
       }
+    }
+
+    /** A field whose type or value is an element. A child harness may stay public. */
+    function handsOutElement(field: Field, elementFields: Set<string>): boolean {
+      return (
+        !decoratorNames(field).includes('ChildHarness') &&
+        isElementValuedField(field, elementFields)
+      )
     }
 
     /** `open = () => this.self` is a method in all but syntax. */
@@ -318,7 +317,7 @@ const rule: Rule.RuleModule = {
     }
 
     function checkFunction(member: ClassMember, fn: Fn): void {
-      if (!isPublicMember(member)) return
+      if (member.kind === 'constructor' || !isPublicMember(member)) return
       const method = memberName(member) ?? '(computed)'
 
       const returned = elementTypeIn(fn.returnType?.typeAnnotation, appNames)
@@ -359,6 +358,18 @@ const rule: Rule.RuleModule = {
       return FIELD_TYPES.has(member.type) ? member : undefined
     }
 
+    /** The public member that a return statement answers for, with the elements of its class. */
+    function publicReturnOf(
+      node: Rule.Node,
+    ): { member: ClassMember; elementFields: Set<string> } | undefined {
+      const fn = enclosingFunction(node)
+      const member = fn === undefined ? undefined : publicMemberOf(fn)
+      if (fn === undefined || member === undefined) return undefined
+      const owner = enclosingClass(fn)
+      const elementFields = owner === undefined ? undefined : elementFieldsOf.get(owner)
+      return elementFields === undefined ? undefined : { member, elementFields }
+    }
+
     return {
       Program(node) {
         appNames = appImportsOf(node as unknown as Node)
@@ -367,16 +378,10 @@ const rule: Rule.RuleModule = {
       ClassExpression: node => checkClass(node as unknown as Rule.Node),
       ReturnStatement(node) {
         if (node.argument === null || node.argument === undefined) return
-        const current = enclosingFunction(node as unknown as Rule.Node)
-        const member = current === undefined ? undefined : publicMemberOf(current)
-        if (current === undefined || member === undefined) return
-
-        const owner = enclosingClass(current)
-        if (owner === undefined) return
-        const elementFields = elementFieldsOf.get(owner)
-        if (elementFields === undefined) return
-        if (!isElement(node.argument as unknown as Node, elementFields)) return
-        reportReturn(node as unknown as Rule.Node, member)
+        const returning = publicReturnOf(node as unknown as Rule.Node)
+        if (returning === undefined) return
+        if (!isElement(node.argument as unknown as Node, returning.elementFields)) return
+        reportReturn(node as unknown as Rule.Node, returning.member)
       },
     }
   },

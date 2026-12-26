@@ -17,7 +17,7 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/user-event": "^14.6.7",
     "@types/node": "^26.6.11",
-    "cypress": "^16.4.0",
+    "cypress": "^16.6.0",
     "start-server-and-test": "^3.0.12",
     "test-app-cypress-e2e": "workspace:*",
     "test-app-ember-vite": "workspace:*",

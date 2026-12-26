@@ -26,11 +26,10 @@ permissions:
   id-token: write
 
 jobs:
-  deploy:
+  # The build and the deploy are two jobs. In one job, the deploy step asked for the artifact
+  # too soon after the upload and did not find it, and a second run uploaded a second artifact.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -51,5 +50,21 @@ jobs:
           # Deep links into the guide land on Pages' 404; the app routes them.
           cp docs-app/dist/index.html _site/404.html
       - uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      # Pages can refuse a deployment for a short time ("Deployment failed, try again later").
+      # Wait, then try one more time, so that a push publishes with no re-run by hand.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5

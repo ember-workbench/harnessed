@@ -143,6 +143,11 @@ a {
   max-width: 50rem;
 }
 
+.guide-prose img {
+  max-width: 100%;
+  height: auto;
+}
+
 .guide-prose h1 {
   margin: 0.5rem 0 0.75rem;
   font-size: clamp(2rem, 4vw, 2.6rem);

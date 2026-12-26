@@ -25,10 +25,16 @@ export function highlighter(): Promise<HighlighterCore> {
   }))
 }
 
+/** The colours of the code. The comments of github-dark are too dim on the surface of the guide. */
+export const CODE_THEMES = {
+  themes: { light: 'github-light', dark: 'github-dark' },
+  defaultColor: 'light-dark()',
+  colorReplacements: { 'github-dark': { '#6a737d': '#9da0a6' } },
+} as const
+
 export async function highlight(code: string, lang = 'glimmer-ts'): Promise<string> {
   return (await highlighter()).codeToHtml(code.trimEnd(), {
     lang,
-    themes: { light: 'github-light', dark: 'github-dark' },
-    defaultColor: 'light-dark()',
+    ...CODE_THEMES,
   })
 }

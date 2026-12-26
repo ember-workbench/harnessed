@@ -27,7 +27,10 @@
     <meta property="og:image" content="https://ember-workbench.dev/harnessed/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="harnessed: test harnesses for components and pages." />
+    <meta
+      property="og:image:alt"
+      content="Harnessed: Test harnesses for unit and end-to-end tests."
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#1b1c1e" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -506,7 +509,8 @@ const form = await LoginFormHarness.render(LoginForm) // Angular</code></pre>
                   <code>npx @harnessed-ts/cli add ember</code> copies the source of the Ember driver
                   into <code>tests/harnessed/</code>, so that you can change how it clicks, fills
                   and settles. The copy still uses <code>@harnessed-ts/core</code>, and
-                  <code>LoginFormHarness</code> does not change.
+                  <code>LoginFormHarness</code> does not change. The CLI comes to npm with the next
+                  release of Harnessed.
                 </p>
               </div>
               <div>

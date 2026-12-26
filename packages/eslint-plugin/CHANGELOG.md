@@ -1,5 +1,19 @@
 # @harnessed-ts/eslint-plugin
 
+## 0.15.0
+
+### Patch Changes
+
+- 55f877c: `await-mock-install` no longer stops ESLint with an error on a variable that has no initial value,
+  such as `let app` before `app.use(…)`. `require-host` knows `@core.Harness(…)`. A harness or test
+  directory can start with `./` or end with `/`, and a `testFiles` glob can have a wildcard in
+  braces. `meta.version` is the version of the package, so the ESLint cache starts again after an
+  upgrade.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [fffade2]
+- Updated dependencies [584111e]
+  - @harnessed-ts/config@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

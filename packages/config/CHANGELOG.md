@@ -1,5 +1,15 @@
 # @harnessed-ts/config
 
+## 0.15.0
+
+### Patch Changes
+
+- fffade2: `loadConfig` and `loadConfigFor` accept a relative path. A relative path gave an error when the
+  folder had a `harnessed.config.ts`, and `loadConfigFor` did not look above the working directory.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [584111e]
+  - @harnessed-ts/core@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

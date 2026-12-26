@@ -1,5 +1,16 @@
 # @harnessed-ts/should
 
+## 0.15.0
+
+### Patch Changes
+
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- 393b236: `eql` and `deep.equal` no longer pass for two errors, URLs or `URLSearchParams` with different text,
+  or for two sets with a different number of equal members. `include` no longer passes for a property
+  that the object does not have. A failure message can print a date that is not valid.
+- Updated dependencies [584111e]
+  - @harnessed-ts/core@0.15.0
+
 ## 0.14.0
 
 ### Minor Changes

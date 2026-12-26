@@ -1,5 +1,22 @@
 # @harnessed-ts/playwright
 
+## 0.15.0
+
+### Patch Changes
+
+- b670a00: `toMatchDesign` no longer waits without end for an animation that does not finish, such as a
+  spinner. A region or a machine name can hold a quote. The text of a masked region that `regions`
+  maps is left out of the region around it. `configureDesigns({ base: 'C:/designs' })` is a folder. A design
+  with a long ref, such as a `data:` URL, no longer breaks the HTML report.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [b5f6498]
+- Updated dependencies [584111e]
+- Updated dependencies [393b236]
+  - @harnessed-ts/mock@0.15.0
+  - @harnessed-ts/core@0.15.0
+  - @harnessed-ts/gherkin@0.15.0
+  - @harnessed-ts/should@0.15.0
+
 ## 0.14.0
 
 ### Minor Changes

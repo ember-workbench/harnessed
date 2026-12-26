@@ -1,5 +1,19 @@
 # @harnessed-ts/mock
 
+## 0.15.0
+
+### Patch Changes
+
+- b5f6498: `.once()` and `.times(n)` answer the right number of requests when requests run at the same time.
+  A pattern with the g flag matches each request. A predicate, a validator or a reply schema that
+  throws is reported by `verify()`, and the request is answered: it could wait without end. A request
+  with a `variables` parameter that is not JSON, or a path escape that is not valid, is answered too.
+  `fromHar` replays each cookie of a response, and a request that failed. A mocked WebSocket sends
+  its close event after `close()`, not inside it.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [584111e]
+  - @harnessed-ts/core@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

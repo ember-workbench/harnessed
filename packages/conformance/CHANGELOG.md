@@ -1,5 +1,21 @@
 # @harnessed-ts/conformance
 
+## 0.15.0
+
+### Patch Changes
+
+- 1dddb23: The spec "attribute() returns null for an attribute that is not set" now reads an attribute that is
+  not set. Before, a driver that gave an empty string passed it. The catalog's own `deepEqual` tells an
+  array with holes from an empty one.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [b5f6498]
+- Updated dependencies [584111e]
+- Updated dependencies [393b236]
+  - @harnessed-ts/mock@0.15.0
+  - @harnessed-ts/core@0.15.0
+  - @harnessed-ts/page@0.15.0
+  - @harnessed-ts/should@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

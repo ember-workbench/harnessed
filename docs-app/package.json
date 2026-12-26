@@ -64,7 +64,7 @@
     "ember-primitives": "^0.60.1",
     "ember-qunit": "^9.2.0",
     "ember-repl": "8.2.3",
-    "ember-resolver": "^13.2.0",
+    "ember-resolver": "^13.3.0",
     "ember-source": "~7.3.0",
     "kolay": "5.4.0",
     "qunit": "^2.26.0",

@@ -30,9 +30,9 @@ module('Acceptance | guide palette', function (hooks) {
     await title.text.should.equal('Migrating from createApiStubs')
   })
 
-  test('the search button opens the palette on a section of a page', async function () {
+  test('the search of the header opens the palette on a section of a page', async function () {
     await visit('/')
-    await ScribeHarness.at(ember(), role('button', { name: /^Search/ })).self.click()
+    await ScribeHarness.at(ember(), role('link', { name: /^Search this site/ })).self.click()
     const palette = new PaletteHarness(ember())
     await palette.type('reading the chain')
     await palette.labels.should.include('Should assertions › Reading the chain')

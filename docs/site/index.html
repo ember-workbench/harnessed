@@ -29,335 +29,410 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="harnessed: test harnesses for components and pages." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css"
-    />
-    <!-- Code blocks are dark in both schemes, like an editor, so one theme. -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
-    />
+    <meta name="theme-color" content="#1b1c1e" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..500&family=Mona+Sans:wght@400..700&display=swap"
     />
+    <link rel="stylesheet" href="workbench-landing.css" />
     <link rel="stylesheet" href="site.css" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="workbench-footer.css" />
   </head>
   <body>
-    <nav class="site-nav">
-      <div class="container">
-        <ul>
-          <li class="brand">
-            <a href="https://joegaudet.com/" class="brand-link"
-              ><img src="logo.svg" alt="" width="28" height="28" /><strong>harnessed</strong></a
-            >
-          </li>
-        </ul>
-        <ul>
-          <li><a href="guide/">Guide</a></li>
-          <li><a href="#runners">Runners</a></li>
-          <li class="wide-only"><a href="#mocking">Mocking</a></li>
-          <li class="wide-only"><a href="#design">Design</a></li>
-          <li class="wide-only"><a href="#use-cases">Use cases</a></li>
-          <li class="wide-only"><a href="#try">Try it</a></li>
-          <li><a href="https://github.com/ember-workbench/harnessed">GitHub</a></li>
-        </ul>
-      </div>
-    </nav>
+    <!-- workbench-header: written by scripts/workbench-footer/footer.mjs; do not edit -->
+    <!-- prettier-ignore -->
+    <header class="wb-header">
+<div class="wb-bar">
+<a class="wb-home" href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="26" height="26"><span>Ember Workbench</span></a>
+<a class="wb-tool" href="./"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="26" height="26">Harnessed</a>
+<nav class="wb-nav" aria-label="Site">
+<ul>
+<li><a href="https://ember-workbench.dev/#tools">Tools</a></li>
+<li><a href="guide/">Guide</a></li>
+<li><a href="https://github.com/ember-workbench/harnessed">GitHub</a></li>
+</ul>
+</nav>
+<a class="wb-search" data-workbench-search="header" href="https://ember-workbench.dev/?q=" aria-label="Search this site and the Workbench"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5 20 20"/></svg><span class="wb-search-label">Search</span><span class="wb-search-key" aria-hidden="true"></span></a>
+<details class="wb-menu">
+<summary>Menu</summary>
+<nav aria-label="Site menu">
+<ul>
+<li><a href="https://ember-workbench.dev/#tools">Tools</a></li>
+<li><a href="guide/">Guide</a></li>
+<li><a href="https://github.com/ember-workbench/harnessed">GitHub</a></li>
+</ul>
+</nav>
+</details>
+</div>
+</header>
+    <!-- /workbench-header -->
 
-    <header class="hero-band">
-      <div class="wood" aria-hidden="true"></div>
-      <script>
-        // A new wood grain on each load: a random seed and grain size.
-        ;(() => {
-          const wood = document.currentScript.previousElementSibling
-          const s = Math.floor(Math.random() * 10000)
-          const f = `${(0.0004 + Math.random() * 0.0004).toFixed(5)} ${(0.007 + Math.random() * 0.005).toFixed(4)}`
-          const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900' preserveAspectRatio='none'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='2' seed='${s}'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 0.83  0 0 0 0 0.64  1 0 0 0 0'/><feComponentTransfer><feFuncA type='table' tableValues='0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0'/></feComponentTransfer></filter><rect width='1600' height='900' filter='url(#g)'/></svg>`
-          wood.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`
-        })()
-      </script>
-      <div class="container hero">
-        <div class="hero-copy">
-          <p class="eyebrow">Test harnesses for components and pages</p>
-          <h1>Test harnesses for <span class="gradient-text">unit and end-to-end tests</span>.</h1>
-          <p class="hero-sub">
+    <div class="wb-page" style="--a: #8558ea; --at: #bca3f3">
+      <header class="px top" id="top">
+        <h1 style="font-size: clamp(38px, 4.03cqw, 58px)">
+          Test harnesses for unit and <span style="white-space: nowrap">end-to-end</span> tests
+        </h1>
+        <div>
+          <p class="s2">
             A harness is a page object for a component. The same class drives a jsdom unit test, a
-            Storybook story and a Playwright or Cypress test. It works with 12 runners, and with
-            Ember, React, Angular, Vue, Solid and Svelte.
+            Storybook story and a Playwright or Cypress test.
           </p>
-          <div class="hero-actions">
-            <a href="guide/getting-started/installation.md" role="button">Get started</a>
-            <a href="https://github.com/ember-workbench/harnessed" role="button" class="ghost">
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-                <path
-                  fill="currentColor"
-                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
-                />
-              </svg>
-              GitHub
-            </a>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 20px">
+            <a class="b1" href="guide/getting-started/installation.md">Get started</a
+            ><a class="b2" href="https://github.com/ember-workbench/harnessed">GitHub</a>
           </div>
-          <div class="install">
-            <span class="prompt" aria-hidden="true">$</span>
-            <code>npm i -D @harnessed-ts/core @harnessed-ts/dom</code>
-          </div>
-          <div class="install">
-            <span class="prompt" aria-hidden="true">$</span>
-            <code>npx @harnessed-ts/cli add ember</code>
-          </div>
-          <p class="install-note">
-            Then install the driver package for your runner. In an Ember app, you can also copy the
-            source of the driver in and own it.
-          </p>
-          <p class="fine-print" id="fine-print">
-            * Each item with a solid border below has run the conformance suite. An item with a
-            dashed border has not run it yet.
-          </p>
         </div>
+      </header>
+      <div
+        class="stage"
+        role="img"
+        aria-label="An example app that uses Harnessed: the LoginFormHarness class, a sign-in form, and one test that passes in four runners. Each tag names a part."
+      >
+        <div class="in14">
+          <div
+            class="fg"
+            style="
+              height: 580px;
+              --f0: #1b1c1e;
+              --f1: #232427;
+              --f2: #2a2b2f;
+              --f3: #34363b;
+              --fl: rgba(255, 255, 255, 0.09);
+              --fl2: rgba(255, 255, 255, 0.15);
+              --ft: #ededee;
+              --fs: #b5b7bc;
+              --fm: #a0a3a9;
+              --fi: #ededee;
+              --fit: #1b1c1e;
+              --dot: rgba(255, 255, 255, 0.13);
+              --ok: #7bcf9d;
+              --wa: #e6b962;
+              --no: #f49a8b;
+              --in: #8fb7f0;
+              --vi: #c2a8f2;
+              --hk: #cf9bee;
+              --hs: #7bcf9d;
+              --hf: #8fb7f0;
+              --hn: #e6b962;
+              --hc: #9da0a6;
+              --rd: #33363b;
+              --rd2: #454950;
+              --mapb: #26282b;
+              --wat: #1d2f3a;
+              --prk: #26392e;
+              --a: #8558ea;
+              --at: #bca3f3;
+            "
+          >
+            <pre
+              class="a f0 lr"
+              style="
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 520px;
+                padding: 28px 28px;
+                font-size: 13px;
+                line-height: 1.86;
+              "
+            ><i class="f">@Harness</i>({ host: testId(<i class="t">'login-form'</i>) })
+<i class="k">class</i> LoginFormHarness <i class="k">extends</i> ComponentHarness {
+  <i class="f">@ByLabel</i>(<i class="t">'Email'</i>)
+  <i class="k">private</i> <i class="k">accessor</i> email!: Query
 
-        <svg
-          class="hero-art"
-          viewBox="0 0 720 570"
-          role="img"
-          aria-labelledby="hero-art-title"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <title id="hero-art-title">
-            One LoginFormHarness class between UI frameworks and unit and end-to-end test runners.
-            Solid borders are conformance-tested in CI; dashed ones are not yet supported.
-          </title>
-          <defs>
-            <radialGradient id="hero-glow">
-              <stop offset="0" stop-color="#7c3aed" stop-opacity="0.35" />
-              <stop offset="1" stop-color="#7c3aed" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="card-stroke" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#a78bfa" />
-              <stop offset="1" stop-color="#7c3aed" stop-opacity="0.4" />
-            </linearGradient>
-            <filter id="card-blur" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="18" />
-            </filter>
-            <path id="rope-0" pathLength="100" d="M150 175 C200 175 200 265 250 265" />
-            <path id="rope-1" pathLength="100" d="M150 211 C200 211 200 265 250 265" />
-            <path id="rope-2" pathLength="100" d="M150 247 C200 247 200 265 250 265" />
-            <path id="rope-3" pathLength="100" d="M150 283 C200 283 200 265 250 265" />
-            <path id="rope-4" pathLength="100" d="M150 319 C200 319 200 265 250 265" />
-            <path id="rope-5" pathLength="100" d="M150 355 C200 355 200 265 250 265" />
-            <path id="rope-6" pathLength="100" d="M470 265 C520 265 520 58 570 58" />
-            <path id="rope-7" pathLength="100" d="M470 265 C520 265 520 94 570 94" />
-            <path id="rope-8" pathLength="100" d="M470 265 C520 265 520 130 570 130" />
-            <path id="rope-9" pathLength="100" d="M470 265 C520 265 520 202 570 202" />
-            <path id="rope-10" pathLength="100" d="M470 265 C520 265 520 238 570 238" />
-            <path id="rope-11" pathLength="100" d="M470 265 C520 265 520 310 570 310" />
-            <path id="rope-12" pathLength="100" d="M470 265 C520 265 520 346 570 346" />
-            <path id="rope-13" pathLength="100" d="M470 265 C520 265 520 382 570 382" />
-            <path id="rope-14" pathLength="100" d="M470 265 C520 265 520 418 570 418" />
-            <path id="rope-15" pathLength="100" d="M470 265 C520 265 520 454 570 454" />
-            <path id="rope-16" pathLength="100" d="M470 265 C520 265 520 490 570 490" />
-            <path id="rope-17" pathLength="100" d="M470 265 C520 265 520 526 570 526" />
-            <path id="rope-18" pathLength="100" d="M470 265 C520 265 520 166 570 166" />
-            <path id="rope-g" pathLength="100" d="M360 174 L360 210" />
-          </defs>
+  <i class="f">@ByLabel</i>(<i class="t">'Password'</i>)
+  <i class="k">private</i> <i class="k">accessor</i> password!: Query
 
-          <ellipse cx="360" cy="265" rx="330" ry="267" fill="url(#hero-glow)" />
+  <i class="f">@ByRole</i>(<i class="t">'button'</i>, { name: /sign in/i })
+  <i class="k">private</i> <i class="k">accessor</i> submit!: Query
 
-          <g class="ropes">
-            <use href="#rope-0" />
-            <use href="#rope-1" />
-            <use href="#rope-2" />
-            <use href="#rope-3" />
-            <use href="#rope-4" />
-            <use href="#rope-5" />
-            <use href="#rope-6" />
-            <use href="#rope-7" />
-            <use href="#rope-8" />
-            <use href="#rope-9" />
-            <use href="#rope-10" />
-            <use href="#rope-11" />
-            <use href="#rope-12" />
-            <use href="#rope-13" />
-            <use href="#rope-14" />
-            <use href="#rope-15" />
-            <use href="#rope-16" />
-            <use href="#rope-17" class="todo" />
-            <use href="#rope-18" />
-            <use href="#rope-g" class="gherkin" />
-          </g>
-          <!-- Short bright dashes flow from the frameworks, through the harness, to the runners. -->
-          <g class="pulses">
-            <use href="#rope-0" style="--i: 0" />
-            <use href="#rope-1" style="--i: 1" />
-            <use href="#rope-6" style="--i: 2" />
-            <use href="#rope-7" style="--i: 3" />
-            <use href="#rope-8" style="--i: 4" />
-            <use href="#rope-11" style="--i: 5" />
-            <use href="#rope-12" style="--i: 6" />
-            <use href="#rope-13" style="--i: 7" />
-            <use href="#rope-14" style="--i: 8" />
-            <use href="#rope-15" style="--i: 9" />
-            <use href="#rope-18" style="--i: 10" />
-            <use href="#rope-9" style="--i: 11" />
-            <use href="#rope-10" style="--i: 12" />
-            <use href="#rope-2" style="--i: 13" />
-            <use href="#rope-3" style="--i: 14" />
-            <use href="#rope-5" style="--i: 15" />
-            <use href="#rope-4" style="--i: 16" />
-            <use href="#rope-16" style="--i: 17" />
-          </g>
-
-          <g class="nodes">
-            <rect x="10" y="161" width="140" height="28" rx="8" />
-            <rect x="10" y="197" width="140" height="28" rx="8" />
-            <rect x="10" y="233" width="140" height="28" rx="8" />
-            <rect x="10" y="269" width="140" height="28" rx="8" />
-            <rect x="10" y="305" width="140" height="28" rx="8" />
-            <rect x="10" y="341" width="140" height="28" rx="8" />
-            <rect x="570" y="44" width="140" height="28" rx="8" />
-            <rect x="570" y="80" width="140" height="28" rx="8" />
-            <rect x="570" y="116" width="140" height="28" rx="8" />
-            <rect x="570" y="152" width="140" height="28" rx="8" />
-            <rect x="570" y="188" width="140" height="28" rx="8" />
-            <rect x="570" y="224" width="140" height="28" rx="8" />
-            <rect x="570" y="296" width="140" height="28" rx="8" />
-            <rect x="570" y="332" width="140" height="28" rx="8" />
-            <rect x="570" y="368" width="140" height="28" rx="8" />
-            <rect x="570" y="404" width="140" height="28" rx="8" />
-            <rect x="570" y="440" width="140" height="28" rx="8" />
-            <rect x="570" y="476" width="140" height="28" rx="8" />
-            <rect class="todo" x="570" y="512" width="140" height="28" rx="8" />
-            <rect class="gherkin" x="310" y="148" width="100" height="26" rx="13" />
-          </g>
-          <g class="labels" text-anchor="middle" dominant-baseline="central">
-            <text x="80" y="175">React</text>
-            <text x="80" y="211">Ember</text>
-            <text x="80" y="247">Vue</text>
-            <text x="80" y="283">Svelte</text>
-            <text x="80" y="319">Angular</text>
-            <text x="80" y="355">Solid</text>
-            <text x="640" y="58">Testing Library</text>
-            <text x="640" y="94">Vitest browser</text>
-            <text x="640" y="130">Ember QUnit</text>
-            <text x="640" y="166">Storybook</text>
-            <text x="640" y="202">Bun test</text>
-            <text x="640" y="238">node:test</text>
-            <text x="640" y="310">Playwright</text>
-            <text x="640" y="346">Cypress</text>
-            <text x="640" y="382">WebdriverIO</text>
-            <text x="640" y="418">Puppeteer</text>
-            <text x="640" y="454">TestCafe</text>
-            <text x="640" y="490">Nightwatch</text>
-            <text class="todo" x="640" y="526">Detox</text>
-            <text class="gherkin" x="360" y="161">Gherkin</text>
-          </g>
-          <g class="groups">
-            <text x="10" y="147">UI frameworks</text>
-            <text x="570" y="30">Unit</text>
-            <text x="570" y="282">End-to-end</text>
-          </g>
-
-          <g class="legend" dominant-baseline="central">
-            <rect x="10" y="512" width="22" height="14" rx="4" />
-            <text x="42" y="519">Conformance-tested in CI</text>
-            <rect class="todo" x="10" y="536" width="22" height="14" rx="4" />
-            <text x="42" y="543">Not yet</text>
-          </g>
-
-          <g class="card">
-            <rect class="card-glow" x="260" y="220" width="200" height="90" rx="12" />
-            <rect class="card-body" x="250" y="210" width="220" height="110" rx="12" />
-            <circle cx="268" cy="228" r="3.5" />
-            <circle cx="280" cy="228" r="3.5" />
-            <circle cx="292" cy="228" r="3.5" />
-            <text class="muted" x="266" y="260">@Harness({ host })</text>
-            <!-- SVG renders whitespace between tspans as a visible space, so keep these on one line. -->
-            <!-- prettier-ignore -->
-            <text x="266" y="283"><tspan class="kw">class</tspan> LoginFormHarness</text>
-            <!-- prettier-ignore -->
-            <text x="282" y="306"><tspan class="fn">signInAs</tspan>(email, pw)</text>
-          </g>
-        </svg>
+  <i class="k">async</i> signInAs(email: string, password: string) {
+    <i class="k">await</i> this.email.fill(email)
+    <i class="k">await</i> this.password.fill(password)
+    <i class="k">await</i> this.submit.click()
+  }
+}</pre>
+            <div class="a" style="left: 520px; right: 0; top: 0; bottom: 0">
+              <div style="padding: 26px 60px 24px">
+                <div class="g" style="gap: 20px">
+                  <h4 style="font-size: 20px; letter-spacing: -0.015em">Sign in</h4>
+                  <div
+                    style="
+                      position: relative;
+                      border-radius: 11px;
+                      box-shadow: 0 0 0 2px var(--a);
+                      padding: 0;
+                      margin: 0;
+                    "
+                  >
+                    <div class="in">ada@example.com</div>
+                    <span
+                      style="
+                        position: absolute;
+                        right: 8px;
+                        top: -11px;
+                        background: var(--a);
+                        color: #fff;
+                        border-radius: 6px;
+                        font-size: 12px;
+                        font-weight: 600;
+                        padding: 1px 7px;
+                      "
+                      >email</span
+                    >
+                  </div>
+                  <div
+                    style="
+                      position: relative;
+                      border-radius: 11px;
+                      box-shadow: 0 0 0 2px var(--a);
+                      padding: 0;
+                      margin: 0;
+                    "
+                  >
+                    <div class="in">•••••••</div>
+                    <span
+                      style="
+                        position: absolute;
+                        right: 8px;
+                        top: -11px;
+                        background: var(--a);
+                        color: #fff;
+                        border-radius: 6px;
+                        font-size: 12px;
+                        font-weight: 600;
+                        padding: 1px 7px;
+                      "
+                      >password</span
+                    >
+                  </div>
+                  <div style="width: 112px">
+                    <div
+                      style="
+                        position: relative;
+                        border-radius: 11px;
+                        box-shadow: 0 0 0 2px var(--a);
+                        padding: 0;
+                        margin: 0;
+                      "
+                    >
+                      <span class="pb" style="height: 38px; width: 112px; justify-content: center"
+                        >Sign in</span
+                      ><span
+                        style="
+                          position: absolute;
+                          right: 8px;
+                          top: -11px;
+                          background: var(--a);
+                          color: #fff;
+                          border-radius: 6px;
+                          font-size: 12px;
+                          font-weight: 600;
+                          padding: 1px 7px;
+                        "
+                        >submit</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="mo lt s" style="margin: 0; padding: 15px 24px">
+                form.signInAs('ada@example.com', 'hunter2')
+              </p>
+              <div
+                class="g lt"
+                style="
+                  grid-template-columns: 22px 1fr auto;
+                  gap: 10px;
+                  align-items: center;
+                  height: 42px;
+                  padding: 0 24px;
+                "
+              >
+                <svg
+                  class="ok"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  style="flex: none"
+                >
+                  <path d="M3 8.6 6.4 12 13 4.6"></path></svg
+                ><span><b class="q">Testing Library</b> <span class="m">jsdom</span></span
+                ><span class="mo m">passed</span>
+              </div>
+              <div
+                class="g lt"
+                style="
+                  grid-template-columns: 22px 1fr auto;
+                  gap: 10px;
+                  align-items: center;
+                  height: 42px;
+                  padding: 0 24px;
+                "
+              >
+                <svg
+                  class="ok"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  style="flex: none"
+                >
+                  <path d="M3 8.6 6.4 12 13 4.6"></path></svg
+                ><span><b class="q">Playwright</b> <span class="m">Chromium</span></span
+                ><span class="mo m">passed</span>
+              </div>
+              <div
+                class="g lt"
+                style="
+                  grid-template-columns: 22px 1fr auto;
+                  gap: 10px;
+                  align-items: center;
+                  height: 42px;
+                  padding: 0 24px;
+                "
+              >
+                <svg
+                  class="ok"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  style="flex: none"
+                >
+                  <path d="M3 8.6 6.4 12 13 4.6"></path></svg
+                ><span><b class="q">Cypress</b> <span class="m">Chrome</span></span
+                ><span class="mo m">passed</span>
+              </div>
+              <div
+                class="g lt"
+                style="
+                  grid-template-columns: 22px 1fr auto;
+                  gap: 10px;
+                  align-items: center;
+                  height: 42px;
+                  padding: 0 24px;
+                "
+              >
+                <svg
+                  class="ok"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  style="flex: none"
+                >
+                  <path d="M3 8.6 6.4 12 13 4.6"></path></svg
+                ><span><b class="q">QUnit</b> <span class="m">Ember</span></span
+                ><span class="mo m">passed</span>
+              </div>
+              <p class="lt" style="margin: 0; padding: 14px 24px">
+                <b class="q ok">4 passed</b> <span class="m">from one class</span>
+              </p>
+            </div>
+          </div>
+          <span class="tg tl_" style="top: 76px; height: 24px"><code>@ByLabel</code></span
+          ><span class="wire" style="left: 192px; top: 88px; width: 40px"></span
+          ><span class="pin" style="left: 228px; top: 84px"></span
+          ><span class="tg tl_" style="top: 220px; height: 24px"><code>@ByRole</code></span
+          ><span class="wire" style="left: 192px; top: 232px; width: 40px"></span
+          ><span class="pin" style="left: 228px; top: 228px"></span
+          ><span class="tg tl_" style="top: 293px; height: 24px">your method</span
+          ><span class="wire" style="left: 192px; top: 305px; width: 40px"></span
+          ><span class="pin" style="left: 228px; top: 301px"></span
+          ><span class="tg tr_" style="top: 77px; height: 24px">the page object</span
+          ><span class="wire" style="left: 1182px; top: 89px; width: 66px"></span
+          ><span class="pin" style="left: 1178px; top: 85px"></span
+          ><span class="tg tr_" style="top: 258px; height: 24px">the test</span
+          ><span class="wire" style="left: 1092px; top: 270px; width: 156px"></span
+          ><span class="pin" style="left: 1088px; top: 266px"></span
+          ><span class="tg tr_" style="top: 388px; height: 24px">12 runners</span
+          ><span class="wire" style="left: 1230px; top: 400px; width: 18px"></span
+          ><span class="pin" style="left: 1226px; top: 396px"></span>
+        </div>
       </div>
-    </header>
-
-    <main class="container">
-      <section id="features">
-        <p class="eyebrow">Why harnessed</p>
-        <h2>
-          One API for each level of test<a
-            class="section-link"
-            href="#features"
-            aria-label="Link to “One API for each level of test”"
-            >#</a
-          >
-        </h2>
-        <div class="features">
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="m16 18 6-6-6-6" />
-              <path d="m8 6-6 6 6 6" />
-            </svg>
-            <h3>Write once</h3>
-            <p>The same harness class drives jsdom unit tests and real-browser end-to-end tests.</p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <circle cx="12" cy="5" r="2" />
-              <circle cx="5" cy="19" r="2" />
-              <circle cx="19" cy="19" r="2" />
-              <path d="M12 7v4m0 0-5.6 6.4M12 11l5.6 6.4" />
-            </svg>
-            <h3>Every runner</h3>
-            <p>
-              Testing Library, node:test, Bun, Playwright, Cypress, WebdriverIO, Nightwatch, Vitest,
-              Puppeteer, TestCafe, Ember and Angular, plus Storybook play functions.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-            <h3>Strict by default</h3>
-            <p>
-              Under every driver, a query that matches more than one element fails with an error. A
-              check for absence answers immediately.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="m12 2 10 5-10 5L2 7z" />
-              <path d="m2 12 10 5 10-5" />
-              <path d="m2 17 10 5 10-5" />
-            </svg>
-            <h3>Framework-agnostic</h3>
-            <p>Harnesses query the DOM, not React, Ember, Vue, Solid, Svelte or Angular.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="harness">
-        <p class="eyebrow">Concepts</p>
-        <h2>
-          What a harness is<a
-            class="section-link"
-            href="#harness"
-            aria-label="Link to “What a harness is”"
-            >#</a
-          >
-        </h2>
-        <p>
-          A harness is a class that drives a component the way a person does. The name of each
-          method says what the component <em>does</em>. Tests state intent. The harness owns the DOM
-          wiring.
-        </p>
-        <pre><code class="language-typescript">@Harness({ host: testId('login-form') })
+      <main>
+        <section id="features" class="px scn">
+          <h2>
+            One API for each level of test<a
+              class="section-link"
+              href="#features"
+              aria-label="Link to “One API for each level of test”"
+              >#</a
+            >
+          </h2>
+          <div class="win">
+            <div class="pn p2">
+              <div>
+                <h3>Write once</h3>
+                <p>
+                  The same harness class drives jsdom unit tests and real-browser end-to-end tests.
+                </p>
+              </div>
+              <div>
+                <h3>Every runner</h3>
+                <p>
+                  Testing Library, node:test, Bun, Playwright, Cypress, WebdriverIO, Nightwatch,
+                  Vitest, Puppeteer, TestCafe, Ember and Angular, plus Storybook play functions.
+                </p>
+              </div>
+              <div>
+                <h3>Strict by default</h3>
+                <p>
+                  Under every driver, a query that matches more than one element fails with an
+                  error. A check for absence answers immediately.
+                </p>
+              </div>
+              <div>
+                <h3>Framework-agnostic</h3>
+                <p>Harnesses query the DOM, not React, Ember, Vue, Solid, Svelte or Angular.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="harness" class="px scn">
+          <div class="side">
+            <div>
+              <h2>
+                What a harness is<a
+                  class="section-link"
+                  href="#harness"
+                  aria-label="Link to “What a harness is”"
+                  >#</a
+                >
+              </h2>
+              <p class="sub">
+                A harness is a class that drives a component the way a person does. The name of each
+                method says what the component <em>does</em>. Tests state intent. The harness owns
+                the DOM wiring.
+              </p>
+            </div>
+            <div>
+              <pre><code class="language-typescript">@Harness({ host: testId('login-form') })
 class LoginFormHarness extends ComponentHarness {
   @ByLabel('Email') private accessor email!: Query
   @ByLabel('Password') private accessor password!: Query
@@ -375,538 +450,754 @@ class LoginFormHarness extends ComponentHarness {
     return this.errorLine.text()
   }
 }</code></pre>
-        <div class="grid">
-          <article>
-            <header>jsdom, with Testing Library</header>
-            <pre><code class="language-tsx">render(&lt;LoginForm /&gt;)
+            </div>
+          </div>
+          <div class="rows">
+            <div>
+              <div><h3>jsdom, with Testing Library</h3></div>
+              <div>
+                <pre><code class="language-tsx">render(&lt;LoginForm /&gt;)
 const form = new LoginFormHarness(dom({ user: userEvent.setup() }))
 await form.signInAs('ada@example.com', 'hunter2')
 expect(await form.error()).toBeNull()</code></pre>
-          </article>
-          <article>
-            <header>A real browser, with Playwright</header>
-            <pre><code class="language-typescript">const form = new LoginFormHarness(pw(page))
+              </div>
+            </div>
+            <div>
+              <div><h3>A real browser, with Playwright</h3></div>
+              <div>
+                <pre><code class="language-typescript">const form = new LoginFormHarness(pw(page))
 await form.signInAs('ada@example.com', 'hunter2')
 await expect(form).toBeAbsent()</code></pre>
-          </article>
-          <article>
-            <header>Or should style, under any runner</header>
-            <pre><code class="language-typescript">import '@harnessed-ts/should/register'
+              </div>
+            </div>
+            <div>
+              <div><h3>Or should style, under any runner</h3></div>
+              <div>
+                <pre><code class="language-typescript">import '@harnessed-ts/should/register'
 
 await form.signInAs('ada@example.com', 'hunter2')
 await form.error.should.be.null()</code></pre>
-          </article>
-        </div>
-        <p>
-          Under a runner that renders, one call renders the component and returns its harness. The
-          call waits for the host. Register the runner's renderer once, in the test setup.
-        </p>
-        <pre><code class="language-typescript">const form = await LoginFormHarness.render(&lt;template&gt;&lt;LoginForm /&gt;&lt;/template&gt;) // Ember
+              </div>
+            </div>
+            <div>
+              <div>
+                <h3>Render in one call</h3>
+                <p>
+                  Under a runner that renders, one call renders the component and returns its
+                  harness. The call waits for the host. Register the runner's renderer once, in the
+                  test setup.
+                </p>
+                <p>
+                  <a href="guide/writing-harnesses/rendering.md">Render a harness</a>
+                  in the guide lists the setup for each runner.
+                </p>
+              </div>
+              <div>
+                <pre><code class="language-typescript">const form = await LoginFormHarness.render(&lt;template&gt;&lt;LoginForm /&gt;&lt;/template&gt;) // Ember
 const form = await LoginFormHarness.render(&lt;LoginForm /&gt;) // React, Testing Library or Vitest browser
 const form = await LoginFormHarness.render(LoginForm) // Angular</code></pre>
-        <p>
-          <a href="guide/writing-harnesses/rendering.md">Render a harness</a>
-          in the guide lists the setup for each runner.
-        </p>
-        <p>
-          As with shadcn, you can own the code. <code>npx @harnessed-ts/cli add ember</code> copies
-          the source of the Ember driver into <code>tests/harnessed/</code>, so that you can change
-          how it clicks, fills and settles. The copy still uses <code>@harnessed-ts/core</code>, and
-          <code>LoginFormHarness</code> does not change.
-        </p>
-        <div class="grid">
-          <article>
-            <header>Copy it in</header>
-            <pre><code class="language-bash">$ npx @harnessed-ts/cli add ember
+              </div>
+            </div>
+            <div>
+              <div>
+                <h3>Copy it in</h3>
+                <p>
+                  As with shadcn, you can own the code.
+                  <code>npx @harnessed-ts/cli add ember</code> copies the source of the Ember driver
+                  into <code>tests/harnessed/</code>, so that you can change how it clicks, fills
+                  and settles. The copy still uses <code>@harnessed-ts/core</code>, and
+                  <code>LoginFormHarness</code> does not change.
+                </p>
+              </div>
+              <div>
+                <pre><code class="language-bash">$ npx @harnessed-ts/cli add ember
 Created tests/harnessed/ember/index.ts
 Created tests/harnessed/ember/env.ts
 Created tests/harnessed/ember/driver-id.ts
 Created tests/harnessed/ember/ember-query.ts
 Created tests/harnessed/ember/navigation.ts
 Created tests/harnessed/ember/render.ts</code></pre>
-          </article>
-          <article>
-            <header>Your copy, with the same harness</header>
-            <pre><code class="language-typescript">import { ember } from 'my-app/tests/harnessed/ember'
+              </div>
+            </div>
+            <div>
+              <div><h3>Your copy, with the same harness</h3></div>
+              <div>
+                <pre><code class="language-typescript">import { ember } from 'my-app/tests/harnessed/ember'
 
 const form = new LoginFormHarness(ember())
 await form.signInAs('ada@example.com', 'hunter2')
 await form.error.should.be.null()</code></pre>
-          </article>
-        </div>
-      </section>
-
-      <section id="mocking">
-        <p class="eyebrow">Mocking</p>
-        <h2>
-          One API mock for each runner<a
-            class="section-link"
-            href="#mocking"
-            aria-label="Link to “One API mock for each runner”"
-            >#</a
-          >
-        </h2>
-        <p>
-          <code>@harnessed-ts/mock</code> describes the backend that a test needs. Each driver
-          intercepts requests in its own way. Playwright uses <code>page.route</code>, and Cypress
-          uses <code>cy.intercept</code>. Under Testing Library, Ember and Storybook, the driver
-          patches <code>fetch</code> and XHR in the page. Every runner uses the same handlers, and
-          the same conformance catalog tests them.
-        </p>
-        <pre><code class="language-typescript">@Api({ base: '/api/users' })
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="mocking" class="px scn">
+          <div class="side flip">
+            <div>
+              <h2>
+                One API mock for each runner<a
+                  class="section-link"
+                  href="#mocking"
+                  aria-label="Link to “One API mock for each runner”"
+                  >#</a
+                >
+              </h2>
+              <p class="sub">
+                <code>@harnessed-ts/mock</code> describes the backend that a test needs. Each driver
+                intercepts requests in its own way. Playwright uses <code>page.route</code>, and
+                Cypress uses <code>cy.intercept</code>. Under Testing Library, Ember and Storybook,
+                the driver patches <code>fetch</code> and XHR in the page. Every runner uses the
+                same handlers, and the same conformance catalog tests them.
+              </p>
+            </div>
+            <div>
+              <pre><code class="language-typescript">@Api({ base: '/api/users' })
 class UsersApi extends ApiHarness {
   @Get('/:id')
   byId({ params }: MockRequest&lt;{ id: string }&gt;) {
     return params.id === '1' ? json({ name: 'Ada' }) : notFound()
   }
 }</code></pre>
-        <div class="grid">
-          <article>
-            <header>jsdom, with Testing Library</header>
-            <pre><code class="language-tsx">const api = mock(dom({ user }), { scope: '/api/**' })
+            </div>
+          </div>
+          <div class="rows">
+            <div>
+              <div><h3>jsdom, with Testing Library</h3></div>
+              <div>
+                <pre><code class="language-tsx">const api = mock(dom({ user }), { scope: '/api/**' })
 await api.use(UsersApi)
 render(&lt;Profile id="1" /&gt;)
 expect(await profile.name()).toBe('Ada')</code></pre>
-          </article>
-          <article>
-            <header>A real browser, with Playwright</header>
-            <pre><code class="language-typescript">const api = mock(pw(page), { scope: '/api/**' })
+              </div>
+            </div>
+            <div>
+              <div><h3>A real browser, with Playwright</h3></div>
+              <div>
+                <pre><code class="language-typescript">const api = mock(pw(page), { scope: '/api/**' })
 await api.use(UsersApi, { byId: () =&gt; serverError() })
 await profile.goto()
 expect(await profile.error()).toBe('500')</code></pre>
-          </article>
-        </div>
-        <ul>
-          <li>
-            <strong>Builders for every format</strong>: JSON, text, files, forms, problem details,
-            JSON:API, GraphQL, server-sent events and NDJSON streams, network errors and hangs.
-          </li>
-          <li>
-            <strong>Nothing goes unanswered by accident</strong>: a request that no mock answers
-            fails the test, and the error names the request. A log keeps each request with its
-            parsed body. Every assertion style can check the log.
-          </li>
-          <li>
-            <strong>Mocks that cannot drift</strong>: you can validate them against an OpenAPI
-            document or a GraphQL schema. You can type them from openapi-typescript. You can also
-            replay a HAR or reuse MSW handlers.
-          </li>
-          <li>
-            <strong>WebSockets, state and test data</strong>: mocked sockets, per-test state, and
-            deterministic factories.
-          </li>
-        </ul>
-        <p><a href="guide/mocking/mocking-apis.md">Mocking APIs, in full</a>.</p>
-      </section>
-
-      <section id="design">
-        <p class="eyebrow">Design matching</p>
-        <h2>
-          One matcher for the whole screen<a
-            class="section-link"
-            href="#design"
-            aria-label="Link to “One matcher for the whole screen”"
-            >#</a
-          >
-        </h2>
-        <p>
-          A harness knows its host. <code>matchDesign</code> renders the design in the same state
-          and at the same size. Then it compares each <code>data-region</code>: its place, its size,
-          its text and its pixels. A failure names the region, so a reviewer reads "the retry button
-          moved 14 px", not only a red image.
-        </p>
-        <pre><code class="language-typescript">import '@harnessed-ts/playwright/design'
+              </div>
+            </div>
+          </div>
+          <div class="win">
+            <div class="pn p2">
+              <div>
+                <h3>Builders for every format</h3>
+                <p>
+                  JSON, text, files, forms, problem details, JSON:API, GraphQL, server-sent events
+                  and NDJSON streams, network errors and hangs.
+                </p>
+              </div>
+              <div>
+                <h3>Nothing goes unanswered by accident</h3>
+                <p>
+                  A request that no mock answers fails the test, and the error names the request. A
+                  log keeps each request with its parsed body. Every assertion style can check the
+                  log.
+                </p>
+              </div>
+              <div>
+                <h3>Mocks that cannot drift</h3>
+                <p>
+                  You can validate them against an OpenAPI document or a GraphQL schema. You can
+                  type them from openapi-typescript. You can also replay a HAR or reuse MSW
+                  handlers.
+                </p>
+              </div>
+              <div>
+                <h3>WebSockets, state and test data</h3>
+                <p>Mocked sockets, per-test state, and deterministic factories.</p>
+              </div>
+            </div>
+          </div>
+          <p class="more"><a href="guide/mocking/mocking-apis.md">Mocking APIs, in full</a>.</p>
+        </section>
+        <section id="design" class="px scn">
+          <div class="lft">
+            <div>
+              <h2>
+                One matcher for the whole screen<a
+                  class="section-link"
+                  href="#design"
+                  aria-label="Link to “One matcher for the whole screen”"
+                  >#</a
+                >
+              </h2>
+              <p class="sub">
+                A harness knows its host. <code>matchDesign</code> renders the design in the same
+                state and at the same size. Then it compares each <code>data-region</code>: its
+                place, its size, its text and its pixels. A failure names the region, so a reviewer
+                reads "the retry button moved 14 px", not only a red image.
+              </p>
+              <p class="more">
+                <a href="guide/writing-harnesses/design-matching.md">Design matching, in full</a>.
+              </p>
+            </div>
+            <div>
+              <pre><code class="language-typescript">import '@harnessed-ts/playwright/design'
 
 await card.placeOrder()
 await expect(card).toMatchDesign('ui/checkout.html#pay=declined', {
   mask: ['orderNumber'], // checks the place, not the text
 })
 await card.should.be.inState('declined')</code></pre>
-        <ul>
-          <li>
-            <strong>Strict by default</strong>: each region may differ in 1% of its pixels and move
-            2 px. Change the limits for one call or for the suite.
-          </li>
-          <li>
-            <strong>Proof in the report</strong>: the design, the screen and the diff go into the
-            Playwright report, with a JSON record of each region.
-          </li>
-          <li>
-            <strong>The state of a machine</strong>: <code>toBeInState</code> reads
-            <code>data-machine</code> and <code>data-state</code>, which Switchyard sets in test
-            builds.
-          </li>
-          <li>
-            <strong>The same words in Gherkin</strong>:
-            <code>Then the "order card" matches the design "…"</code>, from one shared step.
-          </li>
-        </ul>
-        <p><a href="guide/writing-harnesses/design-matching.md">Design matching, in full</a>.</p>
-      </section>
+              <ul class="ls">
+                <li>
+                  <h3>Strict by default</h3>
+                  <p>
+                    Each region may differ in 1% of its pixels and move 2 px. Change the limits for
+                    one call or for the suite.
+                  </p>
+                </li>
+                <li>
+                  <h3>Proof in the report</h3>
+                  <p>
+                    The design, the screen and the diff go into the Playwright report, with a JSON
+                    record of each region.
+                  </p>
+                </li>
+                <li>
+                  <h3>The state of a machine</h3>
+                  <p>
+                    <code>toBeInState</code> reads <code>data-machine</code> and
+                    <code>data-state</code>, which Switchyard sets in test builds.
+                  </p>
+                </li>
+                <li>
+                  <h3>The same words in Gherkin</h3>
+                  <p>
+                    <code>Then the "order card" matches the design "…"</code>, from one shared step.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+        <section id="see-it-run" class="px scn">
+          <h2>
+            The same demo in five runners<a
+              class="section-link"
+              href="#see-it-run"
+              aria-label="Link to “The same demo in five runners”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            Each recording below runs the same <code>demo()</code> function and harness classes
+            under a different runner. The app under test is a React app or its Ember port. CI runs
+            this demo on every pull request.
+          </p>
+          <div class="pics media-grid">
+            <figure class="pic">
+              <a href="media/rtl.gif" class="media-open"
+                ><img
+                  src="media/rtl.gif"
+                  alt="The demo under React Testing Library in jsdom, replayed beside demo.ts"
+                  loading="lazy"
+              /></a>
+              <figcaption>Testing Library · React</figcaption>
+            </figure>
+            <figure class="pic">
+              <a href="media/playwright-react.gif" class="media-open"
+                ><img
+                  src="media/playwright-react.gif"
+                  alt="The demo under Playwright against the React app"
+                  loading="lazy"
+              /></a>
+              <figcaption>Playwright · React</figcaption>
+            </figure>
+            <figure class="pic">
+              <a href="media/playwright-ember.gif" class="media-open"
+                ><img
+                  src="media/playwright-ember.gif"
+                  alt="The demo under Playwright against the Ember app"
+                  loading="lazy"
+              /></a>
+              <figcaption>Playwright · Ember</figcaption>
+            </figure>
+            <figure class="pic">
+              <a href="media/cypress-react.gif" class="media-open"
+                ><img
+                  src="media/cypress-react.gif"
+                  alt="The demo under Cypress against the React app"
+                  loading="lazy"
+              /></a>
+              <figcaption>Cypress · React</figcaption>
+            </figure>
+            <figure class="pic">
+              <a href="media/cypress-ember.gif" class="media-open"
+                ><img
+                  src="media/cypress-ember.gif"
+                  alt="The demo under Cypress against the Ember app"
+                  loading="lazy"
+              /></a>
+              <figcaption>Cypress · Ember</figcaption>
+            </figure>
+          </div>
+        </section>
+        <section id="try" class="px scn">
+          <div class="lft">
+            <div>
+              <h2>
+                Try it live<a class="section-link" href="#try" aria-label="Link to “Try it live”"
+                  >#</a
+                >
+              </h2>
+            </div>
+            <div>
+              <p class="sub">
+                The live example runs a harness and its Vitest spec in jsdom, in your browser, on
+                StackBlitz. Edit the test or the form. The test then runs again. Browser runners
+                need a real browser binary. StackBlitz cannot start one, so the page below shows
+                those runners as code.
+              </p>
+              <p class="act">
+                <!-- An in-page embed needs COOP/COEP headers, which GitHub Pages can't send. -->
+                <a
+                  class="b1"
+                  href="https://stackblitz.com/github/joegaudet/harnessed/tree/main/examples/vitest-dom?file=src/LoginForm.test.tsx"
+                  target="_blank"
+                  rel="noopener"
+                  >Open the live example on StackBlitz</a
+                >
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="runners" class="px scn">
+          <h2>
+            Supported runners<a
+              class="section-link"
+              href="#runners"
+              aria-label="Link to “Supported runners”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            Every package is <code>@harnessed-ts/&lt;name&gt;</code>. Each runner passes the same
+            conformance catalog on every pull request.
+            <a href="guide/runners/testing-library.md">Read the runner guides →</a>
+          </p>
+          <div class="art">
+            <svg
+              class="runner-art"
+              viewBox="0 0 720 570"
+              role="img"
+              aria-labelledby="runner-art-title"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <title id="runner-art-title">
+                One LoginFormHarness class between UI frameworks and unit and end-to-end test
+                runners. Solid borders are conformance-tested in CI; dashed ones are not yet
+                supported.
+              </title>
+              <defs>
+                <path id="rope-0" pathLength="100" d="M150 175 C200 175 200 265 250 265" />
+                <path id="rope-1" pathLength="100" d="M150 211 C200 211 200 265 250 265" />
+                <path id="rope-2" pathLength="100" d="M150 247 C200 247 200 265 250 265" />
+                <path id="rope-3" pathLength="100" d="M150 283 C200 283 200 265 250 265" />
+                <path id="rope-4" pathLength="100" d="M150 319 C200 319 200 265 250 265" />
+                <path id="rope-5" pathLength="100" d="M150 355 C200 355 200 265 250 265" />
+                <path id="rope-6" pathLength="100" d="M470 265 C520 265 520 58 570 58" />
+                <path id="rope-7" pathLength="100" d="M470 265 C520 265 520 94 570 94" />
+                <path id="rope-8" pathLength="100" d="M470 265 C520 265 520 130 570 130" />
+                <path id="rope-9" pathLength="100" d="M470 265 C520 265 520 202 570 202" />
+                <path id="rope-10" pathLength="100" d="M470 265 C520 265 520 238 570 238" />
+                <path id="rope-11" pathLength="100" d="M470 265 C520 265 520 310 570 310" />
+                <path id="rope-12" pathLength="100" d="M470 265 C520 265 520 346 570 346" />
+                <path id="rope-13" pathLength="100" d="M470 265 C520 265 520 382 570 382" />
+                <path id="rope-14" pathLength="100" d="M470 265 C520 265 520 418 570 418" />
+                <path id="rope-15" pathLength="100" d="M470 265 C520 265 520 454 570 454" />
+                <path id="rope-16" pathLength="100" d="M470 265 C520 265 520 490 570 490" />
+                <path id="rope-17" pathLength="100" d="M470 265 C520 265 520 526 570 526" />
+                <path id="rope-18" pathLength="100" d="M470 265 C520 265 520 166 570 166" />
+                <path id="rope-g" pathLength="100" d="M360 174 L360 210" />
+              </defs>
 
-      <section id="see-it-run">
-        <p class="eyebrow">In action</p>
-        <h2>
-          The same demo in five runners<a
-            class="section-link"
-            href="#see-it-run"
-            aria-label="Link to “The same demo in five runners”"
-            >#</a
-          >
-        </h2>
-        <p>
-          Each recording below runs the same <code>demo()</code> function and harness classes under
-          a different runner. The app under test is a React app or its Ember port. CI runs this demo
-          on every pull request.
-        </p>
-        <div class="media-grid">
-          <figure>
-            <a href="media/rtl.gif" class="media-open"
-              ><img
-                src="media/rtl.gif"
-                alt="The demo under React Testing Library in jsdom, replayed beside demo.ts"
-                loading="lazy"
-            /></a>
-            <figcaption>Testing Library · React</figcaption>
-          </figure>
-          <figure>
-            <a href="media/playwright-react.gif" class="media-open"
-              ><img
-                src="media/playwright-react.gif"
-                alt="The demo under Playwright against the React app"
-                loading="lazy"
-            /></a>
-            <figcaption>Playwright · React</figcaption>
-          </figure>
-          <figure>
-            <a href="media/playwright-ember.gif" class="media-open"
-              ><img
-                src="media/playwright-ember.gif"
-                alt="The demo under Playwright against the Ember app"
-                loading="lazy"
-            /></a>
-            <figcaption>Playwright · Ember</figcaption>
-          </figure>
-          <figure>
-            <a href="media/cypress-react.gif" class="media-open"
-              ><img
-                src="media/cypress-react.gif"
-                alt="The demo under Cypress against the React app"
-                loading="lazy"
-            /></a>
-            <figcaption>Cypress · React</figcaption>
-          </figure>
-          <figure>
-            <a href="media/cypress-ember.gif" class="media-open"
-              ><img
-                src="media/cypress-ember.gif"
-                alt="The demo under Cypress against the Ember app"
-                loading="lazy"
-            /></a>
-            <figcaption>Cypress · Ember</figcaption>
-          </figure>
-        </div>
-      </section>
+              <g class="ropes">
+                <use href="#rope-0" />
+                <use href="#rope-1" />
+                <use href="#rope-2" />
+                <use href="#rope-3" />
+                <use href="#rope-4" />
+                <use href="#rope-5" />
+                <use href="#rope-6" />
+                <use href="#rope-7" />
+                <use href="#rope-8" />
+                <use href="#rope-9" />
+                <use href="#rope-10" />
+                <use href="#rope-11" />
+                <use href="#rope-12" />
+                <use href="#rope-13" />
+                <use href="#rope-14" />
+                <use href="#rope-15" />
+                <use href="#rope-16" />
+                <use href="#rope-17" class="todo" />
+                <use href="#rope-18" />
+                <use href="#rope-g" class="gherkin" />
+              </g>
+              <!-- Short bright dashes flow from the frameworks, through the harness, to the runners. -->
+              <g class="pulses">
+                <use href="#rope-0" style="--i: 0" />
+                <use href="#rope-1" style="--i: 1" />
+                <use href="#rope-6" style="--i: 2" />
+                <use href="#rope-7" style="--i: 3" />
+                <use href="#rope-8" style="--i: 4" />
+                <use href="#rope-11" style="--i: 5" />
+                <use href="#rope-12" style="--i: 6" />
+                <use href="#rope-13" style="--i: 7" />
+                <use href="#rope-14" style="--i: 8" />
+                <use href="#rope-15" style="--i: 9" />
+                <use href="#rope-18" style="--i: 10" />
+                <use href="#rope-9" style="--i: 11" />
+                <use href="#rope-10" style="--i: 12" />
+                <use href="#rope-2" style="--i: 13" />
+                <use href="#rope-3" style="--i: 14" />
+                <use href="#rope-5" style="--i: 15" />
+                <use href="#rope-4" style="--i: 16" />
+                <use href="#rope-16" style="--i: 17" />
+              </g>
 
-      <section id="try">
-        <p class="eyebrow">Playground</p>
-        <h2>
-          Try it live<a class="section-link" href="#try" aria-label="Link to “Try it live”">#</a>
-        </h2>
-        <p>
-          The live example runs a harness and its Vitest spec in jsdom, in your browser, on
-          StackBlitz. Edit the test or the form. The test then runs again. Browser runners need a
-          real browser binary. StackBlitz cannot start one, so the page below shows those runners as
-          code.
-        </p>
-        <p>
-          <!-- An in-page embed needs COOP/COEP headers, which GitHub Pages can't send. -->
-          <a
-            role="button"
-            href="https://stackblitz.com/github/joegaudet/harnessed/tree/main/examples/vitest-dom?file=src/LoginForm.test.tsx"
-            target="_blank"
-            rel="noopener"
-            >Open the live example on StackBlitz</a
-          >
-        </p>
-      </section>
+              <g class="nodes">
+                <rect x="10" y="161" width="140" height="28" rx="8" />
+                <rect x="10" y="197" width="140" height="28" rx="8" />
+                <rect x="10" y="233" width="140" height="28" rx="8" />
+                <rect x="10" y="269" width="140" height="28" rx="8" />
+                <rect x="10" y="305" width="140" height="28" rx="8" />
+                <rect x="10" y="341" width="140" height="28" rx="8" />
+                <rect x="570" y="44" width="140" height="28" rx="8" />
+                <rect x="570" y="80" width="140" height="28" rx="8" />
+                <rect x="570" y="116" width="140" height="28" rx="8" />
+                <rect x="570" y="152" width="140" height="28" rx="8" />
+                <rect x="570" y="188" width="140" height="28" rx="8" />
+                <rect x="570" y="224" width="140" height="28" rx="8" />
+                <rect x="570" y="296" width="140" height="28" rx="8" />
+                <rect x="570" y="332" width="140" height="28" rx="8" />
+                <rect x="570" y="368" width="140" height="28" rx="8" />
+                <rect x="570" y="404" width="140" height="28" rx="8" />
+                <rect x="570" y="440" width="140" height="28" rx="8" />
+                <rect x="570" y="476" width="140" height="28" rx="8" />
+                <rect class="todo" x="570" y="512" width="140" height="28" rx="8" />
+                <rect class="gherkin" x="310" y="148" width="100" height="26" rx="13" />
+              </g>
+              <g class="labels" text-anchor="middle" dominant-baseline="central">
+                <text x="80" y="175">React</text>
+                <text x="80" y="211">Ember</text>
+                <text x="80" y="247">Vue</text>
+                <text x="80" y="283">Svelte</text>
+                <text x="80" y="319">Angular</text>
+                <text x="80" y="355">Solid</text>
+                <text x="640" y="58">Testing Library</text>
+                <text x="640" y="94">Vitest browser</text>
+                <text x="640" y="130">Ember QUnit</text>
+                <text x="640" y="166">Storybook</text>
+                <text x="640" y="202">Bun test</text>
+                <text x="640" y="238">node:test</text>
+                <text x="640" y="310">Playwright</text>
+                <text x="640" y="346">Cypress</text>
+                <text x="640" y="382">WebdriverIO</text>
+                <text x="640" y="418">Puppeteer</text>
+                <text x="640" y="454">TestCafe</text>
+                <text x="640" y="490">Nightwatch</text>
+                <text class="todo" x="640" y="526">Detox</text>
+                <text class="gherkin" x="360" y="161">Gherkin</text>
+              </g>
+              <g class="groups">
+                <text x="10" y="147">UI frameworks</text>
+                <text x="570" y="30">Unit</text>
+                <text x="570" y="282">End-to-end</text>
+              </g>
 
-      <section id="runners">
-        <p class="eyebrow">Compatibility</p>
-        <h2>
-          Supported runners<a
-            class="section-link"
-            href="#runners"
-            aria-label="Link to “Supported runners”"
-            >#</a
-          >
-        </h2>
-        <p>
-          Every package is <code>@harnessed-ts/&lt;name&gt;</code>. Each runner passes the same
-          conformance catalog on every pull request.
-          <a href="guide/runners/testing-library.md">Read the runner guides →</a>
-        </p>
-        <div class="overflow-auto">
-          <table class="striped">
-            <thead>
-              <tr>
-                <th scope="col">Runner</th>
-                <th scope="col">Package</th>
-                <th scope="col">Environment</th>
-                <th scope="col">Mocking</th>
-                <th scope="col">Conformance</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row"><a href="#setup-dom">Testing Library</a></th>
-                <td><code>dom</code></td>
-                <td>jsdom; React, Vue, Solid, Svelte</td>
-                <td>In the page</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/ci.yml/badge.svg?branch=main"
-                    alt="ci status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-vue.yml/badge.svg?branch=main"
-                    alt="Vue status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-solid.yml/badge.svg?branch=main"
-                    alt="Solid status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-svelte.yml/badge.svg?branch=main"
-                    alt="Svelte status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-node-test">node:test</a></th>
-                <td><code>dom</code></td>
-                <td>jsdom</td>
-                <td>In the page (not in CI)</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-node-test.yml/badge.svg?branch=main"
-                    alt="node:test status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-bun-test">Bun test</a></th>
-                <td><code>dom</code></td>
-                <td>happy-dom</td>
-                <td>In the page (not in CI)</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-bun-test.yml/badge.svg?branch=main"
-                    alt="Bun test status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-playwright">Playwright</a></th>
-                <td><code>playwright</code></td>
-                <td>Real browser</td>
-                <td><code>page.route</code></td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/ci.yml/badge.svg?branch=main"
-                    alt="ci status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-playwright-ember.yml/badge.svg?branch=main"
-                    alt="Playwright Ember status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-playwright-frameworks.yml/badge.svg?branch=main"
-                    alt="Playwright Vue, Solid, Svelte and Angular status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-ember">Ember</a> (QUnit, exam, Vitest)</th>
-                <td><code>ember</code></td>
-                <td>Real browser</td>
-                <td>In the page</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-ember-qunit.yml/badge.svg?branch=main"
-                    alt="ember-qunit status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-ember-exam.yml/badge.svg?branch=main"
-                    alt="ember-exam status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-ember-vitest.yml/badge.svg?branch=main"
-                    alt="Ember Vitest status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-angular">Angular</a> (Vitest, Vitest browser)</th>
-                <td><code>angular</code></td>
-                <td>jsdom or real browser</td>
-                <td>Not yet</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-angular.yml/badge.svg?branch=main"
-                    alt="Angular status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-angular-cypress-ct.yml/badge.svg?branch=main"
-                    alt="Angular Cypress component status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-cypress">Cypress</a> (e2e and component)</th>
-                <td><code>cypress</code></td>
-                <td>Real browser</td>
-                <td><code>cy.mock</code></td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-e2e.yml/badge.svg?branch=main"
-                    alt="Cypress e2e status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-ct.yml/badge.svg?branch=main"
-                    alt="Cypress component status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-ember.yml/badge.svg?branch=main"
-                    alt="Cypress Ember status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-ct-frameworks.yml/badge.svg?branch=main"
-                    alt="Cypress component Vue and Svelte status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-webdriverio">WebdriverIO</a></th>
-                <td><code>webdriverio</code></td>
-                <td>Real browser (BiDi, Classic)</td>
-                <td>WebDriver BiDi</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-webdriverio.yml/badge.svg?branch=main"
-                    alt="WebdriverIO status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-vitest-browser">Vitest browser mode</a></th>
-                <td><code>vitest-browser</code></td>
-                <td>Real browser</td>
-                <td>In the page</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-vitest-browser.yml/badge.svg?branch=main"
-                    alt="Vitest browser status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-nightwatch">Nightwatch</a> (e2e and component)</th>
-                <td><code>nightwatch</code></td>
-                <td>Real browser (Nightwatch and Mocha runners)</td>
-                <td>Not yet</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-nightwatch.yml/badge.svg?branch=main"
-                    alt="Nightwatch status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-nightwatch-ct.yml/badge.svg?branch=main"
-                    alt="Nightwatch component status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-puppeteer">Puppeteer</a></th>
-                <td><code>puppeteer</code></td>
-                <td>Real browser</td>
-                <td>Request interception</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-puppeteer.yml/badge.svg?branch=main"
-                    alt="Puppeteer status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-testcafe">TestCafe</a></th>
-                <td><code>testcafe</code></td>
-                <td>Real browser</td>
-                <td>Request hook; no sockets</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-testcafe.yml/badge.svg?branch=main"
-                    alt="TestCafe status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="#setup-storybook">Storybook</a> (React and Ember)</th>
-                <td><code>storybook</code></td>
-                <td>Play functions; stories as fixtures</td>
-                <td>Per story, in <code>parameters</code></td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-storybook.yml/badge.svg?branch=main"
-                    alt="Storybook status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-storybook-ember.yml/badge.svg?branch=main"
-                    alt="Storybook Ember status"
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <a href="#use-cases">Gherkin</a> (playwright-bdd, cucumber-js, Cypress cucumber,
-                  Nightwatch)
-                </th>
-                <td><code>gherkin</code></td>
-                <td>Real browser</td>
-                <td><code>world.mocks</code> (not Nightwatch)</td>
-                <td>
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-playwright-bdd.yml/badge.svg?branch=main"
-                    alt="playwright-bdd status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-cucumber.yml/badge.svg?branch=main"
-                    alt="cucumber-js status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-cypress.yml/badge.svg?branch=main"
-                    alt="Cypress cucumber status"
-                  />
-                  <img
-                    src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-nightwatch.yml/badge.svg?branch=main"
-                    alt="Nightwatch cucumber status"
-                  />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+              <g class="legend" dominant-baseline="central">
+                <rect x="10" y="512" width="22" height="14" rx="4" />
+                <text x="42" y="519">Conformance-tested in CI</text>
+                <rect class="todo" x="10" y="536" width="22" height="14" rx="4" />
+                <text x="42" y="543">Not yet</text>
+              </g>
 
-        <h3>Setup</h3>
-        <p>
-          Every runner needs <code>@harnessed-ts/core</code> and standard decorators. See
-          <a href="guide/getting-started/installation.md#required-setup">required setup</a>.
-        </p>
-
-        <details id="setup-dom">
-          <summary>Testing Library (jsdom)</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/dom @testing-library/dom @testing-library/user-event</code></pre>
-          <pre><code class="language-tsx">import { useTestingLibrary } from '@harnessed-ts/dom'
+              <g class="card">
+                <rect class="card-body" x="250" y="210" width="220" height="110" rx="12" />
+                <circle cx="268" cy="228" r="3.5" />
+                <circle cx="280" cy="228" r="3.5" />
+                <circle cx="292" cy="228" r="3.5" />
+                <text class="muted" x="266" y="260">@Harness({ host })</text>
+                <!-- SVG renders whitespace between tspans as a visible space, so keep these on one line. -->
+                <!-- prettier-ignore -->
+                <text x="266" y="283"><tspan class="kw">class</tspan> LoginFormHarness</text>
+                <!-- prettier-ignore -->
+                <text x="282" y="306"><tspan class="fn">signInAs</tspan>(email, pw)</text>
+              </g>
+            </svg>
+          </div>
+          <p class="more" id="fine-print">
+            In the diagram, an item with a solid border has run the conformance suite. An item with
+            a dashed border has not run it yet.
+          </p>
+          <div class="tbl">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Runner</th>
+                  <th scope="col">Package</th>
+                  <th scope="col">Environment</th>
+                  <th scope="col">Mocking</th>
+                  <th scope="col">Conformance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><a href="#setup-dom">Testing Library</a></th>
+                  <td><code>dom</code></td>
+                  <td>jsdom; React, Vue, Solid, Svelte</td>
+                  <td>In the page</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/ci.yml/badge.svg?branch=main"
+                      alt="ci status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-vue.yml/badge.svg?branch=main"
+                      alt="Vue status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-solid.yml/badge.svg?branch=main"
+                      alt="Solid status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-svelte.yml/badge.svg?branch=main"
+                      alt="Svelte status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-node-test">node:test</a></th>
+                  <td><code>dom</code></td>
+                  <td>jsdom</td>
+                  <td>In the page (not in CI)</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-node-test.yml/badge.svg?branch=main"
+                      alt="node:test status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-bun-test">Bun test</a></th>
+                  <td><code>dom</code></td>
+                  <td>happy-dom</td>
+                  <td>In the page (not in CI)</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-bun-test.yml/badge.svg?branch=main"
+                      alt="Bun test status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-playwright">Playwright</a></th>
+                  <td><code>playwright</code></td>
+                  <td>Real browser</td>
+                  <td><code>page.route</code></td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/ci.yml/badge.svg?branch=main"
+                      alt="ci status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-playwright-ember.yml/badge.svg?branch=main"
+                      alt="Playwright Ember status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-playwright-frameworks.yml/badge.svg?branch=main"
+                      alt="Playwright Vue, Solid, Svelte and Angular status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-ember">Ember</a> (QUnit, exam, Vitest)</th>
+                  <td><code>ember</code></td>
+                  <td>Real browser</td>
+                  <td>In the page</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-ember-qunit.yml/badge.svg?branch=main"
+                      alt="ember-qunit status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-ember-exam.yml/badge.svg?branch=main"
+                      alt="ember-exam status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-ember-vitest.yml/badge.svg?branch=main"
+                      alt="Ember Vitest status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-angular">Angular</a> (Vitest, Vitest browser)</th>
+                  <td><code>angular</code></td>
+                  <td>jsdom or real browser</td>
+                  <td>Not yet</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-angular.yml/badge.svg?branch=main"
+                      alt="Angular status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-angular-cypress-ct.yml/badge.svg?branch=main"
+                      alt="Angular Cypress component status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-cypress">Cypress</a> (e2e and component)</th>
+                  <td><code>cypress</code></td>
+                  <td>Real browser</td>
+                  <td><code>cy.mock</code></td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-e2e.yml/badge.svg?branch=main"
+                      alt="Cypress e2e status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-ct.yml/badge.svg?branch=main"
+                      alt="Cypress component status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-ember.yml/badge.svg?branch=main"
+                      alt="Cypress Ember status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-cypress-ct-frameworks.yml/badge.svg?branch=main"
+                      alt="Cypress component Vue and Svelte status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-webdriverio">WebdriverIO</a></th>
+                  <td><code>webdriverio</code></td>
+                  <td>Real browser (BiDi, Classic)</td>
+                  <td>WebDriver BiDi</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-webdriverio.yml/badge.svg?branch=main"
+                      alt="WebdriverIO status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-vitest-browser">Vitest browser mode</a></th>
+                  <td><code>vitest-browser</code></td>
+                  <td>Real browser</td>
+                  <td>In the page</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-vitest-browser.yml/badge.svg?branch=main"
+                      alt="Vitest browser status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="#setup-nightwatch">Nightwatch</a> (e2e and component)
+                  </th>
+                  <td><code>nightwatch</code></td>
+                  <td>Real browser (Nightwatch and Mocha runners)</td>
+                  <td>Not yet</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-nightwatch.yml/badge.svg?branch=main"
+                      alt="Nightwatch status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-nightwatch-ct.yml/badge.svg?branch=main"
+                      alt="Nightwatch component status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-puppeteer">Puppeteer</a></th>
+                  <td><code>puppeteer</code></td>
+                  <td>Real browser</td>
+                  <td>Request interception</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-puppeteer.yml/badge.svg?branch=main"
+                      alt="Puppeteer status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-testcafe">TestCafe</a></th>
+                  <td><code>testcafe</code></td>
+                  <td>Real browser</td>
+                  <td>Request hook; no sockets</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-testcafe.yml/badge.svg?branch=main"
+                      alt="TestCafe status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="#setup-storybook">Storybook</a> (React and Ember)</th>
+                  <td><code>storybook</code></td>
+                  <td>Play functions; stories as fixtures</td>
+                  <td>Per story, in <code>parameters</code></td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-storybook.yml/badge.svg?branch=main"
+                      alt="Storybook status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-storybook-ember.yml/badge.svg?branch=main"
+                      alt="Storybook Ember status"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="#use-cases">Gherkin</a> (playwright-bdd, cucumber-js, Cypress cucumber,
+                    Nightwatch)
+                  </th>
+                  <td><code>gherkin</code></td>
+                  <td>Real browser</td>
+                  <td><code>world.mocks</code> (not Nightwatch)</td>
+                  <td>
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-playwright-bdd.yml/badge.svg?branch=main"
+                      alt="playwright-bdd status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-cucumber.yml/badge.svg?branch=main"
+                      alt="cucumber-js status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-cypress.yml/badge.svg?branch=main"
+                      alt="Cypress cucumber status"
+                    />
+                    <img
+                      src="https://github.com/ember-workbench/harnessed/actions/workflows/conformance-gherkin-nightwatch.yml/badge.svg?branch=main"
+                      alt="Nightwatch cucumber status"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="setup-head">
+            <h3>Setup</h3>
+            <p>
+              Every runner needs <code>@harnessed-ts/core</code> and standard decorators. See
+              <a href="guide/getting-started/installation.md#required-setup">required setup</a>.
+            </p>
+          </div>
+          <div class="setups">
+            <details id="setup-dom">
+              <summary>Testing Library (jsdom)</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/dom @testing-library/dom @testing-library/user-event</code></pre>
+              <pre><code class="language-tsx">import { useTestingLibrary } from '@harnessed-ts/dom'
 import '@harnessed-ts/dom/matchers' // toBeAbsent, toBeSelected, toReadAs
 import { render } from '@testing-library/react'
 
@@ -914,16 +1205,16 @@ useTestingLibrary(render) // once, in the setup file
 const form = await LoginFormHarness.render(&lt;LoginForm /&gt;)
 await form.signInAs('ada@example.com', 'hunter2')
 expect(await form.error()).toBeNull()</code></pre>
-          <p>Mocking the API:</p>
-          <pre><code class="language-typescript">import { mock } from '@harnessed-ts/dom/mock' // with @mswjs/interceptors installed
+              <p>Mocking the API:</p>
+              <pre><code class="language-typescript">import { mock } from '@harnessed-ts/dom/mock' // with @mswjs/interceptors installed
 await mock(dom({ user })).use(UsersApi)</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-node-test">
-          <summary>node:test (jsdom)</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/dom @harnessed-ts/chai chai esbuild jsdom global-jsdom
+            <details id="setup-node-test">
+              <summary>node:test (jsdom)</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/dom @harnessed-ts/chai chai esbuild jsdom global-jsdom
 node --test --import global-jsdom/register --import @harnessed-ts/core/register "tests/**/*.test.tsx"</code></pre>
-          <pre><code class="language-tsx">import { harnessedChai } from '@harnessed-ts/chai'
+              <pre><code class="language-tsx">import { harnessedChai } from '@harnessed-ts/chai'
 import * as chai from 'chai'
 import { afterEach, it } from 'node:test'
 
@@ -936,15 +1227,15 @@ it('signs in', async () =&gt; {
   await form.signInAs('ada@example.com', 'hunter2')
   await chai.expect(form.errorBanner).to.be.absent
 })</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-bun-test">
-          <summary>Bun test (happy-dom)</summary>
-          <pre><code class="language-bash">bun add -d @harnessed-ts/core @harnessed-ts/dom esbuild @happy-dom/global-registrator</code></pre>
-          <pre><code class="language-toml"># bunfig.toml: the DOM, then the decorator loader, then the matchers
+            <details id="setup-bun-test">
+              <summary>Bun test (happy-dom)</summary>
+              <pre><code class="language-bash">bun add -d @harnessed-ts/core @harnessed-ts/dom esbuild @happy-dom/global-registrator</code></pre>
+              <pre><code class="language-toml"># bunfig.toml: the DOM, then the decorator loader, then the matchers
 [test]
 preload = ["./happydom.ts", "@harnessed-ts/core/bun", "@harnessed-ts/dom/matchers/bun"]</code></pre>
-          <pre><code class="language-tsx">import { expect, it } from 'bun:test'
+              <pre><code class="language-tsx">import { expect, it } from 'bun:test'
 
 it('signs in', async () =&gt; {
   const { baseElement } = render(&lt;LoginForm /&gt;)
@@ -952,12 +1243,12 @@ it('signs in', async () =&gt; {
   await form.signInAs('ada@example.com', 'hunter2')
   await expect(form.errorBanner).toBeAbsent()
 })</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-playwright">
-          <summary>Playwright</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/playwright</code></pre>
-          <pre><code class="language-typescript">import { pw } from '@harnessed-ts/playwright'
+            <details id="setup-playwright">
+              <summary>Playwright</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/playwright</code></pre>
+              <pre><code class="language-typescript">import { pw } from '@harnessed-ts/playwright'
 import '@harnessed-ts/playwright/matchers'
 import { expect, test } from '@playwright/test'
 
@@ -967,16 +1258,16 @@ test('checks out', async ({ page }) =&gt; {
   const confirmation = await checkout.placeOrder()
   await expect(confirmation.heading).toReadAs('Thanks!')
 })</code></pre>
-          <p>Mocking the API:</p>
-          <pre><code class="language-typescript">import { mock } from '@harnessed-ts/playwright/mock'
+              <p>Mocking the API:</p>
+              <pre><code class="language-typescript">import { mock } from '@harnessed-ts/playwright/mock'
 await mock(pw(page)).use(UsersApi)</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-ember">
-          <summary>Ember (ember-qunit, ember-exam, Vitest)</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/ember @harnessed-ts/qunit
+            <details id="setup-ember">
+              <summary>Ember (ember-qunit, ember-exam, Vitest)</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/ember @harnessed-ts/qunit
 npm i -D @testing-library/dom</code></pre>
-          <pre><code class="language-typescript">// tests/test-helper.ts
+              <pre><code class="language-typescript">// tests/test-helper.ts
 import { render } from '@ember/test-helpers'
 import { useEmberRender } from '@harnessed-ts/ember'
 import { install } from '@harnessed-ts/qunit'
@@ -991,20 +1282,20 @@ await assert.harness(form.error).isAbsent()
 // an application test: goto() drives the router
 const checkout = new CheckoutPage(ember())
 await checkout.goto({ token })</code></pre>
-          <p>Mocking the API:</p>
-          <pre><code class="language-typescript">import { mock, setupMocks } from '@harnessed-ts/ember/mock'
+              <p>Mocking the API:</p>
+              <pre><code class="language-typescript">import { mock, setupMocks } from '@harnessed-ts/ember/mock'
 setupMocks(hooks)
 await mock(ember()).use(UsersApi)</code></pre>
-          <p>
-            To change the driver or the assertions, <a href="#copy">copy their source in</a>:
-            <code>npx @harnessed-ts/cli add ember qunit</code>.
-          </p>
-        </details>
+              <p>
+                To change the driver or the assertions, <a href="#copy">copy their source in</a>:
+                <code>npx @harnessed-ts/cli add ember qunit</code>.
+              </p>
+            </details>
 
-        <details id="setup-angular">
-          <summary>Angular (zoneless, Vitest)</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/angular @testing-library/dom @testing-library/user-event</code></pre>
-          <pre><code class="language-typescript">// vite.config.ts, with @analogjs/vite-plugin-angular: harness files get standard decorators
+            <details id="setup-angular">
+              <summary>Angular (zoneless, Vitest)</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/angular @testing-library/dom @testing-library/user-event</code></pre>
+              <pre><code class="language-typescript">// vite.config.ts, with @analogjs/vite-plugin-angular: harness files get standard decorators
 const HARNESS_FILES = /\.(harness|page)\.ts$/
 plugins: [harnessedDecorators({ include: HARNESS_FILES }), angular({ transformFilter: (_c, id) =&gt; !HARNESS_FILES.test(id) })]
 
@@ -1016,13 +1307,13 @@ useAngularRender(render)
 // a test: every action settles at fixture.whenStable()
 const form = await LoginFormHarness.render(LoginForm)
 await form.signInAs('ada@example.com', 'hunter2')</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-cypress">
-          <summary>Cypress</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/cypress @harnessed-ts/chai \
+            <details id="setup-cypress">
+              <summary>Cypress</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/cypress @harnessed-ts/chai \
   @testing-library/dom @testing-library/user-event</code></pre>
-          <pre><code class="language-typescript">import '@harnessed-ts/cypress/support'
+              <pre><code class="language-typescript">import '@harnessed-ts/cypress/support'
 import { harnessedChai } from '@harnessed-ts/chai'
 chai.use(harnessedChai)
 
@@ -1034,26 +1325,26 @@ it('signs in', () =&gt; {
     await expect(form).to.readAs(/Welcome/)
   })
 })</code></pre>
-          <p>
-            Or use should style: add <code>import '@harnessed-ts/should/register'</code> to the
-            support file. Under Cypress, a should assertion retries, like Cypress's own
-            <code>.should</code>:
-          </p>
-          <pre><code class="language-typescript">cy.harness(LoginFormHarness, async form =&gt; {
+              <p>
+                Or use should style: add <code>import '@harnessed-ts/should/register'</code> to the
+                support file. Under Cypress, a should assertion retries, like Cypress's own
+                <code>.should</code>:
+              </p>
+              <pre><code class="language-typescript">cy.harness(LoginFormHarness, async form =&gt; {
   await form.submitIt()
   await form.error.should.equal('Wrong password')
 })</code></pre>
-          <p>Mocking the API:</p>
-          <pre><code class="language-typescript">// cypress/support/e2e.ts
+              <p>Mocking the API:</p>
+              <pre><code class="language-typescript">// cypress/support/e2e.ts
 import '@harnessed-ts/cypress/mock'
 // in a test
 cy.mock(api =&gt; api.use(UsersApi))</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-webdriverio">
-          <summary>WebdriverIO</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/webdriverio   # WebdriverIO 10</code></pre>
-          <pre><code class="language-typescript">import { wdio } from '@harnessed-ts/webdriverio'
+            <details id="setup-webdriverio">
+              <summary>WebdriverIO</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/webdriverio   # WebdriverIO 10</code></pre>
+              <pre><code class="language-typescript">import { wdio } from '@harnessed-ts/webdriverio'
 import '@harnessed-ts/webdriverio/matchers'
 import { browser, expect } from '@wdio/globals'
 
@@ -1063,16 +1354,16 @@ it('signs in', async () =&gt; {
   await login.form.fillIn({ email: 'ada@example.com', password: 'hopper' })
   await expect(login.form.errorQuery).toBeAbsent()
 })</code></pre>
-          <p>Mocking the API:</p>
-          <pre><code class="language-typescript">import { mock } from '@harnessed-ts/webdriverio/mock'
+              <p>Mocking the API:</p>
+              <pre><code class="language-typescript">import { mock } from '@harnessed-ts/webdriverio/mock'
 await mock(wdio(browser)).use(UsersApi)</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-vitest-browser">
-          <summary>Vitest browser mode</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/vitest-browser @testing-library/dom
+            <details id="setup-vitest-browser">
+              <summary>Vitest browser mode</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/vitest-browser @testing-library/dom
 npm i -D @vitest/browser-playwright vitest-browser-react</code></pre>
-          <pre><code class="language-tsx">import { useVitestBrowserRender } from '@harnessed-ts/vitest-browser'
+              <pre><code class="language-tsx">import { useVitestBrowserRender } from '@harnessed-ts/vitest-browser'
 import '@harnessed-ts/vitest-browser/matchers'
 import { render } from 'vitest-browser-react'
 
@@ -1080,15 +1371,15 @@ useVitestBrowserRender(render) // once, in the setup file
 const form = await LoginFormHarness.render(&lt;LoginForm /&gt;)
 await form.signInAs('ada@example.com', 'hunter2')
 expect(await form.error()).toBeNull()</code></pre>
-          <p>Mocking the API:</p>
-          <pre><code class="language-typescript">import { mock } from '@harnessed-ts/vitest-browser/mock'
+              <p>Mocking the API:</p>
+              <pre><code class="language-typescript">import { mock } from '@harnessed-ts/vitest-browser/mock'
 await mock(vitestBrowser()).use(UsersApi)</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-nightwatch">
-          <summary>Nightwatch</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/nightwatch @harnessed-ts/chai chai</code></pre>
-          <pre><code class="language-typescript">import { nightwatch } from '@harnessed-ts/nightwatch'
+            <details id="setup-nightwatch">
+              <summary>Nightwatch</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/nightwatch @harnessed-ts/chai chai</code></pre>
+              <pre><code class="language-typescript">import { nightwatch } from '@harnessed-ts/nightwatch'
 
 it('signs in', async function () {
   const login = new LoginPage(nightwatch(browser))
@@ -1096,12 +1387,12 @@ it('signs in', async function () {
   await login.form.signInAs('ada@example.com', 'hunter2')
   await chai.expect(login.form.errorBanner).to.be.absent
 })</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-puppeteer">
-          <summary>Puppeteer</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/puppeteer puppeteer</code></pre>
-          <pre><code class="language-typescript">import { puppeteer } from '@harnessed-ts/puppeteer'
+            <details id="setup-puppeteer">
+              <summary>Puppeteer</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/puppeteer puppeteer</code></pre>
+              <pre><code class="language-typescript">import { puppeteer } from '@harnessed-ts/puppeteer'
 import '@harnessed-ts/puppeteer/matchers'
 import { launch } from 'puppeteer'
 
@@ -1110,15 +1401,15 @@ const login = new LoginPage(puppeteer(page, { baseURL: 'http://localhost:3000' }
 await login.goto()
 await login.form.fillIn({ email: 'ada@example.com' })
 await expect(login.form.errorQuery).toBeAbsent()</code></pre>
-          <p>Mocking the API:</p>
-          <pre><code class="language-typescript">import { mock } from '@harnessed-ts/puppeteer/mock'
+              <p>Mocking the API:</p>
+              <pre><code class="language-typescript">import { mock } from '@harnessed-ts/puppeteer/mock'
 await mock(puppeteer(page)).use(UsersApi)</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-testcafe">
-          <summary>TestCafe</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/testcafe testcafe typescript</code></pre>
-          <pre><code class="language-typescript">import { testcafe } from '@harnessed-ts/testcafe'
+            <details id="setup-testcafe">
+              <summary>TestCafe</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/testcafe testcafe typescript</code></pre>
+              <pre><code class="language-typescript">import { testcafe } from '@harnessed-ts/testcafe'
 
 fixture('checkout').page('http://localhost:3000/cart')
 
@@ -1127,15 +1418,15 @@ test('applies a coupon', async t =&gt; {
   await cart.coupon.apply('SAVE10')
   await t.expect(await cart.total.text()).eql('$90.00')
 })</code></pre>
-          <p>Mocking the API:</p>
-          <pre><code class="language-typescript">import { mock } from '@harnessed-ts/testcafe/mock'
+              <p>Mocking the API:</p>
+              <pre><code class="language-typescript">import { mock } from '@harnessed-ts/testcafe/mock'
 await mock(testcafe(t)).use(UsersApi)</code></pre>
-        </details>
+            </details>
 
-        <details id="setup-storybook">
-          <summary>Storybook</summary>
-          <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/storybook @testing-library/dom @testing-library/user-event</code></pre>
-          <pre><code class="language-typescript">// .storybook/preview.ts
+            <details id="setup-storybook">
+              <summary>Storybook</summary>
+              <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/storybook @testing-library/dom @testing-library/user-event</code></pre>
+              <pre><code class="language-typescript">// .storybook/preview.ts
 import { harnessed } from '@harnessed-ts/storybook'
 export default { ...harnessed() } satisfies Preview
 
@@ -1152,80 +1443,91 @@ export const WrongPassword: WithHarness&lt;StoryObj&lt;typeof meta&gt;, LoginFor
     await expect(await harness.error()).toBe('Wrong password')
   },
 }</code></pre>
-          <p>
-            Ember stories (Embroider and Vite, Ember 6.8 or later) render through
-            <code>@harnessed-ts/storybook/ember</code> under <code>@storybook/html-vite</code>.
-            Every interaction waits for Ember to settle.
-            <a href="guide/storybook-and-bdd/storybook.md#ember-stories">Ember setup</a>.
-          </p>
-          <pre><code class="language-typescript">// .storybook/preview.ts
+              <p>
+                Ember stories (Embroider and Vite, Ember 6.8 or later) render through
+                <code>@harnessed-ts/storybook/ember</code> under <code>@storybook/html-vite</code>.
+                Every interaction waits for Ember to settle.
+                <a href="guide/storybook-and-bdd/storybook.md#ember-stories">Ember setup</a>.
+              </p>
+              <pre><code class="language-typescript">// .storybook/preview.ts
 import { emberRenderer, harnessed } from '@harnessed-ts/storybook/ember'
 export default { ...emberRenderer, ...harnessed() } satisfies Preview</code></pre>
-          <p>Mocking the API:</p>
-          <pre><code class="language-typescript">// .storybook/preview.ts: harnessed() from '@harnessed-ts/storybook/mock'
+              <p>Mocking the API:</p>
+              <pre><code class="language-typescript">// .storybook/preview.ts: harnessed() from '@harnessed-ts/storybook/mock'
 export const Loaded = { parameters: { harnessed: { mocks: [UsersApi] } } }</code></pre>
-        </details>
-
-        <h3 id="copy">Or copy the source in</h3>
-        <p>
-          To change the Ember driver or the QUnit and Chai assertions, copy their source into your
-          app with the <code>@harnessed-ts/cli</code> CLI. The CLI is shadcn's <code>add</code> for
-          test harnesses, with its options. It writes the copies into <code>tests/harnessed/</code>,
-          and installs the npm packages that they import, such as
-          <code>@harnessed-ts/resolve</code>. To update a copy, run <code>add</code> again. It shows
-          what changed, and updates the copies that you did not change. It never overwrites your
-          edits without asking.
-        </p>
-        <div class="grid">
-          <pre><code class="language-bash"># copy them in
+            </details>
+          </div>
+          <div class="rows">
+            <div id="copy">
+              <div>
+                <h3>Or copy the source in</h3>
+                <p>
+                  To change the Ember driver or the QUnit and Chai assertions, copy their source
+                  into your app with the <code>@harnessed-ts/cli</code> CLI. The CLI is shadcn's
+                  <code>add</code> for test harnesses, with its options. It writes the copies into
+                  <code>tests/harnessed/</code>, and installs the npm packages that they import,
+                  such as <code>@harnessed-ts/resolve</code>. To update a copy, run
+                  <code>add</code> again. It shows what changed, and updates the copies that you did
+                  not change. It never overwrites your edits without asking.
+                </p>
+                <p>
+                  The guide's <a href="guide/getting-started/copy.md">Copy the source</a> page has
+                  the parts, the options and the update steps.
+                </p>
+              </div>
+              <div>
+                <pre><code class="language-bash"># copy them in
 npx @harnessed-ts/cli add ember qunit
 # later: what changed
 npx @harnessed-ts/cli add ember --diff
 # take the new version
 npx @harnessed-ts/cli add ember --overwrite</code></pre>
-          <pre><code class="language-json">// harnessed.json: where the copies are,
+                <pre><code class="language-json">// harnessed.json: where the copies are,
 // and a hash of each file that add wrote
 {
   "path": "tests/harnessed",
   "files": { "ember/ember-query.ts": "43f1…" }
 }</code></pre>
-        </div>
-        <p>
-          The guide's <a href="guide/getting-started/copy.md">Copy the source</a> page has the
-          parts, the options and the update steps.
-        </p>
-      </section>
-
-      <section id="use-cases">
-        <p class="eyebrow">Patterns</p>
-        <h2>
-          Use cases<a class="section-link" href="#use-cases" aria-label="Link to “Use cases”">#</a>
-        </h2>
-
-        <div class="use-cases">
-          <article>
-            <header><h3>One harness from unit test to end-to-end</h3></header>
-            <p>
-              Write selectors once. The harness that drives a component in a jsdom unit test also
-              drives it in a real browser. So the end-to-end suite does not need a second set of
-              selectors that can drift from the first.
-            </p>
-            <p>
-              Every driver follows the same rules: absence answers immediately, single-target
-              operations are strict, and scopes do not leak.
-              <a href="guide/writing-harnesses/cross-driver-guarantees.md">See the guarantees</a>.
-            </p>
-          </article>
-
-          <article>
-            <header><h3>Page objects</h3></header>
-            <p>
-              <code>@harnessed-ts/page</code> gives one test object for each screen. The object
-              knows what the screen contains and how to open it by URL. It also knows how to tell
-              that the screen has arrived. You can construct a page under every driver. Only
-              <code>goto()</code> needs a driver with an address bar.
-            </p>
-            <pre><code class="language-typescript">@Harness({ host: testId('page-checkout') })
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="use-cases" class="px scn">
+          <h2>
+            Use cases<a class="section-link" href="#use-cases" aria-label="Link to “Use cases”"
+              >#</a
+            >
+          </h2>
+          <div class="rows">
+            <div>
+              <div><h3>One harness from unit test to end-to-end</h3></div>
+              <div>
+                <p>
+                  Write selectors once. The harness that drives a component in a jsdom unit test
+                  also drives it in a real browser. So the end-to-end suite does not need a second
+                  set of selectors that can drift from the first.
+                </p>
+                <p>
+                  Every driver follows the same rules: absence answers immediately, single-target
+                  operations are strict, and scopes do not leak.
+                  <a href="guide/writing-harnesses/cross-driver-guarantees.md">See the guarantees</a
+                  >.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div>
+                <h3>Page objects</h3>
+                <p>
+                  <code>@harnessed-ts/page</code> gives one test object for each screen. The object
+                  knows what the screen contains and how to open it by URL. It also knows how to
+                  tell that the screen has arrived. You can construct a page under every driver.
+                  Only <code>goto()</code> needs a driver with an address bar.
+                </p>
+                <p><a href="guide/writing-harnesses/page-harnesses.md">Read the guide →</a></p>
+              </div>
+              <div>
+                <pre><code class="language-typescript">@Harness({ host: testId('page-checkout') })
 class CheckoutPage extends PageHarness&lt;{ token: string }&gt; {
   override get path() {
     return '/checkout?token=$token'
@@ -1242,44 +1544,52 @@ class CheckoutPage extends PageHarness&lt;{ token: string }&gt; {
     return this.transitionTo(ConfirmationPage)
   }
 }</code></pre>
-            <p><a href="guide/writing-harnesses/page-harnesses.md">Read the guide →</a></p>
-          </article>
-
-          <article>
-            <header><h3>Stories that test themselves</h3></header>
-            <p>
-              <code>@harnessed-ts/storybook</code> gives every play function its harness. Each
-              harness method shows as one step in the Interactions panel. Its clicks and keystrokes
-              show under that step. Storybook's Vitest addon runs the same plays as tests. React and
-              Ember stories both work this way.
-            </p>
-            <p>
-              The stories are also end-to-end fixtures. <code>StoryPage</code> opens a story by URL
-              from Playwright or any runner that navigates. It opens the story before or after its
-              play function runs.
-            </p>
-            <pre><code class="language-typescript">import * as LoginStories from './LoginForm.stories'
+              </div>
+            </div>
+            <div>
+              <div>
+                <h3>Stories that test themselves</h3>
+                <p>
+                  <code>@harnessed-ts/storybook</code> gives every play function its harness. Each
+                  harness method shows as one step in the Interactions panel. Its clicks and
+                  keystrokes show under that step. Storybook's Vitest addon runs the same plays as
+                  tests. React and Ember stories both work this way.
+                </p>
+                <p>
+                  The stories are also end-to-end fixtures. <code>StoryPage</code> opens a story by
+                  URL from Playwright or any runner that navigates. It opens the story before or
+                  after its play function runs.
+                </p>
+                <p>
+                  <a href="guide/storybook-and-bdd/storybook.md">Storybook setup</a>
+                </p>
+              </div>
+              <div>
+                <pre><code class="language-typescript">import * as LoginStories from './LoginForm.stories'
 
 const story = await StoryPage.goto(pw(page), LoginStories, 'WrongPassword', { play: false })
 await story.harness(LoginFormHarness).signInAs('ada@example.com', 'hunter2')</code></pre>
-            <p>
-              <a href="guide/storybook-and-bdd/storybook.md">Storybook setup</a>
-            </p>
-          </article>
-
-          <article>
-            <header><h3>BDD with Gherkin</h3></header>
-            <p>
-              <code>@harnessed-ts/gherkin</code> adds a page registry, a <code>{page}</code>
-              parameter type and a world. It works with playwright-bdd, cucumber-js, Cypress
-              cucumber, ember-cli-yadda and Nightwatch. Steps call harness methods, not selectors.
-            </p>
-            <div class="grid">
-              <pre><code class="language-gherkin">Feature: Checkout
+              </div>
+            </div>
+            <div>
+              <div>
+                <h3>BDD with Gherkin</h3>
+                <p>
+                  <code>@harnessed-ts/gherkin</code> adds a page registry, a <code>{page}</code>
+                  parameter type and a world. It works with playwright-bdd, cucumber-js, Cypress
+                  cucumber, ember-cli-yadda and Nightwatch. Steps call harness methods, not
+                  selectors.
+                </p>
+                <p>
+                  <a href="guide/storybook-and-bdd/gherkin.md">Gherkin setup for each runner</a>
+                </p>
+              </div>
+              <div>
+                <pre><code class="language-gherkin">Feature: Checkout
   Scenario: Paying for the cart
     When I open the checkout page
     Then the total is "$90.00"</code></pre>
-              <pre><code class="language-typescript">When('I open the {page} page', async ({ page, world }, name) =&gt; {
+                <pre><code class="language-typescript">When('I open the {page} page', async ({ page, world }, name) =&gt; {
   world.checkout = pages.open(name, pw(page))
   await world.checkout.goto()
 })
@@ -1287,96 +1597,206 @@ await story.harness(LoginFormHarness).signInAs('ada@example.com', 'hunter2')</co
 Then('the total is {string}', async ({ world }, total) =&gt; {
   expect(await world.checkout!.total()).toBe(total)
 })</code></pre>
+              </div>
             </div>
-            <p>
-              <a href="guide/storybook-and-bdd/gherkin.md">Gherkin setup for each runner</a>
-            </p>
-          </article>
-
-          <article>
-            <header><h3>Tooling</h3></header>
-            <ul>
-              <li>
-                <strong><code>@harnessed-ts/mock</code></strong
-                >: one way to mock the API under every runner. It has handlers, API harnesses,
-                response builders, factories, and checks of the requests.
-              </li>
-              <li>
-                <strong><code>@harnessed-ts/eslint-plugin</code></strong
-                >: keeps selectors and runner-specific mocks out of tests. It also makes harness
-                methods name behaviours, not the terms of a runner or the DOM.
-              </li>
-              <li>
-                <strong><code>@harnessed-ts/chai</code></strong> and
-                <strong><code>@harnessed-ts/qunit</code></strong
-                >: <code>absent</code>, <code>selected</code> and <code>readAs</code> assertions,
-                and checks of mocked requests, for runners that do not use
-                <code>expect.extend</code>.
-              </li>
-              <li>
-                <strong><code>@harnessed-ts/should</code></strong
-                >: should-style assertions under every runner, such as
-                <code>await form.error.should.be.null()</code>, with retry under Cypress.
-              </li>
-              <li>
-                <strong><code>@harnessed-ts/config</code></strong
-                >: one <code>harnessed.config.ts</code> for shared settings such as the test-id
-                attribute.
-              </li>
-              <li>
-                <strong><code>@harnessed-ts/claude</code></strong
-                >: installs a Claude Code skill that writes harnesses in your project's conventions.
-              </li>
-              <li>
-                <strong><code>@harnessed-ts/skills</code></strong
-                >: installs the usage skill, which tells a coding agent how to test with harnesses
-                and <code>.should</code> matchers. Run <code>npx harnessed-skills</code>.
-              </li>
-              <li>
-                <strong><code>@harnessed-ts/cli</code></strong
-                >: copies the source of the Ember driver and the QUnit and Chai assertions into your
-                app, as shadcn/ui does. Run <code>npx @harnessed-ts/cli add ember</code>.
-              </li>
-            </ul>
-            <p><a href="guide/tooling/eslint-plugin.md">Read the guide →</a></p>
-            <pre><code class="language-javascript">// eslint.config.js
+            <div>
+              <div>
+                <h3>Tooling</h3>
+                <p><a href="guide/tooling/eslint-plugin.md">Read the guide →</a></p>
+                <pre><code class="language-javascript">// eslint.config.js
 import harnessed from '@harnessed-ts/eslint-plugin'
 export default [harnessed.configs.recommended]</code></pre>
-          </article>
-        </div>
-        <p>
-          For Ember, <a href="https://ember-workbench.dev/ember-formwright/">Formwright</a> (forms)
-          and <a href="https://ember-workbench.dev/ember-joinery/">Joinery</a> (shadcn/ui
-          components) ship a harness class for each field and component they render. So their tests
-          read the same way. If a statechart models the behaviour,
-          <a href="https://ember-workbench.dev/switchyard/">switchyard</a> turns every path through
-          the machine into a test. Each test drives the UI through your harness.
-        </p>
-        <p>
-          To see your tests in your docs, use
-          <a href="https://ember-workbench.dev/skillsaw/guide/qa-steps.html">skillsaw</a>. Each Q/A
-          step and
-          <a href="https://ember-workbench.dev/skillsaw/guide/walkthrough.html">walkthrough</a> step
-          names its test. The page shows the test code, the harnesses it drives, its
-          <code>.should</code> assertions, the last result and a GIF of the run.
-        </p>
-      </section>
-    </main>
+              </div>
+              <div>
+                <ul class="ls">
+                  <li>
+                    <h3><code>@harnessed-ts/mock</code></h3>
+                    <p>
+                      One way to mock the API under every runner. It has handlers, API harnesses,
+                      response builders, factories, and checks of the requests.
+                    </p>
+                  </li>
+                  <li>
+                    <h3><code>@harnessed-ts/eslint-plugin</code></h3>
+                    <p>
+                      Keeps selectors and runner-specific mocks out of tests. It also makes harness
+                      methods name behaviours, not the terms of a runner or the DOM.
+                    </p>
+                  </li>
+                  <li>
+                    <h3><code>@harnessed-ts/chai</code> and <code>@harnessed-ts/qunit</code></h3>
+                    <p>
+                      <code>absent</code>, <code>selected</code> and <code>readAs</code> assertions,
+                      and checks of mocked requests, for runners that do not use
+                      <code>expect.extend</code>.
+                    </p>
+                  </li>
+                  <li>
+                    <h3><code>@harnessed-ts/should</code></h3>
+                    <p>
+                      Should-style assertions under every runner, such as
+                      <code>await form.error.should.be.null()</code>, with retry under Cypress.
+                    </p>
+                  </li>
+                  <li>
+                    <h3><code>@harnessed-ts/config</code></h3>
+                    <p>
+                      One <code>harnessed.config.ts</code> for shared settings such as the test-id
+                      attribute.
+                    </p>
+                  </li>
+                  <li>
+                    <h3><code>@harnessed-ts/claude</code></h3>
+                    <p>
+                      Installs a Claude Code skill that writes harnesses in your project's
+                      conventions.
+                    </p>
+                  </li>
+                  <li>
+                    <h3><code>@harnessed-ts/skills</code></h3>
+                    <p>
+                      Installs the usage skill, which tells a coding agent how to test with
+                      harnesses and <code>.should</code> matchers. Run
+                      <code>npx harnessed-skills</code>.
+                    </p>
+                  </li>
+                  <li>
+                    <h3><code>@harnessed-ts/cli</code></h3>
+                    <p>
+                      Copies the source of the Ember driver and the QUnit and Chai assertions into
+                      your app, as shadcn/ui does. Run <code>npx @harnessed-ts/cli add ember</code>.
+                    </p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="also">
+            <p>
+              For Ember,
+              <a href="https://ember-workbench.dev/ember-formwright/">Formwright</a> (forms) and
+              <a href="https://ember-workbench.dev/ember-joinery/">Joinery</a> (shadcn/ui
+              components) ship a harness class for each field and component they render. So their
+              tests read the same way. If a statechart models the behaviour,
+              <a href="https://ember-workbench.dev/switchyard/">switchyard</a> turns every path
+              through the machine into a test. Each test drives the UI through your harness.
+            </p>
+            <p>
+              To see your tests in your docs, use
+              <a href="https://ember-workbench.dev/skillsaw/guide/qa-steps.html">skillsaw</a>. Each
+              Q/A step and
+              <a href="https://ember-workbench.dev/skillsaw/guide/walkthrough.html">walkthrough</a>
+              step names its test. The page shows the test code, the harnesses it drives, its
+              <code>.should</code> assertions, the last result and a GIF of the run.
+            </p>
+          </div>
+        </section>
+        <section id="install" class="px scn">
+          <div class="side">
+            <div>
+              <h2>
+                Install<a class="section-link" href="#install" aria-label="Link to “Install”">#</a>
+              </h2>
+              <p class="sub">
+                Install the core and the driver package for your runner. In an Ember app, you can
+                also copy the source of the driver in and own it.
+              </p>
+            </div>
+            <div class="win">
+              <div class="cmd">
+                <pre><code class="language-bash">npm i -D @harnessed-ts/core @harnessed-ts/dom</code></pre>
+                <button type="button" class="b2" data-copy>Copy</button>
+              </div>
+              <div class="cmd">
+                <pre><code class="language-bash">npx @harnessed-ts/cli add ember</code></pre>
+                <button type="button" class="b2" data-copy>Copy</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="px scn">
+          <h2>Works well with</h2>
+          <div class="win">
+            <ul class="pn p4 rel">
+              <li>
+                <a href="https://ember-workbench.dev/jig/"
+                  ><img
+                    src="https://ember-workbench.dev/images/logos/jig.svg"
+                    alt=""
+                    width="40"
+                    height="40"
+                    style="width: 40px; height: 40px; flex: none"
+                  />
+                  <div>
+                    <h3>Jig</h3>
+                    <p>A component workshop inside your app</p>
+                  </div></a
+                >
+              </li>
+              <li>
+                <a href="https://ember-workbench.dev/joinery/"
+                  ><img
+                    src="https://ember-workbench.dev/images/logos/ember-joinery.svg"
+                    alt=""
+                    width="40"
+                    height="40"
+                    style="width: 40px; height: 40px; flex: none"
+                  />
+                  <div>
+                    <h3>Joinery</h3>
+                    <p>shadcn/ui components for Ember</p>
+                  </div></a
+                >
+              </li>
+              <li>
+                <a href="https://ember-workbench.dev/switchyard/"
+                  ><img
+                    src="https://ember-workbench.dev/images/logos/switchyard.svg"
+                    alt=""
+                    width="40"
+                    height="40"
+                    style="width: 40px; height: 40px; flex: none"
+                  />
+                  <div>
+                    <h3>Switchyard</h3>
+                    <p>Statecharts, written as classes</p>
+                  </div></a
+                >
+              </li>
+              <li>
+                <a href="https://ember-workbench.dev/benchdog/"
+                  ><img
+                    src="https://ember-workbench.dev/images/logos/benchdog.svg"
+                    alt=""
+                    width="40"
+                    height="40"
+                    style="width: 40px; height: 40px; flex: none"
+                  />
+                  <div>
+                    <h3>Benchdog</h3>
+                    <p>Flags, experiments, APM and access</p>
+                  </div></a
+                >
+              </li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
 
     <!-- workbench-footer: written by scripts/workbench-footer/footer.mjs; do not edit -->
     <!-- prettier-ignore -->
     <footer class="wb-footer">
 <div class="wb-inner">
 <div class="wb-row">
-<p class="wb-brand"><a class="wb-name" href="./"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="24" height="24">harnessed</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a> <span>and Jay Seo</span></span></p>
+<a class="wb-name" href="./"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="30" height="30">Harnessed</a>
 <ul class="wb-links">
 <li><a href="guide/">Guide</a></li>
 <li><a href="https://github.com/ember-workbench/harnessed">GitHub</a></li>
 <li><a href="https://github.com/ember-workbench/harnessed/blob/main/CONTRIBUTING.md">Contributing</a></li>
 </ul>
+<a class="wb-search" data-workbench-search="footer" href="https://ember-workbench.dev/?q=" aria-label="Search all the tools"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5 20 20"/></svg><span class="wb-search-label">Search</span><span class="wb-search-key" aria-hidden="true"></span></a>
 </div>
-<div class="wb-family">
-<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
 <div class="wb-kinds">
 <div class="wb-kind"><span>Libraries</span>
 <ul class="wb-tools" data-kind="library">
@@ -1384,16 +1804,20 @@ export default [harnessed.configs.recommended]</code></pre>
 <li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
 <li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
 <li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
-<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
 <li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/ledger/"><img src="https://ember-workbench.dev/images/logos/ledger.svg" alt="" width="16" height="16">Ledger</a></li>
+<li><a href="https://ember-workbench.dev/inlay/"><img src="https://ember-workbench.dev/images/logos/inlay.svg" alt="" width="16" height="16">Inlay</a></li>
 <li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
 <li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
 <li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
 <li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
 <li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
 <li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
 <li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
 <li><a href="https://ember-workbench.dev/harnessed/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://ember-workbench.dev/foreman/"><img src="https://ember-workbench.dev/images/logos/foreman.svg" alt="" width="16" height="16">Foreman</a></li>
+<li><a href="https://ember-workbench.dev/biscuit/"><img src="https://ember-workbench.dev/images/logos/biscuit.svg" alt="" width="16" height="16">Biscuit</a></li>
 </ul>
 </div>
 <div class="wb-kind"><span>Apps</span>
@@ -1406,10 +1830,19 @@ export default [harnessed.configs.recommended]</code></pre>
 <div class="wb-kind"><span>Tooling</span>
 <ul class="wb-tools" data-kind="tooling">
 <li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/till/"><img src="https://ember-workbench.dev/images/logos/till.svg" alt="" width="16" height="16">Till</a></li>
+<li><a href="https://ember-workbench.dev/railyard/"><img src="https://ember-workbench.dev/images/logos/railyard.svg" alt="" width="16" height="16">Railyard</a></li>
 <li><a href="https://ember-workbench.dev/skillsaw/"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
 </ul>
 </div>
 </div>
+<div class="wb-end">
+<p class="wb-brand">MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a> <span>and Jay Seo</span></p>
+<p class="wb-family"><a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a></p>
+<ul class="wb-links">
+<li><a href="https://ember-workbench.dev/status/">Status</a></li>
+<li><a href="https://ember-workbench.dev/knowledge-base/">Knowledge base</a></li>
+</ul>
 </div>
 </div>
 </footer>
@@ -1420,6 +1853,7 @@ export default [harnessed.configs.recommended]</code></pre>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-tsx.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-gherkin.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-toml.min.js"></script>
 
@@ -1437,6 +1871,17 @@ export default [harnessed.configs.recommended]</code></pre>
     </dialog>
 
     <script>
+      // The Copy button of each install command.
+      for (const button of document.querySelectorAll('[data-copy]')) {
+        button.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(
+            button.parentElement.querySelector('code').textContent,
+          )
+          button.textContent = 'Copied'
+          setTimeout(() => (button.textContent = 'Copy'), 2000)
+        })
+      }
+
       // Lightbox carousel over the demo GIFs. Without JS the links open the GIF itself.
       {
         const links = [...document.querySelectorAll('.media-open')]

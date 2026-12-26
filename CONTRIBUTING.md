@@ -127,8 +127,9 @@ in-process driver and add it to `test-apps/playwright-frameworks`.
 ## The website
 
 [ember-workbench.dev/harnessed](https://ember-workbench.dev/harnessed/) is built from
-`docs/site/`: one hand-written `index.html` and `site.css` on Pico.css, no build
-step. `.github/workflows/pages.yml` deploys it on every push to `main` that
+`docs/site/`: one hand-written `index.html` and a small `site.css`, no build step. The header, the
+footer and the shared look (`workbench-*.css`) come from `node scripts/workbench-footer/footer.mjs`:
+do not edit those files. `.github/workflows/pages.yml` deploys it on every push to `main` that
 touches `docs/site/` or `docs/media/`. It also deploys the skillsaw knowledge base
 (`docs/prd/` and `docs/index.html`, see AGENTS.md, "Plans and decisions") to
 [ember-workbench.dev/harnessed/docs](https://ember-workbench.dev/harnessed/docs/index.html).
@@ -137,7 +138,7 @@ Nothing generates it from the code, so **a PR that changes anything the site
 shows updates the site in the same PR**:
 
 - **A runner, driver or UI framework is added, removed, or gains or loses
-  conformance:** the hero illustration (solid border means it runs the
+  conformance:** the diagram in "Supported runners" (solid border means it runs the
   conformance catalog in CI, dashed means not yet), the runner table and its
   badge, and the setup `<details>` for that runner.
 - **A public API used in a snippet changes** (`Query`, `ComponentHarness`,

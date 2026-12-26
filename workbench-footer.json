@@ -1,7 +1,7 @@
 {
   "slug": "harnessed",
-  "name": "harnessed",
   "holders": ["Jay Seo"],
+  "header": true,
   "links": [
     ["Guide", "guide/"],
     ["GitHub", "https://github.com/ember-workbench/harnessed"],
@@ -17,7 +17,8 @@
       "type": "gts",
       "file": "docs-app/app/components/workbench-footer.gts",
       "base": "https://ember-workbench.dev/harnessed/",
-      "css": "docs-app/app/styles/workbench-footer.css"
+      "css": "docs-app/app/styles/workbench-footer.css",
+      "header": "docs-app/app/components/workbench-header.gts"
     }
   ]
 }

@@ -1,8 +1,7 @@
 import { PageNav } from 'kolay/components'
+import WorkbenchHeader from '../components/workbench-header.gts'
 import WorkbenchFooter from '../components/workbench-footer.gts'
 import GuidePalette from '../guide-palette.gts'
-
-const LOGO = `${import.meta.env.BASE_URL}logo.svg`
 
 /** On phones the contents start collapsed, so the page isn't pushed below the fold. */
 const WIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 861px)').matches
@@ -30,18 +29,8 @@ function title(name: string): string {
 }
 
 <template>
-  <header class="guide-header">
-    <a class="guide-brand" href="https://ember-workbench.dev/harnessed/">
-      <img src={{LOGO}} alt="" width="26" height="26" />
-      <strong>harnessed</strong>
-      <span class="guide-tag">Guide</span>
-    </a>
-    <nav aria-label="Site">
-      <GuidePalette />
-      <a href="https://ember-workbench.dev/harnessed/">Home</a>
-      <a href="https://github.com/ember-workbench/harnessed">GitHub</a>
-    </nav>
-  </header>
+  <WorkbenchHeader />
+  <GuidePalette />
 
   <div class="guide-layout">
     <details class="guide-sidebar" open={{WIDE}}>

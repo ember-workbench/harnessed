@@ -7,5 +7,16 @@
   },
   "tracker": {
     "pagesUrl": "https://ember-workbench.dev/harnessed"
+  },
+  "quality": {
+    "gate": {
+      "min": 95,
+      "margin": 1,
+      "packages": {
+        "packages/testcafe": 86,
+        "test-apps/demos": 83,
+        "test-apps/solid": 89
+      }
+    }
   }
 }

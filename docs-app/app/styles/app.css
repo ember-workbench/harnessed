@@ -1,33 +1,9 @@
-/* The harnessed guide: same type and palette as the marketing site (docs/site/site.css). */
+/* The Harnessed guide: the layout and the prose. workbench-guide.css gives them the look. */
+/* workbench-guide.css sets the --g-* colours and fonts. */
 :root {
-  --g-font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --g-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --g-bg: #ffffff;
-  --g-surface: #f6f6fb;
-  --g-fg: #1b1d24;
-  --g-muted: #5d6475;
-  --g-border: #e3e4ec;
-  --g-accent: #4f46e5;
-  --g-accent-soft: rgb(79 70 229 / 0.1);
-  --g-coral: #e11d48;
-  --g-code-bg: #f7f7fa;
   --g-gutter: 16px;
-  --fw-font: 15px/1.5 var(--g-font);
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --g-bg: #0f1016;
-    --g-surface: #161822;
-    --g-fg: #e8eaf0;
-    --g-muted: #9aa1b1;
-    --g-border: #262a36;
-    --g-accent: #a5b4fc;
-    --g-accent-soft: rgb(165 180 252 / 0.12);
-    --g-coral: #fb7185;
-    --g-code-bg: #12141c;
-  }
+  /* The light violet of the Harnessed gem, for the links of the guide. */
+  --wb-tool: #bca3f3;
 }
 
 * {
@@ -45,61 +21,11 @@ a {
   color: var(--g-accent);
 }
 
-/* ---- header and layout --------------------------------------------------------------- */
-
-.guide-header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.7rem clamp(var(--g-gutter), 3vw, 2rem);
-  background: color-mix(in srgb, var(--g-bg) 85%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--g-border);
-}
-
-.guide-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.guide-tag {
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  background: var(--g-accent-soft);
-  color: var(--g-accent);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.guide-header nav {
-  display: flex;
-  gap: 1.25rem;
-}
-
-.guide-header nav a {
-  color: var(--g-muted);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.guide-header nav a:hover {
-  color: var(--g-fg);
-}
-
-.guide-header nav {
-  align-items: center;
-}
+/* ---- layout --------------------------------------------------------------- */
 
 /* ---- the Scribe palette (guide-palette.gts) ------------------------------------------- */
 
-/* Joinery's tokens take the guide's colours, so the palette follows the light and dark guide. */
+/* Joinery's tokens take the guide's colours, so the palette is dark too. */
 :root {
   --background: var(--g-bg);
   --foreground: var(--g-fg);
@@ -113,39 +39,6 @@ a {
   --border: var(--g-border);
   --input: var(--g-border);
   --ring: var(--g-accent);
-}
-
-/* The header's backdrop-filter holds fixed children in its box: let the backdrop cover the page. */
-.guide-header:has(.scribe-palette-backdrop) {
-  backdrop-filter: none;
-}
-
-.guide-search {
-  gap: 0.75rem;
-  color: var(--g-muted);
-}
-
-.guide-search-keys {
-  display: inline-flex;
-  gap: 0.15rem;
-}
-
-/* A phone has no keyboard shortcut to show. */
-@media (max-width: 760px) {
-  .guide-search-keys,
-  .guide-search-more {
-    display: none;
-  }
-
-  .guide-header nav {
-    gap: 0.75rem;
-  }
-
-  /* When the links and the search button do not fit next to the brand, they go below it. */
-  .guide-header,
-  .guide-header nav {
-    flex-wrap: wrap;
-  }
 }
 
 .guide-layout {
@@ -220,12 +113,6 @@ a {
   padding: 1.5rem 0 5rem;
 }
 
-/* The shared Ember Workbench footer (workbench-footer.css): the guide accent and width. */
-.wb-footer {
-  --wb-accent: var(--g-accent);
-  --wb-max: calc(1240px - 4rem); /* .guide-layout, less its side padding */
-}
-
 @media (max-width: 860px) {
   .guide-layout {
     grid-template-columns: 1fr;
@@ -254,6 +141,11 @@ a {
 
 .guide-prose {
   max-width: 50rem;
+}
+
+.guide-prose img {
+  max-width: 100%;
+  height: auto;
 }
 
 .guide-prose h1 {

@@ -20,8 +20,11 @@ examples/*/package-lock.json
 # workbench-footer.json, then run `node scripts/workbench-footer/footer.mjs`.
 scripts/workbench-footer/
 docs/site/workbench-footer.css
+docs/site/workbench-landing.css
 docs-app/app/styles/workbench-footer.css
+docs-app/app/styles/workbench-guide.css
 docs-app/app/components/workbench-footer.gts
+docs-app/app/components/workbench-header.gts
 # skillsaw pages and the files the skillsaw CLI writes. See AGENTS.md, "Plans and decisions".
 docs/prd/
 docs/index.html

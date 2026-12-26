@@ -9,6 +9,9 @@ or settles, or add a check of your own to `assert.harness`.
 
 ## Add a part
 
+**Not on npm yet.** The `@harnessed-ts/cli` package comes with the next release of Harnessed. Until
+then, `npx` cannot find it.
+
 ```bash
 npx @harnessed-ts/cli add ember qunit
 ```

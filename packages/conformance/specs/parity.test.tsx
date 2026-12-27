@@ -50,4 +50,51 @@ describe('firstDifference', () => {
       'div > p, child 1: rendered "Sign up", expected "Sign in"',
     )
   })
+
+  it('names a different element, with its attributes', () => {
+    const drifted = treeOf('<div><input id="a" disabled></div>')
+    const pinned = treeOf('<div><select title="b"></select></div>')
+    expect(firstDifference(drifted, pinned)).toBe(
+      'div > select: rendered <input id="a" disabled>, expected <select title="b">',
+    )
+  })
+
+  it('names text where an element belongs, and an element where nothing does', () => {
+    expect(firstDifference(treeOf('<div>hi</div>'), treeOf('<div><p>hi</p></div>'))).toBe(
+      'div, child 1: rendered "hi", expected <p>',
+    )
+    expect(firstDifference(treeOf('<div><b></b></div>'), treeOf('<div></div>'))).toBe(
+      'div, child 1: rendered <b>, expected nothing',
+    )
+  })
+
+  it('reports attributes by name order, before children, and goes on past equal ones', () => {
+    const drifted = treeOf('<div><p>same</p><p title="x" aria-label="i">a</p></div>')
+    const pinned = treeOf('<div><p>same</p><p>b</p></div>')
+    expect(firstDifference(drifted, pinned)).toBe(
+      'div > p: attribute "aria-label" is "i", expected null',
+    )
+  })
+})
+
+describe('fixtureParity', () => {
+  /** Runs the one test `fixtureParity` defines for the login view, against `stage`. */
+  async function check(stage: Element | null): Promise<void> {
+    const bodies = new Map<string, () => Promise<void>>()
+    fixtureParity(
+      (name, body) => bodies.set(name, body),
+      async () => stage,
+    )
+    await bodies.get('"login" renders the same tree as the React fixture')!()
+  }
+
+  it('fails when the port renders no stage', async () => {
+    await expect(check(null)).rejects.toThrow('fixture parity: "login" rendered no stage')
+  })
+
+  it('fails with the place where the port differs', async () => {
+    await expect(check(document.createElement('main'))).rejects.toThrow(
+      'fixture parity: "login" differs from the React fixture at div: rendered <main>',
+    )
+  })
 })

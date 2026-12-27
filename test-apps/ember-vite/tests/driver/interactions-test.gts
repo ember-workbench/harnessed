@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { render } from '@ember/test-helpers'
-import { createQuery, testId } from '@harnessed-ts/core'
+import { configure, createQuery, resetConfig, testId } from '@harnessed-ts/core'
 import type { Query } from '@harnessed-ts/core'
 import { ember } from '@harnessed-ts/ember'
 
@@ -80,6 +80,107 @@ module('Ember driver | interactions', function (hooks) {
     field('t').setSelectionRange(1, 1)
     await target('t').press('x')
     assert.strictEqual(field('t').value, 'axbc')
+  })
+
+  test('Delete deletes after the caret, and nothing at the end', async function (assert) {
+    await render(<template><input data-testid="t" value="abc" /></template>)
+    field('t').focus()
+    field('t').setSelectionRange(1, 1)
+    await target('t').press('Delete')
+    assert.deepEqual([field('t').value, field('t').selectionStart], ['ac', 1])
+    field('t').setSelectionRange(2, 2)
+    await target('t').press('Delete')
+    assert.strictEqual(field('t').value, 'ac')
+  })
+
+  test('a key that deletes nothing sends no input event', async function (assert) {
+    let inputs = 0
+    const count = () => inputs++
+    await render(<template><input data-testid="t" value="a" {{on "input" count}} /></template>)
+    field('t').focus()
+    field('t').setSelectionRange(0, 0)
+    await target('t').press('Backspace')
+    field('t').setSelectionRange(1, 1)
+    await target('t').press('Delete')
+    assert.strictEqual(inputs, 0)
+  })
+
+  test('each editing key replaces the selection, and says so in its input event', async function (assert) {
+    const inputs: unknown[] = []
+    const record = (event: Event) => {
+      const { inputType, data } = event as InputEvent
+      inputs.push([inputType, data])
+    }
+    await render(
+      <template><textarea data-testid="t" maxlength="6" {{on "input" record}}></textarea></template>,
+    )
+    const results: unknown[] = []
+    for (const key of ['x', 'Backspace', 'Delete', 'Enter', 'Escape']) {
+      field('t').value = 'abcdef'
+      field('t').focus()
+      field('t').setSelectionRange(1, 3)
+      await target('t').press(key)
+      results.push([field('t').value, field('t').selectionStart, field('t').selectionEnd])
+    }
+    assert.deepEqual(results, [
+      ['axdef', 2, 2],
+      ['adef', 1, 1],
+      ['adef', 1, 1],
+      ['a\ndef', 2, 2],
+      ['abcdef', 1, 3],
+    ])
+    assert.deepEqual(inputs, [
+      ['insertText', 'x'],
+      ['deleteContentBackward', null],
+      ['deleteContentForward', null],
+      ['insertLineBreak', null],
+    ])
+  })
+
+  test('a key changes no field that a user cannot edit', async function (assert) {
+    await render(
+      <template>
+        <input data-testid="readonly" value="a" readonly />
+        <input data-testid="checkbox" type="checkbox" value="a" />
+        <button type="button" data-testid="button" value="a">B</button>
+      </template>,
+    )
+    for (const id of ['readonly', 'checkbox', 'button']) {
+      await target(id).press('x')
+      await target(id).press('Delete')
+      assert.strictEqual(field(id).value, 'a', id)
+    }
+  })
+
+  test('Enter in a field with no form does nothing', async function (assert) {
+    await render(<template><input data-testid="t" value="a" /></template>)
+    await target('t').press('Enter')
+    assert.strictEqual(field('t').value, 'a')
+  })
+
+  test('ControlOrMeta is one modifier, and Meta and Alt chords type nothing', async function (assert) {
+    const keys: string[] = []
+    const record = recordKeys(keys)
+    await render(<template><input data-testid="t" {{on "keydown" record}} /></template>)
+    await target('t').press('ControlOrMeta+a')
+    assert.true(['Control', 'Meta'].includes(keys[0]!), keys[0])
+    await target('t').press('Meta+b')
+    await target('t').press('Alt+c')
+    await target('t').press('Shift+D')
+    assert.strictEqual(field('t').value, 'D')
+  })
+
+  test('two keys that are not modifiers are pressed one after the other', async function (assert) {
+    const events: string[] = []
+    const record = (event: KeyboardEvent) => events.push(`${event.type} ${event.key}`)
+    await render(
+      <template>
+        <input data-testid="t" {{on "keydown" record}} {{on "keyup" record}} />
+      </template>,
+    )
+    await target('t').press('a+Shift')
+    assert.deepEqual(events, ['keydown a', 'keyup a', 'keydown Shift', 'keyup Shift'])
+    assert.strictEqual(field('t').value, 'a')
   })
 
   test('Backspace works in an email input, which has no selection API', async function (assert) {
@@ -339,6 +440,44 @@ module('Ember driver | interactions', function (hooks) {
     assert.strictEqual(document.activeElement, field('before'))
   })
 
+  test('Tab goes into the element that has focus, and Shift+Tab out to it', async function (assert) {
+    // A dialog that takes focus when it opens: Tab goes to its first button.
+    await render(
+      <template>
+        <button type="button" data-testid="before">Before</button>
+        {{! template-lint-disable no-noninteractive-tabindex }}
+        <div tabindex="0" data-testid="dialog">
+          <button type="button" data-testid="first">First</button>
+          <button type="button">Second</button>
+        </div>
+      </template>,
+    )
+    await target('dialog').press('Tab')
+    assert.strictEqual(document.activeElement, field('first'))
+    await target('first').press('Shift+Tab')
+    assert.strictEqual(document.activeElement, field('dialog'))
+    await target('dialog').press('Shift+Tab')
+    assert.strictEqual(document.activeElement, field('before'))
+  })
+
+  test('Tab with nothing focused goes to the first field, and past the last one to none', async function (assert) {
+    const frame = document.createElement('iframe')
+    document.body.append(frame)
+    try {
+      const doc = frame.contentDocument!
+      doc.body.innerHTML =
+        '<p data-testid="p">text</p><a>no link</a><input type="hidden"><button hidden>H</button><button data-testid="b">B</button>'
+      const press = (id: string, key: string) =>
+        createQuery(ember({ root: doc.body }), [], testId(id)).press(key)
+      await press('p', 'Tab')
+      assert.strictEqual(doc.activeElement, doc.querySelector('[data-testid="b"]'))
+      await press('b', 'Tab')
+      assert.strictEqual(doc.activeElement, doc.body)
+    } finally {
+      frame.remove()
+    }
+  })
+
   test('Enter in a form field submits the form', async function (assert) {
     let submits = 0
     const submit = (event: Event) => {
@@ -375,6 +514,25 @@ module('Ember driver | interactions', function (hooks) {
     await target('d').upload(new File(['d'], 'd.csv'))
     assert.deepEqual(names, ['a.CSV', 'c.png'])
     assert.strictEqual(field('d').files?.length, 0)
+  })
+
+  test('a test id that is not a plain name is refused, not read as absent', async function (assert) {
+    configure({ testIdAttribute: 'data-test-*' })
+    try {
+      await render(<template><p data-test-here>text</p></template>)
+      const bad = testId('not a name')
+      for (const query of [
+        createQuery(ember(), [], bad),
+        createQuery(ember(), [bad], testId('here')),
+      ]) {
+        const refusal = /not a valid data-test-\* test id/
+        await assert.rejects(query.isVisible({ timeout: 100 }), refusal, 'isVisible')
+        await assert.rejects(query.count(), refusal, 'count')
+        await assert.rejects(query.waitFor('hidden', { timeout: 500 }), refusal, 'waitFor')
+      }
+    } finally {
+      resetConfig()
+    }
   })
 })
 

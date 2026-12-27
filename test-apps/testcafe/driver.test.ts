@@ -326,3 +326,23 @@ test('count() refuses a frame link on an element that is not an iframe', async t
     /is marked as a frame but is a <div>/,
   )
 })
+
+test('check() spends one deadline, not the timeout twice', async t => {
+  const box = createQuery(testcafe(t), [], testId('box'))
+  const hidden = `<input type="checkbox" data-testid="box" style="visibility: hidden">`
+  const timedCheck = async (): Promise<number> => {
+    const started = Date.now()
+    await assert.rejects(box.check({ timeout: 1000 }), /it is not visible/)
+    return Date.now() - started
+  }
+  await setContent(hidden)
+  const present = await timedCheck()
+  await setContent('')
+  await ClientFunction((html: string) => {
+    setTimeout(() => {
+      document.body.innerHTML = html
+    }, 800)
+  })(hidden)
+  const late = await timedCheck()
+  assert.ok(late < present + 400, `a late node took ${late}ms, a present one ${present}ms`)
+})

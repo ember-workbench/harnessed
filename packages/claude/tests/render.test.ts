@@ -46,6 +46,13 @@ describe('renderConfig', () => {
     })
   })
 
+  it('says which tools read the file', () => {
+    expect(renderConfig(context)).not.toContain('Nothing loads this file')
+    expect(renderConfig(context)).toContain(
+      '@harnessed-ts/eslint-plugin and this installer read it',
+    )
+  })
+
   it('keeps the single-quoted style for ordinary values', () => {
     expect(renderConfig(context)).toContain(`testIdAttribute: 'data-testid',`)
   })

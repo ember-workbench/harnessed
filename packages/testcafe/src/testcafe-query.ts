@@ -92,14 +92,14 @@ export class TestCafeQuery extends Query {
 
   /** One round trip, answered at once. */
   private async read<T>(op: PageOp, options?: WaitOptions, arg?: unknown): Promise<T> {
-    const result = await this.session.read(
+    const result = await this.session.read({
       op,
-      this.scope.map(encodeSelector),
-      encodeSelector(this.selector),
-      this.pageOptions(options?.timeout),
+      scope: this.scope.map(encodeSelector),
+      selector: encodeSelector(this.selector),
+      options: this.pageOptions(options?.timeout),
       arg,
-      'now',
-    )
+      lookup: 'now',
+    })
     return result.value as T
   }
 
@@ -115,14 +115,14 @@ export class TestCafeQuery extends Query {
     const scope = this.scope.map(encodeSelector)
     const selector = encodeSelector(this.selector)
     for (;;) {
-      const result = await this.session.read(
+      const result = await this.session.read({
         op,
         scope,
         selector,
-        this.pageOptions(timeout),
-        undefined,
-        'now',
-      )
+        options: this.pageOptions(timeout),
+        arg: undefined,
+        lookup: 'now',
+      })
       if (result.absent !== true) return result.value as T
       if (Date.now() >= deadline) return empty
       await delay(POLL_MS)
@@ -141,14 +141,14 @@ export class TestCafeQuery extends Query {
     const selector = encodeSelector(this.selector)
     for (;;) {
       const last = Date.now() >= deadline
-      const result = await this.session.read(
+      const result = await this.session.read({
         op,
         scope,
         selector,
-        this.pageOptions(last ? LAST_WAIT_MS : timeout),
+        options: this.pageOptions(last ? LAST_WAIT_MS : timeout),
         arg,
-        last ? 'wait' : 'now',
-      )
+        lookup: last ? 'wait' : 'now',
+      })
       if (result.absent !== true) return result.value as T
       await delay(POLL_MS)
     }
@@ -279,11 +279,19 @@ export class TestCafeQuery extends Query {
   }
 
   override async check(options?: WaitOptions): Promise<void> {
-    if (!(await this.isChecked(options))) await this.click(options)
+    await this.setChecked(true, options)
   }
 
   override async uncheck(options?: WaitOptions): Promise<void> {
-    if (await this.isChecked(options)) await this.click(options)
+    await this.setChecked(false, options)
+  }
+
+  /** Reads the state, then clicks if it must, within the one timeout. */
+  private async setChecked(wanted: boolean, options?: WaitOptions): Promise<void> {
+    const timeout = timeoutFor(options?.timeout)
+    const deadline = Date.now() + timeout
+    if ((await this.isChecked({ timeout })) === wanted) return
+    await this.click({ timeout: Math.max(deadline - Date.now(), 0) })
   }
 
   /**

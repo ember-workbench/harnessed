@@ -27,6 +27,11 @@ export class CardHarness extends ComponentHarness {
     return (await this.self.attribute('aria-pressed')) === 'true'
   }
 
+  /** No card sets a `title`: what `attribute()` answers for one that is not there. */
+  async title(): Promise<string | null> {
+    return this.self.attribute('title')
+  }
+
   async choose(): Promise<void> {
     await this.self.click()
   }

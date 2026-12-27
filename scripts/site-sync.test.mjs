@@ -2,7 +2,7 @@
 //
 // docs/site/index.html is hand-written, and nothing regenerates it when a
 // runner gains or loses conformance. These checks catch the two ways it drifts:
-// a conformance workflow with no badge on the page, and a hero box drawn one way
+// a conformance workflow with no badge on the page, and a box of the diagram drawn one way
 // ("not yet" dashed, or solid) while CI says the other.
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -27,11 +27,11 @@ function tags(block, tag) {
 
 function group(name) {
   const match = new RegExp(`<g class="${name}"[^>]*>([\\s\\S]*?)</g>`).exec(SITE)
-  assert.ok(match, `the hero has a <g class="${name}">`)
+  assert.ok(match, `the diagram has a <g class="${name}">`)
   return match[1]
 }
 
-/** The workflow a hero label stands for: "Bun test" → conformance-bun-test.yml. */
+/** The workflow a diagram label stands for: "Bun test" → conformance-bun-test.yml. */
 function workflowFor(label) {
   const slug = label
     .toLowerCase()
@@ -41,7 +41,7 @@ function workflowFor(label) {
 }
 
 /**
- * The hero's boxes, each with its label, its rope, and whether each is drawn
+ * The diagram's boxes, each with its label, its rope, and whether each is drawn
  * as "not yet". A rope starts at its framework's box (x 150) or ends at its
  * runner's (x 570), at the label's y.
  */
@@ -80,7 +80,7 @@ describe('docs/site/index.html', () => {
     })
   }
 
-  it('draws every hero box, its label and its rope the same way', () => {
+  it('draws every box of the diagram, its label and its rope the same way', () => {
     for (const box of boxes()) {
       assert.ok(box.rope, `"${box.label}" has a rope`)
       assert.ok(box.rect, `"${box.label}" has a box`)
@@ -99,7 +99,7 @@ describe('docs/site/index.html', () => {
     for (const box of boxes().filter(b => b.todo)) {
       assert.ok(
         !WORKFLOWS.includes(workflowFor(box.label)),
-        `${workflowFor(box.label)} runs "${box.label}" in CI, so its hero box is drawn solid`,
+        `${workflowFor(box.label)} runs "${box.label}" in CI, so its box is drawn solid`,
       )
     }
   })

@@ -1,0 +1,55 @@
+/* Shared by the app page and its design, so a match is exact. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 24px;
+  font: 14px/1.4 sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+}
+.card {
+  width: 320px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  color: #475569;
+  margin-top: 8px;
+}
+.notice {
+  margin-top: 12px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #fde8ef;
+  color: #9d174d;
+}
+.btn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #4f46e5;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+}
+.moved .btn {
+  width: 80%;
+  margin-left: 14%;
+}
+.recolor .btn {
+  background: #0f766e;
+}

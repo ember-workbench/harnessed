@@ -2,7 +2,7 @@ import Route from '@ember/routing/route'
 import rehypeShikiFromHighlighter from '@shikijs/rehype/core'
 import { setupKolay } from 'kolay/setup'
 import type { Manifest } from 'kolay'
-import { highlighter } from '../highlight.ts'
+import { CODE_THEMES, highlighter } from '../highlight.ts'
 
 export default class ApplicationRoute extends Route {
   async model(): Promise<{ manifest: Manifest }> {
@@ -12,13 +12,7 @@ export default class ApplicationRoute extends Route {
       modules: {
         '@harnessed-ts/core': () => import('@harnessed-ts/core'),
       },
-      rehypePlugins: [
-        [
-          rehypeShikiFromHighlighter,
-          shiki,
-          { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: 'light-dark()' },
-        ],
-      ],
+      rehypePlugins: [[rehypeShikiFromHighlighter, shiki, CODE_THEMES]],
     })
 
     return { manifest }

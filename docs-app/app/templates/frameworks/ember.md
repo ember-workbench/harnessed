@@ -6,6 +6,14 @@ npm i -D @testing-library/dom @testing-library/user-event
 npm i -D @babel/plugin-proposal-decorators @babel/plugin-transform-typescript @babel/plugin-transform-class-static-block
 ```
 
+Or copy the source of the driver and the QUnit assertions into your app, in place of
+`@harnessed-ts/ember` and `@harnessed-ts/qunit`, so that you can change them
+([Copy the source](../getting-started/copy.md)):
+
+```bash
+npx @harnessed-ts/cli add ember qunit
+```
+
 Add `@harnessed-ts/core/babel` to the app's Babel config (see
 [Required setup](../getting-started/installation.md#required-setup)). Then build envs with
 `ember()`. Queries resolve through the shared resolver. Clicks and fills go through
@@ -35,12 +43,12 @@ const checkout = new CheckoutPage(ember())
 await checkout.goto({ token })
 ```
 
-| Runner              | How                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ember-qunit         | as above; `assert.harness(x)` from `@harnessed-ts/qunit`                                                                                                                                                                                                                                                                                                                        |
-| ember-exam          | use ember-exam's `start` in `test-helper` as usual; harnesses keep no state between tests                                                                                                                                                                                                                                                                                       |
-| Vitest browser mode | [`ember-vitest`](https://github.com/NullVoxPopuli/ember-vitest)'s `renderingTest` / `applicationTest`, describe/it, and `chai.use(harnessedChai)` from `@harnessed-ts/chai`. An app built with Embroider needs two Vitest workarounds — see [`test-apps/ember-vite/vitest.config.mts`](https://github.com/joegaudet/harnessed/blob/main/test-apps/ember-vite/vitest.config.mts) |
-| ember-mocha         | not supported: its last release depends on `@ember/test-helpers` 1.x. For BDD-style Ember tests, use Vitest browser mode as above                                                                                                                                                                                                                                               |
+| Runner              | How                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ember-qunit         | as above; `assert.harness(x)` from `@harnessed-ts/qunit`                                                                                                                                                                                                                                                                                                                              |
+| ember-exam          | use ember-exam's `start` in `test-helper` as usual; harnesses keep no state between tests                                                                                                                                                                                                                                                                                             |
+| Vitest browser mode | [`ember-vitest`](https://github.com/NullVoxPopuli/ember-vitest)'s `renderingTest` / `applicationTest`, describe/it, and `chai.use(harnessedChai)` from `@harnessed-ts/chai`. An app built with Embroider needs two Vitest workarounds — see [`test-apps/ember-vite/vitest.config.mts`](https://github.com/ember-workbench/harnessed/blob/main/test-apps/ember-vite/vitest.config.mts) |
+| ember-mocha         | not supported: its last release depends on `@ember/test-helpers` 1.x. For BDD-style Ember tests, use Vitest browser mode as above                                                                                                                                                                                                                                                     |
 
 Classic and Embroider + Vite builds, Ember 5.12 and later.
 

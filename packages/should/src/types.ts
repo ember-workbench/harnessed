@@ -1,3 +1,4 @@
+import type { TargetExtensions } from './index'
 /** Words that read well and change nothing. */
 export interface Words<Self> {
   readonly to: Self
@@ -68,7 +69,7 @@ export interface ValueAssertion<R> extends Words<ValueAssertion<R>> {
 }
 
 /** A chain on a target: a query, or a harness through its host. */
-export interface TargetAssertion extends Words<TargetAssertion> {
+export interface TargetAssertion extends Words<TargetAssertion>, TargetExtensions {
   readonly not: TargetAssertion
   /** Nothing matches. */
   absent(): Promise<void>

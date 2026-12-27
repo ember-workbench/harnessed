@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/angular",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Angular driver for @harnessed-ts/core: interactions through user-event, each one ending once the app is stable. TestBed, Testing Library and bootstrapped apps, zoneless.",
   "keywords": [
     "testing",
@@ -22,11 +22,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/harnessed.git",
+    "url": "git+https://github.com/ember-workbench/harnessed.git",
     "directory": "packages/angular"
   },
-  "homepage": "https://github.com/joegaudet/harnessed#readme",
-  "bugs": "https://github.com/joegaudet/harnessed/issues",
+  "homepage": "https://github.com/ember-workbench/harnessed#readme",
+  "bugs": "https://github.com/ember-workbench/harnessed/issues",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -67,10 +67,10 @@
     "access": "public"
   },
   "devDependencies": {
-    "@angular/common": "^22.2.0",
-    "@angular/core": "^22.2.0",
-    "@angular/platform-browser": "^22.2.0",
-    "@angular/router": "^22.2.0",
+    "@angular/common": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/user-event": "^14.6.7",
     "rxjs": "^7.8.2"

@@ -15,7 +15,7 @@ loads both the ESM and the CJS build still has one registry.
 
 Selector resolution is the part that is most likely to differ between drivers. If your driver can
 run JavaScript in the page, use
-[`@harnessed-ts/resolve`](https://github.com/joegaudet/harnessed/blob/main/packages/resolve/README.md)
+[`@harnessed-ts/resolve`](https://github.com/ember-workbench/harnessed/blob/main/packages/resolve/README.md)
 and do not write your own. The Testing Library driver uses it, so role, label, strictness and frame
 semantics come out identical. A driver that resolves from Node injects its self-contained build
 (`@harnessed-ts/resolve/inject`). It passes what the page throws through core's
@@ -36,6 +36,6 @@ npm i -D @harnessed-ts/conformance
 ```
 
 See
-[`@harnessed-ts/conformance`](https://github.com/joegaudet/harnessed/blob/main/packages/conformance/README.md).
+[`@harnessed-ts/conformance`](https://github.com/ember-workbench/harnessed/blob/main/packages/conformance/README.md).
 It is one set of specs that every driver runs. So a harness written against one driver works against
 yours.

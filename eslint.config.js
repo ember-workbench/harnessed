@@ -21,9 +21,12 @@ export default tseslint.config(
       'docs-app/**',
       // The Ember Workbench footer kit: a copy, checked by scripts/workbench-footer.test.mjs.
       'scripts/workbench-footer/**',
+      // The Ember Workbench release kit: a copy, checked by scripts/release-kit.test.mjs.
       'scripts/release-kit/**',
       // skillsaw pages: the skillsaw CLI writes them and docs/prd/_assets/.
       'docs/prd/**',
+      // The copy CLI's registry: build output, copies of package sources linted where they live.
+      'packages/cli/registry/**',
     ],
   },
   js.configs.recommended,
@@ -70,6 +73,15 @@ export default tseslint.config(
     files: ['scripts/*.mjs'],
     languageOptions: {
       globals: { console: 'readonly', fetch: 'readonly', process: 'readonly' },
+    },
+  },
+  {
+    // The copy CLI (packages/cli): plain node ESM in no TypeScript project. Its lib/ and
+    // tests/copy-engine.test.mjs are the shared copy engine, the same in each Workbench repo.
+    files: ['packages/cli/**/*.mjs'],
+    languageOptions: {
+      parserOptions: { projectService: false, project: null },
+      globals: { console: 'readonly', process: 'readonly' },
     },
   },
   {

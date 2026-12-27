@@ -1,6 +1,6 @@
 # @harnessed-ts/conformance
 
-The cross-driver certification suite for [harnessed](https://github.com/joegaudet/harnessed).
+The cross-driver certification suite for [harnessed](https://github.com/ember-workbench/harnessed).
 
 A driver for `@harnessed-ts/core` is not finished when it compiles. It is finished
 when it agrees with every other driver about what the shared API means — that
@@ -35,6 +35,6 @@ with jsdom, and Playwright against Vite. They are the shortest honest descriptio
 of what wiring a driver in looks like.
 
 The guarantees these specs enforce are listed in the
-[root README](https://github.com/joegaudet/harnessed#cross-driver-guarantees).
+[root README](https://github.com/ember-workbench/harnessed#cross-driver-guarantees).
 
 MIT © Joe Gaudet, Jay Seo

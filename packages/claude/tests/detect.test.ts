@@ -89,6 +89,49 @@ describe('detectRunners: monorepos', () => {
     expect(detectRunners(root)).toEqual(['cypress', 'puppeteer'])
   })
 
+  it('reads past comments, blank lines and other keys of a pnpm-workspace.yaml', () => {
+    const root = repo({
+      'package.json': pkg({}),
+      'pnpm-workspace.yaml':
+        'catalog:\r\n  - before\r\npackages :\r\n# all\r\n\r\n  # apps\r\n  - web\r\n    note\r\n  - ui\r\nafter: 1\r\n  - last\r\n',
+      'before/package.json': pkg({ testcafe: '*' }),
+      'web/package.json': pkg({ cypress: '*' }),
+      'ui/package.json': pkg({ puppeteer: '*' }),
+      'last/package.json': pkg({ nightwatch: '*' }),
+    })
+    expect(detectRunners(root)).toEqual(['cypress', 'puppeteer'])
+  })
+
+  it('reads a pnpm-workspace.yaml whose list is on one line', () => {
+    const root = repo({
+      'package.json': pkg({ prettier: '^3.0.0' }),
+      'pnpm-workspace.yaml': "packages: ['apps/*/client', \"tools\", '!old'] # all\n",
+      'apps/web/client/package.json': pkg({ cypress: '^16.0.0' }),
+      'tools/package.json': pkg({ puppeteer: '^25.0.0' }),
+      'other/package.json': pkg({ testcafe: '^3.0.0' }),
+    })
+    expect(detectRunners(root)).toEqual(['cypress', 'puppeteer'])
+  })
+
+  it.each([
+    ['a bracket in the comment after it', "packages: ['apps/*'] # [old]", ['cypress']],
+    ['a bracket in an item', "packages: ['apps/[ab]*', 'libs/*']", ['puppeteer']],
+    ['no item, and a bracket in the comment', 'packages: [] # [old]', 'all'],
+    ['a comment before its end', "packages: ['apps/*', # [old]\n  'libs/*']", 'all'],
+    ['one item to a line', "packages: [\n  'apps/*', # old\n  'libs/*',\n]", 'all'],
+  ])('reads a list in brackets with %s', (_, list, runners) => {
+    const root = repo({
+      'package.json': pkg({ prettier: '^3.0.0' }),
+      'pnpm-workspace.yaml': `${list}\n`,
+      'apps/web/package.json': pkg({ cypress: '^16.0.0' }),
+      'libs/ui/package.json': pkg({ puppeteer: '^25.0.0' }),
+      'other/x/package.json': pkg({ testcafe: '^3.0.0' }),
+    })
+    // A list that the reader does not know is no list: then it scans two folder levels.
+    const all = ['cypress', 'testcafe', 'puppeteer']
+    expect(detectRunners(root)).toEqual(runners === 'all' ? all : runners)
+  })
+
   it('without a workspace config, scans packages one and two levels down', () => {
     const root = repo({
       'package.json': pkg({ prettier: '^3.0.0' }),
@@ -219,6 +262,40 @@ describe('detectTestIdAttribute', () => {
     const root = repo({
       'package.json': JSON.stringify({ name: 'app' }),
       'src/App.tsx': 'export const App = () => <div data-testid="app" />',
+    })
+    expect(detectTestIdAttribute(root)).toBe('data-testid')
+  })
+
+  it('searches nested folders, skips node_modules and dot folders, and ignores other file types', () => {
+    const root = repo({
+      'package.json': JSON.stringify({ name: 'app' }),
+      'src/.hidden/b.ts': 'data-testid',
+      'src/notes.md': 'data-testid',
+      'src/a/b/c/page.vue': '<div data-test-id="x" />',
+    })
+    expect(detectTestIdAttribute(root)).toBe('data-test-id')
+  })
+
+  it('does not look deeper than three folders below the root', () => {
+    const root = repo({
+      'package.json': JSON.stringify({ name: 'app' }),
+      'src/a/b/c/d/deep.ts': 'data-test-id',
+    })
+    expect(detectTestIdAttribute(root)).toBe('data-testid')
+  })
+
+  it('reads the plain data-test attribute', () => {
+    const root = repo({
+      'package.json': JSON.stringify({ name: 'app' }),
+      'src/x.jsx': '<div data-test="x" />',
+    })
+    expect(detectTestIdAttribute(root)).toBe('data-test')
+  })
+
+  it('skips node_modules', () => {
+    const root = repo({
+      'package.json': JSON.stringify({ name: 'app' }),
+      'src/node_modules/x/a.ts': 'data-test-id',
     })
     expect(detectTestIdAttribute(root)).toBe('data-testid')
   })

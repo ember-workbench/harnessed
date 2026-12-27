@@ -44,3 +44,56 @@ describe('fixture trees', () => {
     })
   }
 })
+
+describe('fixtureTree', () => {
+  function treeOfHtml(html: string): FixtureNode {
+    const host = document.createElement('div')
+    host.innerHTML = html
+    return fixtureTree(host.firstElementChild!)
+  }
+  const attrsOf = (html: string) => Object.entries(treeOfHtml(html).attrs)
+
+  it('reads the listed attributes in a fixed order, then aria and data-test ones', () => {
+    expect(
+      attrsOf(
+        '<a data-test-x="1" class="c" style="top:0" aria-label="L" href="#" id="i" data-testid="t" data-other="o"></a>',
+      ),
+    ).toEqual([
+      ['data-testid', 't'],
+      ['id', 'i'],
+      ['href', '#'],
+      ['data-test-x', '1'],
+      ['aria-label', 'L'],
+    ])
+  })
+
+  it('reads live state only where it is on', () => {
+    expect(attrsOf('<input type="checkbox" checked disabled readonly hidden>')).toEqual([
+      ['type', 'checkbox'],
+      ['disabled', true],
+      ['checked', true],
+      ['readOnly', true],
+      ['hidden', true],
+    ])
+    expect(attrsOf('<details open></details>')).toEqual([['open', true]])
+    expect(attrsOf('<p open checked></p>')).toEqual([])
+  })
+
+  it('reads the value of an option and of a button, and not of an input', () => {
+    const select = treeOfHtml(
+      '<select multiple><option>a</option><option selected>b</option></select>',
+    )
+    expect(select).toEqual({
+      tag: 'select',
+      attrs: { multiple: true },
+      children: [
+        { tag: 'option', attrs: { value: 'a' }, children: ['a'] },
+        { tag: 'option', attrs: { value: 'b', selected: true }, children: ['b'] },
+      ],
+    })
+    expect(attrsOf('<button value="go"></button>')).toEqual([['value', 'go']])
+    expect(attrsOf('<button value=""></button>')).toEqual([['value', '']])
+    expect(attrsOf('<button></button>')).toEqual([])
+    expect(attrsOf('<input value="v">')).toEqual([])
+  })
+})

@@ -1,6 +1,6 @@
 import type { Rule } from 'eslint'
 import { isLocatorMethod, queryContextOf, rawQueryOf, type QueryContext } from '../runner-queries'
-import { dirOptionSchema, harnessDirsOf, inAnyDir, insideMethodNamed } from '../shared'
+import { dirOptionSchema, harnessDirsOf, inAnyDir, enclosingMember } from '../shared'
 
 /**
  * A harness that reaches for the driver's own query API has stopped being an
@@ -28,7 +28,7 @@ const rule: Rule.RuleModule = {
     if (!inAnyDir(context.filename, harnessDirsOf(context))) return {}
 
     function report(node: Rule.Node, name: string): void {
-      if (insideMethodNamed(node, 'waitForReady')) return
+      if (enclosingMember(node, 'waitForReady') !== undefined) return
       context.report({ node, messageId: 'noPage', data: { name } })
     }
 

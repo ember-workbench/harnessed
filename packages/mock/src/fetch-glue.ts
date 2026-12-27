@@ -5,7 +5,7 @@
  * interceptor import, so either can bundle it.
  */
 import type { DispatchResult } from './transport'
-import type { MockReply, RawRequest } from './types'
+import type { MockReply, RawRequest, ReplyChunk } from './types'
 
 /** Body statuses the Fetch spec forbids a body on. */
 const NULL_BODY = new Set([101, 103, 204, 205, 304])
@@ -18,33 +18,38 @@ function toBytes(data: string | Uint8Array): Uint8Array {
   return typeof data === 'string' ? new TextEncoder().encode(data) : data
 }
 
-/** Builds the `Response` a mocked request resolves with. Exported for transports that run in a page. */
-export function toResponse(reply: MockReply, streaming = true): Response {
+function headersOf(reply: MockReply): Headers {
   const headers = new Headers()
   for (const [key, value] of Object.entries(reply.headers)) {
     if (key === 'set-cookie') for (const cookie of value.split('\n')) headers.append(key, cookie)
     else headers.set(key, value)
   }
-  let body: BodyInit | null = null
-  if (!NULL_BODY.has(reply.status)) {
-    if (streaming && reply.chunks !== undefined && reply.chunks.length > 0) {
-      const chunks = reply.chunks
-      body = new ReadableStream<Uint8Array>({
-        async start(controller) {
-          for (const chunk of chunks) {
-            await sleep(chunk.delay)
-            controller.enqueue(toBytes(chunk.data))
-          }
-          controller.close()
-        },
-      })
-    } else if (reply.body !== null) {
-      body = reply.body as BodyInit
-    }
-  }
-  const init: ResponseInit = { status: reply.status, headers }
+  return headers
+}
+
+function streamOf(chunks: readonly ReplyChunk[]): ReadableStream<Uint8Array> {
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      for (const chunk of chunks) {
+        await sleep(chunk.delay)
+        controller.enqueue(toBytes(chunk.data))
+      }
+      controller.close()
+    },
+  })
+}
+
+function bodyOf({ status, chunks, body }: MockReply, streaming: boolean): BodyInit | null {
+  if (NULL_BODY.has(status)) return null
+  if (streaming && chunks !== undefined && chunks.length > 0) return streamOf(chunks)
+  return body as BodyInit | null
+}
+
+/** Builds the `Response` a mocked request resolves with. Exported for transports that run in a page. */
+export function toResponse(reply: MockReply, streaming = true): Response {
+  const init: ResponseInit = { status: reply.status, headers: headersOf(reply) }
   if (reply.statusText !== undefined) init.statusText = reply.statusText
-  return new Response(body, init)
+  return new Response(bodyOf(reply, streaming), init)
 }
 
 export async function readRequest(request: Request, kind: RawRequest['kind']): Promise<RawRequest> {

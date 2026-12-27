@@ -11,6 +11,7 @@ import { buildSchema, execute, parse, validate } from 'graphql'
 import type { DocumentNode, GraphQLFieldResolver, GraphQLSchema } from 'graphql'
 import type { ExchangeValidator } from './openapi'
 import { bodyText } from './request'
+import type { GraphQLRequest } from './types'
 
 // Reads each field by its response key, so aliased fields resolve from the
 // mocked data exactly as the client will read them.
@@ -18,6 +19,31 @@ const byResponseKey: GraphQLFieldResolver<unknown, unknown> = (source, _args, _c
   typeof source === 'object' && source !== null
     ? (source as Record<string, unknown>)[info.path.key as string]
     : undefined
+
+const labelOf = (operation: GraphQLRequest): string =>
+  `GraphQL ${operation.operationName ?? 'operation'}`
+
+/** Reads the mocked data through the schema, and gives each problem it meets. */
+async function resultProblems(
+  schema: GraphQLSchema,
+  document: DocumentNode,
+  operation: GraphQLRequest,
+  data: unknown,
+): Promise<string[]> {
+  const { operationName, variables } = operation
+  const executed = await execute({
+    schema,
+    document,
+    rootValue: data,
+    variableValues: variables,
+    ...(operationName === undefined ? {} : { operationName }),
+    fieldResolver: byResponseKey,
+  })
+  return (executed.errors ?? []).map(({ path, message }) => {
+    const where = path === undefined ? '' : ` at ${path.join('.')}`
+    return `${labelOf(operation)} result${where}: ${message}`
+  })
+}
 
 /**
  * Checks each GraphQL operation the app sends against the schema, and each
@@ -47,38 +73,21 @@ export function graphqlSchema(sdl: string | GraphQLSchema): ExchangeValidator {
       if (operation === undefined) return []
       const document = parsed(operation.query)
       if (document instanceof Error) return [`GraphQL syntax error: ${document.message}`]
-      return validate(schema, document).map(
-        error => `GraphQL ${operation.operationName ?? 'operation'}: ${error.message}`,
-      )
+      return validate(schema, document).map(error => `${labelOf(operation)}: ${error.message}`)
     },
     async validateReply(request, reply) {
       const operation = request.graphql
       if (operation === undefined || reply.fault !== undefined || reply.body === null) return []
       const document = parsed(operation.query)
       if (document instanceof Error) return []
-      let result: { data?: unknown; errors?: unknown }
+      let result: { data?: unknown; errors?: unknown } | null
       try {
         result = JSON.parse(bodyText(reply.body))
       } catch {
-        return [`GraphQL ${operation.operationName ?? 'operation'}: the mocked result is not JSON`]
+        return [`${labelOf(operation)}: the mocked result is not JSON`]
       }
-      if (result.data === undefined || result.data === null) return []
-      const executed = await execute({
-        schema,
-        document,
-        rootValue: result.data,
-        variableValues: operation.variables,
-        ...(operation.operationName === undefined
-          ? {}
-          : { operationName: operation.operationName }),
-        fieldResolver: byResponseKey,
-      })
-      return (executed.errors ?? []).map(
-        error =>
-          `GraphQL ${operation.operationName ?? 'operation'} result${
-            error.path === undefined ? '' : ` at ${error.path.join('.')}`
-          }: ${error.message}`,
-      )
+      const data = result?.data ?? null
+      return data === null ? [] : resultProblems(schema, document, operation, data)
     },
   }
 }

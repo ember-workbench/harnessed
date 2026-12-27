@@ -38,8 +38,11 @@ const ATTRIBUTES = [
 /** Live state a framework may set as a property or an attribute. */
 const STATES = ['disabled', 'multiple', 'checked', 'readOnly', 'hidden', 'open'] as const
 
-function attributesOf(element: Element): Record<string, string | boolean> {
-  const attrs: Record<string, string | boolean> = {}
+type Attributes = FixtureNode['attrs']
+
+/** The attributes as written: the listed ones first, then the `aria-` and `data-test-` ones. */
+function writtenOf(element: Element): Attributes {
+  const attrs: Attributes = {}
   for (const name of ATTRIBUTES) {
     const value = element.getAttribute(name)
     if (value !== null) attrs[name] = value
@@ -48,21 +51,32 @@ function attributesOf(element: Element): Record<string, string | boolean> {
     // `data-test-*` are presence-style test ids (ember-test-selectors).
     if (name.startsWith('aria-') || name.startsWith('data-test-')) attrs[name] = value
   }
+  return attrs
+}
+
+function statesOf(element: Element): Attributes {
+  const attrs: Attributes = {}
   for (const state of STATES) {
-    if (state in element && (element as unknown as Record<string, unknown>)[state] === true) {
-      attrs[state] = true
-    }
+    if ((element as unknown as Record<string, unknown>)[state] === true) attrs[state] = true
   }
+  return attrs
+}
+
+function valuesOf(element: Element): Attributes {
   if (element.localName === 'option') {
-    attrs.value = (element as HTMLOptionElement).value
-    if ((element as HTMLOptionElement).selected) attrs.selected = true
+    const { value, selected } = element as HTMLOptionElement
+    return selected ? { value, selected } : { value }
   }
   // A button's value is part of what a form submits; an input's typed value is
   // state, not markup, and starts empty in both fixtures anyway.
   if (element.localName === 'button' && element.hasAttribute('value')) {
-    attrs.value = element.getAttribute('value') ?? ''
+    return { value: element.getAttribute('value') ?? '' }
   }
-  return attrs
+  return {}
+}
+
+function attributesOf(element: Element): Attributes {
+  return { ...writtenOf(element), ...statesOf(element), ...valuesOf(element) }
 }
 
 function childrenOf(root: Element): Array<FixtureNode | string> {

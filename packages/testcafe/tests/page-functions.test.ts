@@ -18,16 +18,16 @@ function installResolver(oneNow: () => never): void {
 }
 
 function ask(op: 'visible' | 'hidden'): PageResult {
-  return pageCall(
-    NAME,
-    null,
+  return pageCall({
+    name: NAME,
+    source: null,
     op,
-    [],
-    { by: 'testId', id: 'card' },
-    OPTIONS,
-    null,
-    'now',
-  ) as PageResult
+    scope: [],
+    selector: { by: 'testId', id: 'card' },
+    options: OPTIONS,
+    arg: null,
+    lookup: 'now',
+  }) as PageResult
 }
 
 afterEach(() => {

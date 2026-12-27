@@ -7,7 +7,11 @@ import type { PageApi, PageApiOptions, WireSelector } from '@harnessed-ts/resolv
  * here may close over a module binding — every value it needs is an argument
  * or a dependency, and every helper is declared inside the function that uses
  * it. No `async` either: TestCafe refuses client functions that compile to a
- * regenerator, so waiting is written with `.then`.
+ * regenerator, so waiting is written with `.then`. TestCafe also compiles the
+ * module with Babel before it reads the text, so a construct that Babel turns
+ * into a helper call is a break too: no object spread (`{ ...a }`), no array
+ * spread, no rest in a destructuring, no class field. `tests/page-compile.test.ts`
+ * compiles each function the way TestCafe does and fails on such a construct.
  */
 
 /** Thrown in the page when the resolver is not there and no source came with the call. */
@@ -63,6 +67,23 @@ export interface SelectArg {
  */
 export type Editable = 'ok' | 'disabled' | 'readonly' | `<${string}>`
 
+/** What `pageCall` is called with: the resolver, the operation and the selector chain. */
+export interface PageRequest {
+  /** The global that holds the resolver. */
+  name: string
+  /** The resolver's build, or `null` when the page is known to have it. */
+  source: string | null
+  op: PageOp
+  scope: WireSelector[]
+  selector: WireSelector
+  options: PageApiOptions
+  arg: unknown
+  lookup: Lookup
+}
+
+/** What the driver adds to a request: everything but the resolver's name and build. */
+export type ReadRequest = Omit<PageRequest, 'name' | 'source'>
+
 /**
  * One client function for every read: compiled once per test, called with the
  * operation as an argument.
@@ -78,16 +99,8 @@ export type Editable = 'ok' | 'disabled' | 'readonly' | `<${string}>`
  * document — the scope chain crosses frames itself, exactly as it does under
  * every other resolver-based driver.
  */
-export function pageCall(
-  name: string,
-  source: string | null,
-  op: PageOp,
-  scope: WireSelector[],
-  selector: WireSelector,
-  options: PageApiOptions,
-  arg: unknown,
-  lookup: Lookup,
-): PageResult | Promise<PageResult> {
+export function pageCall(request: PageRequest): PageResult | Promise<PageResult> {
+  const { name, source, op, scope, selector, options, arg, lookup } = request
   let api: PageApi | null = null
   let home: Window = window
   let current: Window = window
@@ -315,18 +328,22 @@ export function pickTarget(): Element[] {
   // Dependencies, declared for the type checker. TestCafe defines each one as a
   // variable in the function's scope before running it.
   const { name, scope, selector, options, control } = harnessedTarget
-  let api: PageApi | null = null
-  let current: Window = window
-  for (;;) {
-    try {
-      const found = (current as unknown as Record<string, PageApi | undefined>)[name]
-      if (found !== undefined) api = found
-    } catch {
-      break
+  const resolverOf = (): PageApi | null => {
+    let api: PageApi | null = null
+    let current: Window = window
+    for (;;) {
+      try {
+        const found = (current as unknown as Record<string, PageApi | undefined>)[name]
+        if (found !== undefined) api = found
+      } catch {
+        break
+      }
+      if (current === current.parent) break
+      current = current.parent
     }
-    if (current === current.parent) break
-    current = current.parent
+    return api
   }
+  const api = resolverOf()
   if (api === null) return []
   const node = api.oneNow(null, scope, selector, options)
   if (node === null) return []

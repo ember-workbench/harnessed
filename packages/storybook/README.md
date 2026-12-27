@@ -38,7 +38,7 @@ const story = await StoryPage.goto(pw(page), LoginStories, 'WrongPassword', { pl
 await story.harness(LoginFormHarness).signInAs('ada@example.com', 'hunter2')
 ```
 
-**Mocking:** `harnessed()` from `@harnessed-ts/storybook/mock` installs a story's `parameters.harnessed.mocks` before it renders, and hands `play` the mock. See [Mocking APIs](https://github.com/joegaudet/harnessed#mocking-apis).
+**Mocking:** `harnessed()` from `@harnessed-ts/storybook/mock` installs a story's `parameters.harnessed.mocks` before it renders, and hands `play` the mock. See [Mocking APIs](https://github.com/ember-workbench/harnessed#mocking-apis).
 
 **Ember.** `@harnessed-ts/storybook/ember` renders stories as Ember components
 under `@storybook/html-vite`, through Ember's `renderComponent`, and its
@@ -52,5 +52,5 @@ export default { ...emberRenderer, ...harnessed() } satisfies Preview
 ```
 
 Storybook 9 or later; 10 or later, with Ember 6.8 or later, for Ember. See
-[Using with Storybook](https://github.com/joegaudet/harnessed#using-with-storybook)
-and [Ember stories](https://github.com/joegaudet/harnessed#ember-stories).
+[Using with Storybook](https://github.com/ember-workbench/harnessed#using-with-storybook)
+and [Ember stories](https://github.com/ember-workbench/harnessed#ember-stories).

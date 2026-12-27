@@ -3,6 +3,10 @@
 Contributor guide: [CONTRIBUTING.md](CONTRIBUTING.md). Gates are in its "The gate"
 section; run them, don't assume them.
 
+## Skillsaw
+
+When working in this repository, use the Skillsaw skills that apply to your task.
+
 ## Keep the website in sync
 
 The marketing site at `docs/site/` is hand-written HTML, not generated. When a

@@ -10,6 +10,13 @@ interface ClassBodyNode {
   }>
 }
 
+function waitForReadyOf({ body }: ClassBodyNode): ClassBodyNode['body'][number] | undefined {
+  return body.find(
+    ({ type, key }) =>
+      type === 'MethodDefinition' && key?.type === 'Identifier' && key.name === 'waitForReady',
+  )
+}
+
 /**
  * `waitForReady()` is what stops a test racing the page. An empty one is worse
  * than none: it satisfies the abstract member and silently removes the wait, so
@@ -40,13 +47,7 @@ const rule: Rule.RuleModule = {
         const asNode = node as unknown as Rule.Node
         if (!isPageHarness(asNode)) return
 
-        const body = (node.body as unknown as ClassBodyNode).body
-        const method = body.find(
-          member =>
-            member.type === 'MethodDefinition' &&
-            member.key?.type === 'Identifier' &&
-            member.key.name === 'waitForReady',
-        )
+        const method = waitForReadyOf(node.body as unknown as ClassBodyNode)
         const name = node.id?.name ?? 'This page'
 
         if (method === undefined) {

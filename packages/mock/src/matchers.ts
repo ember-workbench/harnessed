@@ -1,5 +1,6 @@
 import type { MatcherResult } from '@harnessed-ts/core'
 import { MockedRoute, partialMatch } from './handler'
+import { matchesFields, matchesHeaders } from './text-match'
 import type { RecordedCall } from './types'
 
 /** Anything that keeps a request log: a `MockedRoute`, or `api.calls(...)`'s result. */
@@ -28,23 +29,10 @@ function describe(call: RecordedCall): string {
 
 function fits(call: RecordedCall, expected: RequestExpectation): boolean {
   if (expected.body !== undefined && !partialMatch(call.body, expected.body)) return false
-  for (const [key, wanted] of Object.entries(expected.query ?? {})) {
-    const actual = call.query[key]
-    if (
-      actual === undefined ||
-      (typeof wanted === 'string' ? actual !== wanted : !wanted.test(actual))
-    )
-      return false
-  }
-  for (const [key, wanted] of Object.entries(expected.headers ?? {})) {
-    const actual = call.headers[key.toLowerCase()]
-    if (
-      actual === undefined ||
-      (typeof wanted === 'string' ? actual !== wanted : !wanted.test(actual))
-    )
-      return false
-  }
-  return true
+  return (
+    matchesFields(call.query, expected.query ?? {}) &&
+    matchesHeaders(call.headers, expected.headers ?? {})
+  )
 }
 
 /**

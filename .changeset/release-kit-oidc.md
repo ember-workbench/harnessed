@@ -19,10 +19,11 @@
 '@harnessed-ts/resolve': patch
 '@harnessed-ts/route': patch
 '@harnessed-ts/should': patch
+'@harnessed-ts/skills': patch
 '@harnessed-ts/storybook': patch
 '@harnessed-ts/testcafe': patch
 '@harnessed-ts/vitest-browser': patch
 '@harnessed-ts/webdriverio': patch
 ---
 
-Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+Publish through the Ember Workbench release kit (OIDC trusted publishing).

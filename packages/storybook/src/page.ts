@@ -56,6 +56,18 @@ export function storyUrl<M extends StoriesModule, K extends StoryName<M>>(
   name: K,
   options: StoryOptions<StoryArgs<M, K>> = {},
 ): string {
+  const params = [`id=${toId(titleOf(stories, name), storyNameFromExport(name))}`, 'viewMode=story']
+  const args = encode(options.args ?? {})
+  if (args !== '') params.push(`args=${args}`)
+  const globals = encode(options.globals ?? {})
+  if (globals !== '') params.push(`globals=${globals}`)
+  // The switch Storybook itself reads: an embedded story renders without autoplay.
+  if (options.play === false) params.push('embed=true')
+  return `/iframe.html?${params.join('&')}`
+}
+
+/** What the story id starts from: the `id` of the meta, else its `title`. */
+function titleOf(stories: StoriesModule, name: string): string {
   const title = stories.default.id ?? stories.default.title
   if (title === undefined) {
     throw new Error(
@@ -64,14 +76,7 @@ export function storyUrl<M extends StoriesModule, K extends StoryName<M>>(
         '(or `id`, if the story id must not follow the title).',
     )
   }
-  const params = [`id=${toId(title, storyNameFromExport(name))}`, 'viewMode=story']
-  const args = encode(options.args ?? {})
-  if (args !== '') params.push(`args=${args}`)
-  const globals = encode(options.globals ?? {})
-  if (globals !== '') params.push(`globals=${globals}`)
-  // The switch Storybook itself reads: an embedded story renders without autoplay.
-  if (options.play === false) params.push('embed=true')
-  return `/iframe.html?${params.join('&')}`
+  return title
 }
 
 /**
@@ -97,16 +102,8 @@ function encode(values: Record<string, unknown>): string {
 }
 
 function encodeValue(key: string, value: unknown): string {
-  if (SAFE_KEY.test(key)) {
-    if (value === undefined) return '!undefined'
-    if (value === null) return '!null'
-    if (typeof value === 'boolean') return `!${value}`
-    // NaN, Infinity and exponents (`1e+21`, whose `+` reads back as a space) do not survive.
-    if (typeof value === 'number' && NUMERIC.test(String(value))) return String(value)
-    if (typeof value === 'string' && SAFE_STRING.test(value) && !NUMERIC.test(value)) {
-      return value.replaceAll(' ', '+')
-    }
-  }
+  const encoded = SAFE_KEY.test(key) ? encodeScalar(value) : undefined
+  if (encoded !== undefined) return encoded
   throw new Error(
     `harnessed: arg \`${key}\` = ${typeof value === 'number' ? value : JSON.stringify(value)} cannot travel in a Storybook URL — ` +
       'Storybook drops anything but letters, digits, spaces, `_`, `-`, numbers and booleans ' +
@@ -114,6 +111,16 @@ function encodeValue(key: string, value: unknown): string {
       'Fix: add a story with that state in its `args`.',
   )
 }
+
+/** A value in the URL syntax of Storybook, or `undefined` for one that does not survive it. */
+function encodeScalar(value: unknown): string | undefined {
+  if (value === undefined || value === null || typeof value === 'boolean') return `!${value}`
+  // NaN, Infinity and exponents (`1e+21`, whose `+` reads back as a space) do not survive.
+  if (typeof value === 'number') return NUMERIC.test(String(value)) ? String(value) : undefined
+  return typeof value === 'string' && isSafeString(value) ? value.replaceAll(' ', '+') : undefined
+}
+
+const isSafeString = (value: string): boolean => SAFE_STRING.test(value) && !NUMERIC.test(value)
 
 /**
  * One Storybook story, opened as a fixture by any runner that can navigate.

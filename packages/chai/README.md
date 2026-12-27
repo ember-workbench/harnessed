@@ -1,6 +1,6 @@
 # @harnessed-ts/chai
 
-Chai assertions for [harnessed](https://github.com/joegaudet/harnessed#readme)
+Chai assertions for [harnessed](https://github.com/ember-workbench/harnessed#readme)
 harnesses: Mocha, Cypress, WebdriverIO under Mocha — anything that
 asserts through Chai.
 

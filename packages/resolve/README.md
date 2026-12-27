@@ -102,6 +102,6 @@ Errors the page raises come back as values, so a strict violation arrives as
 core's `StrictModeViolation` and a frame that cannot be entered as a
 `PageError` (`isFrameEntryError`).
 
-Full guide: the [harnessed README](https://github.com/joegaudet/harnessed#readme).
+Full guide: the [harnessed README](https://github.com/ember-workbench/harnessed#readme).
 
 MIT © Joe Gaudet, Jay Seo

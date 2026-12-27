@@ -34,7 +34,31 @@
       "group": "feature-plans"
     }
   },
-  "published": {},
+  "published": {
+    "tree": {
+      "url": "https://claude.ai/artifact/88YucReHMVh2cMaQkhihdD",
+      "hash": "afebba57f926232af0c97d93f3f037175634359ae510918a93f785e68e212616",
+      "pages": {
+        "prd/2026-10-06-harnessed-multi-runner-support": "9b9522b7dd2f85097a9533543fe33b29c07530fc1d3fb6beb15b35add46234be",
+        "prd/2026-10-14-harnessed-github-pages-homepage": "e43489e2a348f5d8d100e48a69e186ebf79a86085fc50620c1b7ac2e5c253235",
+        "prd/2026-10-28-harnessed-missing-libraries": "9235df711c9e9c1181fda950a0fff7d6fe57f163facd2ccfa3e6248ec321c226",
+        "prd/2026-10-30-harnessed-api-mocking": "bed66885bea19cfc6abf3ff1ba976348e7692416d97ff46b5ae62dd63d9c6cec",
+        "prd/2026-10-30-harnessed-guide": "f3483b5ee4e5e3e612b7b601da412497be7695da3d5a95eb7194b6a6ceee0edb",
+        "prd/2026-11-22-harnessed-method-should": "31ecaef0d0e88ad69e3183cc9faaaed3abba318f5a59f82c455b27d8c4c6eed8",
+        "prd/2026-11-22-harnessed-should-assertions": "d49d2bc15160110e8f5177da4be0eff8a9f593d5e1a42b73e206b6a0b1ff2341",
+        "prd/index": "9364481abf20f386d62b591e7ab4871f0a8cfa79bf7f81fe02c8d8a6262d4a04",
+        "tree": "c131779b3bc38f21b6e814c83f1c244e7c42a42a77a35838c4892ce224aa1660"
+      },
+      "assets": [
+        "92cd8e9905e3.js",
+        "bd9a215bf72c.css",
+        "c283cf60b06a-mermaid.LICENSE.txt"
+      ],
+      "root": "c5856d0282739f7ff03413dec696c5bb860635fe4f817827f39b4ab479fdca66",
+      "cli": "0.5.0",
+      "mode": "cdn"
+    }
+  },
   "up": {
     "title": "Ember Workbench",
     "url": "https://ember-workbench.dev/knowledge-base/"

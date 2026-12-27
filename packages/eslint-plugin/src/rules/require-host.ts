@@ -1,12 +1,18 @@
 import type { Rule } from 'eslint'
-import { dirOptionSchema, extendsHarnessBase, harnessDirsOf, inAnyDir, isAbstract } from '../shared'
+import type { ClassMember } from '../shared'
+import {
+  dirOptionSchema,
+  expressionName,
+  extendsHarnessBase,
+  harnessDirsOf,
+  inAnyDir,
+  isAbstract,
+} from '../shared'
 
 function hasHarnessDecorator(node: Rule.Node): boolean {
-  const decorators = (node as Rule.Node & { decorators?: unknown[] }).decorators ?? []
-  return decorators.some(decorator => {
-    const expression = (decorator as { expression?: { callee?: { name?: string } } }).expression
-    return expression?.callee?.name === 'Harness'
-  })
+  const decorators = (node as Rule.Node & Pick<ClassMember, 'decorators'>).decorators ?? []
+  // `@Harness(…)` or `@core.Harness(…)`. Without the call, there is no host.
+  return decorators.some(({ expression }) => expressionName(expression.callee) === 'Harness')
 }
 
 /**

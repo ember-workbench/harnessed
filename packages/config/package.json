@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/config",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Loads harnessed.config.ts, so the runtime, the linter, and the docs generator read one file.",
   "keywords": [
     "testing",
@@ -20,11 +20,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/harnessed.git",
+    "url": "git+https://github.com/ember-workbench/harnessed.git",
     "directory": "packages/config"
   },
-  "homepage": "https://github.com/joegaudet/harnessed#readme",
-  "bugs": "https://github.com/joegaudet/harnessed/issues",
+  "homepage": "https://github.com/ember-workbench/harnessed#readme",
+  "bugs": "https://github.com/ember-workbench/harnessed/issues",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

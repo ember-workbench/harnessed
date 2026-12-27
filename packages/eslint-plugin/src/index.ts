@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import type { Rule } from 'eslint'
 import awaitMockInstall from './rules/await-mock-install'
 import awaitShould from './rules/await-should'
@@ -27,7 +28,10 @@ export const rules: Record<string, Rule.RuleModule> = {
   'require-wait-for-ready': requireWaitForReady,
 }
 
-const meta = { name: '@harnessed-ts/eslint-plugin', version: '0.3.0' }
+// ESLint keys its cache on this version, so a version that stays the same keeps the results
+// of an older plugin.
+const { version } = createRequire(import.meta.url)('../package.json') as { version: string }
+const meta = { name: '@harnessed-ts/eslint-plugin', version }
 
 /**
  * Turns the harness conventions into a gate. Written rules get followed until

@@ -36,6 +36,23 @@ describe('storyUrl', () => {
     )
   })
 
+  it('encodes null, undefined, false and a string with spaces', () => {
+    expect(
+      storyUrl(stories, 'Default', {
+        args: { a: null, b: undefined, c: false, d: 'one two', e: '' },
+      }),
+    ).toBe(
+      '/iframe.html?id=forms-login-form--default&viewMode=story&args=a:!null;b:!undefined;c:!false;d:one+two;e:',
+    )
+  })
+
+  it.each([
+    [{ list: [1] }, '[1]'],
+    [{ list: { a: 1 } }, '{"a":1}'],
+  ])('refuses %j, which is not a scalar', (args, shown) => {
+    expect(() => storyUrl(stories, 'Default', { args })).toThrow(`arg \`list\` = ${shown} cannot`)
+  })
+
   it('turns off play with embed=true, the switch Storybook itself reads', () => {
     expect(storyUrl(stories, 'Default', { play: false })).toBe(
       '/iframe.html?id=forms-login-form--default&viewMode=story&embed=true',

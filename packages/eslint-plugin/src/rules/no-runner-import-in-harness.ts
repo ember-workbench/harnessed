@@ -3,6 +3,7 @@ import { globalReferences } from '../runner-queries'
 import {
   dirOptionSchema,
   enclosingClass,
+  enclosingMember,
   harnessDirsOf,
   inAnyDir,
   isPageClass,
@@ -25,19 +26,9 @@ const RUNNER_GLOBALS = new Set(['cy', 'browser', '$', '$$', 'document', 'window'
 
 /** Inside a page's own `waitForReady()` — the one place a harness may ask the driver. */
 function insidePageWaitForReady(node: Rule.Node): boolean {
-  let current: Rule.Node | null | undefined = node
-  while (current) {
-    if (
-      (current.type === 'MethodDefinition' || current.type === 'PropertyDefinition') &&
-      current.key?.type === 'Identifier' &&
-      current.key.name === 'waitForReady'
-    ) {
-      const owner = enclosingClass(current)
-      return owner !== undefined && isPageClass(owner)
-    }
-    current = current.parent as Rule.Node | null | undefined
-  }
-  return false
+  const member = enclosingMember(node, 'waitForReady')
+  const owner = member === undefined ? undefined : enclosingClass(member)
+  return owner !== undefined && isPageClass(owner)
 }
 
 /**

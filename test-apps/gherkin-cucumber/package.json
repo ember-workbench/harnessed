@@ -12,7 +12,7 @@
     "@harnessed-ts/gherkin": "workspace:^",
     "@harnessed-ts/mock": "workspace:^",
     "@harnessed-ts/playwright": "workspace:^",
-    "playwright": "^1.64.1",
+    "playwright": "^1.66.0",
     "start-server-and-test": "^3.0.12"
   }
 }

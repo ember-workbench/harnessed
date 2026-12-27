@@ -1,6 +1,6 @@
 # @harnessed-ts/qunit
 
-QUnit assertions for [harnessed](https://github.com/joegaudet/harnessed#readme)
+QUnit assertions for [harnessed](https://github.com/ember-workbench/harnessed#readme)
 harnesses, in the qunit-dom style. For ember-qunit and any other QUnit suite.
 
 ```ts
@@ -30,7 +30,7 @@ that replaces the default. The default messages are the same ones the Vitest,
 Playwright and Chai assertions use.
 
 `install(QUnit)` also counts each passed `.should` check from
-[`@harnessed-ts/should`](https://github.com/joegaudet/harnessed/tree/main/packages/should#readme)
+[`@harnessed-ts/should`](https://github.com/ember-workbench/harnessed/tree/main/packages/should#readme)
 as an assertion of the running test. QUnit fails a test that makes no
 assertion, so a test that has only `.should` checks needs this. A test that
 sets its own count with `assert.expect(n)` keeps that count: its `.should`

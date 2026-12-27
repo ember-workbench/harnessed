@@ -35,21 +35,23 @@ const instanceOf: ValueCheck = (actual, [type]) => ({
   phrase: `be an instance of ${show(type)}`,
 })
 
+function isPresent(actual: unknown, name: PropertyKey, own: boolean): boolean {
+  if (actual === null || actual === undefined) return false
+  return own ? Object.prototype.hasOwnProperty.call(actual, name) : name in Object(actual)
+}
+
 function hasProperty(own: boolean): ValueCheck {
   return (actual, args, { deep }) => {
     const [name, value] = args as [PropertyKey, unknown]
-    const present =
-      actual !== null &&
-      actual !== undefined &&
-      (own ? Object.prototype.hasOwnProperty.call(actual, name) : name in Object(actual))
+    const anyValue = args.length < 2
+    const present = isPresent(actual, name, own)
     const read = present ? (actual as Record<PropertyKey, unknown>)[name] : undefined
-    const matches = args.length < 2 || (deep ? deepEqual(read, value) : read === value)
+    const matches = anyValue || (deep ? deepEqual(read, value) : read === value)
+    const property = `${own ? 'own property' : 'property'} ${show(name)}`
     return {
       pass: present && matches,
       expected: value,
-      phrase: `have ${own ? 'own property' : 'property'} ${show(name)}${
-        args.length < 2 ? '' : ` of ${show(value)}`
-      }`,
+      phrase: anyValue ? `have ${property}` : `have ${property} of ${show(value)}`,
     }
   }
 }

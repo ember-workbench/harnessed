@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { bddAssertions } from '../src/bdd/index'
 import '../src/bdd/register'
 import { failure, FULL_FORM, show } from './helpers'
 
@@ -66,6 +67,28 @@ describe('bdd: properties and keys', () => {
     expect(await failure(() => form.profile.should.have.property('age'))).toBe(
       'expected FormHarness.profile() to have property "age", but it was {"name":"Ada","roles":["admin","editor"]}',
     )
+  })
+
+  it('property reads inherited names, primitives and nothing at all', () => {
+    const { property, ownProperty } = bddAssertions
+    const check = (table: typeof property, actual: unknown, args: unknown[], deep = false) =>
+      table?.(actual, args, { deep })
+    expect(check(property, 'abc', ['length', 3])?.pass).toBe(true)
+    expect(check(property, {}, ['toString'])?.pass).toBe(true)
+    expect(check(ownProperty, {}, ['toString'])?.pass).toBe(false)
+    expect(check(property, null, ['a'])?.pass).toBe(false)
+    expect(check(ownProperty, null, ['a'])?.pass).toBe(false)
+    expect(check(ownProperty, undefined, ['a'])?.pass).toBe(false)
+    expect(check(property, {}, ['a', undefined])?.pass).toBe(false)
+    expect(check(property, { a: undefined }, ['a', undefined])?.pass).toBe(true)
+    expect(check(property, { a: [1] }, ['a', [1]])?.pass).toBe(false)
+    expect(check(property, { a: [1] }, ['a', [1]], true)?.pass).toBe(true)
+    expect(check(property, {}, ['a', 1])).toEqual({
+      pass: false,
+      expected: 1,
+      phrase: 'have property "a" of 1',
+    })
+    expect(check(ownProperty, {}, ['a'])?.phrase).toBe('have own property "a"')
   })
 
   it('keys: exactly these, as a list or arguments', async () => {

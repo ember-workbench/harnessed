@@ -1,6 +1,6 @@
 # See it run
 
-One demo flow, [`test-apps/demos/src/demo.ts`](https://github.com/joegaudet/harnessed/blob/main/test-apps/demos/src/demo.ts),
+One demo flow, [`test-apps/demos/src/demo.ts`](https://github.com/ember-workbench/harnessed/blob/main/test-apps/demos/src/demo.ts),
 runs under five environments. It uses the harnesses and pages of the conformance fixture. Every
 recording drives the same harness classes with the same `demo()` function. Each recording shows this
 function beside the footage and highlights the step that runs.

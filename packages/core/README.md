@@ -42,6 +42,6 @@ const form = await LoginFormHarness.render(<template><LoginForm /></template>)
 ```
 
 Full guide, the cross-driver guarantees, and the API: the
-[harnessed README](https://github.com/joegaudet/harnessed#readme).
+[harnessed README](https://github.com/ember-workbench/harnessed#readme).
 
 MIT © Joe Gaudet, Jay Seo

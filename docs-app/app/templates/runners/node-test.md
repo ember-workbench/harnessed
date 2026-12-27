@@ -34,7 +34,7 @@ it('signs in', async () => {
 ```
 
 node:test has no `expect`, so assertions come through
-[`@harnessed-ts/chai`](https://github.com/joegaudet/harnessed/blob/main/packages/chai/README.md).
+[`@harnessed-ts/chai`](https://github.com/ember-workbench/harnessed/blob/main/packages/chai/README.md).
 The register hook resolves extensionless and NodeNext `./x.js` imports to the TypeScript file.
 Everything in [Testing Library](testing-library.md) about jsdom also applies here. Testing Library's
 waits do not know about `mock.timers` from `node:test`. So prefer real timers in harness-driven

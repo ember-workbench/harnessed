@@ -42,64 +42,85 @@ export interface ParsedArgs {
   help: boolean
 }
 
+type StringLayoutKey =
+  | 'components'
+  | 'pages'
+  | 'harnesses'
+  | 'widgetHarnesses'
+  | 'pageHarnesses'
+  | 'testIdAttribute'
+  | 'widgetTestId'
+  | 'pageTestId'
+
+/** The flags that take a value, and the layout setting each one sets. */
+const VALUE_FLAGS: Record<string, StringLayoutKey> = {
+  '--components': 'components',
+  '--pages': 'pages',
+  '--harnesses': 'harnesses',
+  '--widget-harnesses': 'widgetHarnesses',
+  '--page-harnesses': 'pageHarnesses',
+  '--test-id-attr': 'testIdAttribute',
+  '--widget-testid': 'widgetTestId',
+  '--page-testid': 'pageTestId',
+}
+
+/** The value after a flag. Throws when the flag is the last argument. */
+function valueOf(argv: readonly string[], index: number): string {
+  const value = argv[index + 1]
+  if (value === undefined) throw new Error(`harnessed: ${argv[index]} needs a value`)
+  return value
+}
+
+type BooleanOption = 'dryRun' | 'overwriteConfig' | 'help'
+
+/** The flags that take no value, and the option each one turns on. */
+const BOOLEAN_FLAGS: Record<string, BooleanOption> = {
+  '--dry-run': 'dryRun',
+  '--overwrite-config': 'overwriteConfig',
+  '-h': 'help',
+  '--help': 'help',
+}
+
+/** What the table holds for the argument. Only an own key of a string counts. */
+function lookUp<T>(table: Record<string, T>, arg: unknown): T | undefined {
+  return typeof arg === 'string' && Object.hasOwn(table, arg) ? table[arg] : undefined
+}
+
+/** Reads the flag at `index` with its value into `layout`. False when it takes no value. */
+function readValueFlag(
+  argv: readonly string[],
+  index: number,
+  layout: Partial<RenderContext>,
+): boolean {
+  const key = lookUp(VALUE_FLAGS, argv[index])
+  if (key !== undefined) layout[key] = valueOf(argv, index)
+  else if (argv[index] === '--runners') layout.runners = parseRunners(valueOf(argv, index))
+  else return false
+  return true
+}
+
 /** The CLI's arguments. Throws, with a message fit for the terminal, on a bad one. */
 export function parseArgs(argv: readonly string[]): ParsedArgs {
   const layout: Partial<RenderContext> = {}
-  let dryRun = false
-  let overwriteConfig = false
-  let help = false
+  const options = { dryRun: false, overwriteConfig: false, help: false }
   const positional: string[] = []
 
   for (let index = 0; index < argv.length; index += 1) {
-    const arg = argv[index]!
-    const next = (): string => {
-      const value = argv[index + 1]
-      if (value === undefined) throw new Error(`harnessed: ${arg} needs a value`)
+    if (readValueFlag(argv, index, layout)) {
       index += 1
-      return value
+      continue
     }
-    switch (arg) {
-      case '--dry-run':
-        dryRun = true
-        break
-      case '--overwrite-config':
-        overwriteConfig = true
-        break
-      case '--components':
-        layout.components = next()
-        break
-      case '--pages':
-        layout.pages = next()
-        break
-      case '--harnesses':
-        layout.harnesses = next()
-        break
-      case '--widget-harnesses':
-        layout.widgetHarnesses = next()
-        break
-      case '--page-harnesses':
-        layout.pageHarnesses = next()
-        break
-      case '--test-id-attr':
-        layout.testIdAttribute = next()
-        break
-      case '--widget-testid':
-        layout.widgetTestId = next()
-        break
-      case '--page-testid':
-        layout.pageTestId = next()
-        break
-      case '--runners':
-        layout.runners = parseRunners(next())
-        break
-      case '-h':
-      case '--help':
-        help = true
-        break
-      default:
-        positional.push(arg)
+    const arg = argv[index]!
+    const option = lookUp(BOOLEAN_FLAGS, arg)
+    if (option !== undefined) {
+      options[option] = true
+    } else if (typeof arg === 'string' && arg.startsWith('-') && arg !== '--') {
+      // Not a positional: a mistyped --dry-run must not write. `pnpm run` gives a `--`.
+      throw new Error(`harnessed: unknown option "${arg}" (see --help)`)
+    } else {
+      positional.push(arg)
     }
   }
 
-  return { command: positional[0] ?? 'install', layout, dryRun, overwriteConfig, help }
+  return { command: positional[0] ?? 'install', layout, ...options }
 }

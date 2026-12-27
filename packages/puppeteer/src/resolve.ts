@@ -34,6 +34,25 @@ export interface Entered {
   readonly hosts: readonly ElementHandle<Element>[]
 }
 
+/**
+ * Where a lookup runs: the frame, the links crossed to reach it, the links left
+ * to walk inside it, and the selector of the target.
+ */
+export interface Located {
+  readonly frame: Frame
+  readonly prefix: readonly Selector[]
+  readonly scope: readonly Selector[]
+  readonly selector: Selector
+}
+
+/** What the page side of a lookup receives. Plain data: it is serialised into the page. */
+interface PageCall {
+  name: string
+  scope: WireSelector[]
+  selector: WireSelector
+  options: PageApiOptions
+}
+
 /** How a lookup treats a target that is not on screen yet. */
 export type Lookup = 'wait' | 'now'
 
@@ -105,6 +124,15 @@ export function isResolverOutcome(error: unknown): boolean {
   return isNotFound(error) || (error instanceof Error && error.message.startsWith('harnessed: '))
 }
 
+/** Puts the resolver into the frame's current document. */
+async function injectResolver(frame: Frame): Promise<void> {
+  try {
+    await frame.evaluate(injectSource())
+  } catch (injectError) {
+    if (!isNavigationError(injectError) || frame.detached) throw injectError
+  }
+}
+
 /**
  * Runs a call against the injected resolver until `timeout` runs out, handing
  * it what is left of that budget.
@@ -129,11 +157,7 @@ async function withApi<T>(
       const expired = Date.now() >= deadline
       if (isMissingApi(error) && !(expired && injected)) {
         injected = true
-        try {
-          await frame.evaluate(injectSource())
-        } catch (injectError) {
-          if (!isNavigationError(injectError) || frame.detached) throw injectError
-        }
+        await injectResolver(frame)
         continue
       }
       // A detached frame never comes back; the caller re-enters from the top.
@@ -166,24 +190,19 @@ function restate(
 }
 
 /** The page side of a single-target lookup. Serialised into the page: no closures. */
-function pageOne(
-  name: string,
-  method: ApiMethod,
-  scope: WireSelector[],
-  selector: WireSelector,
-  options: PageApiOptions,
-): Promise<Element | null> | Element | null {
+function pageOne({
+  name,
+  method,
+  scope,
+  selector,
+  options,
+}: PageCall & { method: ApiMethod }): Promise<Element | null> | Element | null {
   const api = (globalThis as unknown as Record<string, PageApi | undefined>)[name]
   if (api === undefined) throw new Error(`${name} is not installed`)
   return api[method](null, scope, selector, options)
 }
 
-function pageCount(
-  name: string,
-  scope: WireSelector[],
-  selector: WireSelector,
-  options: PageApiOptions,
-): Promise<number> {
+function pageCount({ name, scope, selector, options }: PageCall): Promise<number> {
   const api = (globalThis as unknown as Record<string, PageApi | undefined>)[name]
   if (api === undefined) throw new Error(`${name} is not installed`)
   return api.count(null, scope, selector, options)
@@ -224,25 +243,22 @@ export async function visibleInOwnDocument(element: ElementHandle<Element>): Pro
  * once on ambiguity and an out-of-range index — the resolver's rules, not ours.
  */
 export async function oneIn(
-  frame: Frame,
-  prefix: readonly Selector[],
-  scope: readonly Selector[],
-  selector: Selector,
+  where: Located,
   lookup: Lookup,
   timeout?: number,
 ): Promise<ElementHandle<Element> | null> {
+  const { frame, prefix, scope, selector } = where
   const method: ApiMethod = lookup === 'wait' ? 'one' : 'oneNow'
   let handle
   try {
     handle = await withApi(frame, timeout, options =>
-      frame.evaluateHandle(
-        pageOne,
-        PAGE_API_GLOBAL,
+      frame.evaluateHandle(pageOne, {
+        name: PAGE_API_GLOBAL,
         method,
-        scope.map(encodeSelector),
-        encodeSelector(selector),
+        scope: scope.map(encodeSelector),
+        selector: encodeSelector(selector),
         options,
-      ),
+      }),
     )
   } catch (error) {
     throw restate(reviveStrictViolation(error), prefix, scope, selector)
@@ -253,22 +269,16 @@ export async function oneIn(
 }
 
 /** How many nodes match inside one frame. The scope waits; the count does not. */
-export async function countIn(
-  frame: Frame,
-  prefix: readonly Selector[],
-  scope: readonly Selector[],
-  selector: Selector,
-  timeout?: number,
-): Promise<number> {
+export async function countIn(where: Located, timeout?: number): Promise<number> {
+  const { frame, prefix, scope, selector } = where
   try {
     return await withApi(frame, timeout, options =>
-      frame.evaluate(
-        pageCount,
-        PAGE_API_GLOBAL,
-        scope.map(encodeSelector),
-        encodeSelector(selector),
+      frame.evaluate(pageCount, {
+        name: PAGE_API_GLOBAL,
+        scope: scope.map(encodeSelector),
+        selector: encodeSelector(selector),
         options,
-      ),
+      }),
     )
   } catch (error) {
     throw restate(reviveStrictViolation(error), prefix, scope, selector)
@@ -298,12 +308,8 @@ export async function enterFrames(
   try {
     for (const [index, link] of scope.entries()) {
       if (link.frame !== true) continue
-      const path = scope.slice(0, index)
       const host = await oneIn(
-        frame,
-        scope.slice(0, start),
-        scope.slice(start, index),
-        link,
+        { frame, prefix: scope.slice(0, start), scope: scope.slice(start, index), selector: link },
         lookup,
         timeout,
       )
@@ -312,20 +318,7 @@ export async function enterFrames(
         return null
       }
       hosts.push(host)
-      const tag = await host.evaluate(element => element.localName)
-      if (tag !== 'iframe') {
-        // The same refusal, worded the same way, as the resolver's own.
-        throw new FrameEntryError(
-          `harnessed: ${describeScope(path, link)} is marked as a frame but is a <${tag}>, not an <iframe>.`,
-        )
-      }
-      const inner = await host.contentFrame()
-      if (inner === null) {
-        throw new FrameEntryError(
-          `harnessed: ${describeScope(path, link)} has no document to enter: the <iframe> is not attached to a frame.`,
-        )
-      }
-      frame = inner
+      frame = await frameOf(host, scope.slice(0, index), link)
       start = index + 1
     }
   } catch (error) {
@@ -333,6 +326,28 @@ export async function enterFrames(
     throw error
   }
   return { frame, scope: scope.slice(start), prefix: scope.slice(0, start), hosts }
+}
+
+/** The frame inside an iframe that `path` and `link` led to. */
+async function frameOf(
+  host: ElementHandle<Element>,
+  path: readonly Selector[],
+  link: Selector,
+): Promise<Frame> {
+  const tag = await host.evaluate(element => element.localName)
+  if (tag !== 'iframe') {
+    // The same refusal, worded the same way, as the resolver's own.
+    throw new FrameEntryError(
+      `harnessed: ${describeScope(path, link)} is marked as a frame but is a <${tag}>, not an <iframe>.`,
+    )
+  }
+  const inner = await host.contentFrame()
+  if (inner === null) {
+    throw new FrameEntryError(
+      `harnessed: ${describeScope(path, link)} has no document to enter: the <iframe> is not attached to a frame.`,
+    )
+  }
+  return inner
 }
 
 export async function disposeAll(handles: readonly ElementHandle<Element>[]): Promise<void> {

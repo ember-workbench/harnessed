@@ -68,6 +68,11 @@ function isPlainObject(value: object): boolean {
   return prototype === Object.prototype || prototype === null
 }
 
+/** An array's length, which its keys do not tell when it has holes; `undefined` for an object. */
+function lengthOf(value: object): number | undefined {
+  return Array.isArray(value) ? value.length : undefined
+}
+
 function isDeepEqual(actual: unknown, expected: unknown): boolean {
   if (Object.is(actual, expected)) return true
   if (typeof actual !== 'object' || typeof expected !== 'object') return false
@@ -81,7 +86,7 @@ function isDeepEqual(actual: unknown, expected: unknown): boolean {
       )
     }
   }
-  if (Array.isArray(actual) !== Array.isArray(expected)) return false
+  if (lengthOf(actual) !== lengthOf(expected)) return false
   if (Object.getPrototypeOf(actual) !== Object.getPrototypeOf(expected)) return false
   const actualKeys = Object.keys(actual)
   const expectedKeys = Object.keys(expected)

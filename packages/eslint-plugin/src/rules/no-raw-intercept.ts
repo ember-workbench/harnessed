@@ -8,9 +8,19 @@ import {
   testDirsOf,
 } from '../shared'
 
-/** Playwright's network routing, on a page or a browser context. */
-const PLAYWRIGHT_ROUTES = new Set(['route', 'routeWebSocket', 'routeFromHAR'])
-const PLAYWRIGHT_SUBJECTS = new Set(['page', 'context'])
+/** The runner hooks called on a name, as the message shows them. */
+const MEMBER_CALLS = new Set([
+  // Playwright's network routing, on a page or a browser context.
+  'page.route',
+  'page.routeWebSocket',
+  'page.routeFromHAR',
+  'context.route',
+  'context.routeWebSocket',
+  'context.routeFromHAR',
+  'cy.intercept',
+  // WebdriverIO's; `cy.mock` is harnessed's own command.
+  'browser.mock',
+])
 /** Called bare: TestCafe's mock, MSW's server and worker. */
 const BARE_CALLS = new Set(['RequestMock', 'setupServer', 'setupWorker'])
 
@@ -28,6 +38,13 @@ function nameOf(node: unknown): string | undefined {
   return undefined
 }
 
+/** The runner hook of `subject.method(…)`, or `undefined`. */
+function memberInterceptOf(method: string, subject: string): string | undefined {
+  const call = `${subject}.${method}`
+  // Puppeteer's, whatever the page is called.
+  return MEMBER_CALLS.has(call) || method === 'setRequestInterception' ? call : undefined
+}
+
 /** The runner hook a call reaches for, named as the message shows it, or `undefined`. */
 function rawInterceptOf(node: Node): string | undefined {
   const callee = node['callee'] as Node
@@ -39,13 +56,7 @@ function rawInterceptOf(node: Node): string | undefined {
   const method = nameOf({ type: 'MemberExpression', property: callee['property'] })
   const subject = nameOf(callee['object'])
   if (method === undefined || subject === undefined) return undefined
-  if (PLAYWRIGHT_ROUTES.has(method) && PLAYWRIGHT_SUBJECTS.has(subject))
-    return `${subject}.${method}`
-  if (method === 'intercept' && subject === 'cy') return 'cy.intercept'
-  if (method === 'setRequestInterception') return `${subject}.setRequestInterception`
-  // WebdriverIO's; `cy.mock` is harnessed's own command.
-  if (method === 'mock' && subject === 'browser') return 'browser.mock'
-  return undefined
+  return memberInterceptOf(method, subject)
 }
 
 /**

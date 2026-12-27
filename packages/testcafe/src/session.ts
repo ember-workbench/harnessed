@@ -1,9 +1,8 @@
 import { ClientFunction } from 'testcafe'
 import { injectSource, PAGE_API_GLOBAL } from '@harnessed-ts/resolve/inject'
-import type { PageApiOptions, WireSelector } from '@harnessed-ts/resolve/inject'
 import { messageOf, toError } from './errors'
 import { browserPlatform, currentHref, NOT_INJECTED, pageCall } from './page-functions'
-import type { Lookup, PageOp, PageResult } from './page-functions'
+import type { PageResult, ReadRequest } from './page-functions'
 
 /**
  * What the driver keeps per test. Keyed by the controller: TestCafe hands every
@@ -21,14 +20,7 @@ export interface Session {
    * One round trip through the shared resolver. Under a `now` lookup a
    * single-target operation answers `absent` rather than waiting for its node.
    */
-  read(
-    op: PageOp,
-    scope: WireSelector[],
-    selector: WireSelector,
-    options: PageApiOptions,
-    arg: unknown,
-    lookup: Lookup,
-  ): Promise<PageResult>
+  read(request: ReadRequest): Promise<PageResult>
   /** Re-read the top-level URL; needs no resolver, so it is safe after a navigation. */
   locate(): Promise<string>
   /** The browser's `navigator.platform`, read once: it does not change mid-test. */
@@ -89,10 +81,10 @@ export function sessionFor(t: TestController): Session {
 
   const session: Session = {
     href: undefined,
-    async read(op, scope, selector, options, arg, lookup) {
+    async read(request) {
       // The page answers with a value or a promise of one; awaiting flattens both.
       const run = async (source: string | null): Promise<PageResult> =>
-        await call(PAGE_API_GLOBAL, source, op, scope, selector, options, arg, lookup)
+        await call({ name: PAGE_API_GLOBAL, source, ...request })
       let result: PageResult
       try {
         result = await run(carrySource ? injectSource() : null)

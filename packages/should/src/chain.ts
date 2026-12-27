@@ -153,6 +153,20 @@ interface Terminal {
 function chain(state: ChainState, terminal: (name: string) => Terminal | undefined): object {
   const next = (patch: Partial<ChainState>, word: string): object =>
     chain({ ...state, ...patch, path: `${state.path}.${word}` }, terminal)
+  // The value of a property that is not a word: a terminal call, or a refusal by name.
+  const terminalFor = (prop: string, run: Terminal | undefined): object => {
+    if (run?.chainable === true) {
+      const word = next({}, prop)
+      const call = terminalCall(prop, args => run(args, state))
+      return new Proxy(call, {
+        get: (target, key) => (key === 'then' ? target.then : Reflect.get(word, key)),
+      })
+    }
+    if (run !== undefined) return terminalCall(prop, args => run(args, state))
+    throw new TypeError(
+      `harnessed: "${prop}" is not a should assertion (on ${state.path}). Check the spelling, or import "@harnessed-ts/should/bdd/register" for the full BDD vocabulary.`,
+    )
+  }
   // An arrow function as the target, so a call on a word reaches `apply`, and
   // without a non-configurable `prototype` to trip proxy invariants.
   return new Proxy(() => undefined, {
@@ -167,18 +181,7 @@ function chain(state: ChainState, terminal: (name: string) => Terminal | undefin
       if (prop === 'not') return next({ negate: !state.negate }, prop)
       if (prop === 'deep') return next({ deep: true }, prop)
       if (WORDS.has(prop)) return next({}, prop)
-      const run = terminal(prop)
-      if (run?.chainable === true) {
-        const word = next({}, prop)
-        const call = terminalCall(prop, args => run(args, state))
-        return new Proxy(call, {
-          get: (target, key) => (key === 'then' ? target.then : Reflect.get(word, key)),
-        })
-      }
-      if (run !== undefined) return terminalCall(prop, args => run(args, state))
-      throw new TypeError(
-        `harnessed: "${prop}" is not a should assertion (on ${state.path}). Check the spelling, or import "@harnessed-ts/should/bdd/register" for the full BDD vocabulary.`,
-      )
+      return terminalFor(prop, terminal(prop))
     },
   })
 }

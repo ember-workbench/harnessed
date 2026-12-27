@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { relative } from 'node:path'
 import { parseArgs, USAGE } from './args'
 import { install } from './install'
+import { report } from './report'
 
 function main(): void {
   const { command, layout, dryRun, overwriteConfig, help } = parseArgs(process.argv.slice(2))
@@ -16,43 +16,7 @@ function main(): void {
     return
   }
 
-  const result = install({ layout, dryRun, overwriteConfig })
-  const { context } = result
-
-  process.stdout.write(
-    [
-      dryRun ? 'Would install (dry run):' : 'Installed:',
-      ...result.written.map(path => `  ${relative(process.cwd(), path)}`),
-      ...(result.removed.length > 0
-        ? [
-            dryRun
-              ? 'Would remove (superseded or no longer used):'
-              : 'Removed (superseded or no longer used):',
-            ...result.removed.map(path => `  ${relative(process.cwd(), path)}`),
-          ]
-        : []),
-      ...(result.skipped.length > 0
-        ? [
-            'Left alone (already present — pass --overwrite-config to replace):',
-            ...result.skipped.map(path => `  ${relative(process.cwd(), path)}`),
-          ]
-        : []),
-      '',
-      result.usedExistingConfig
-        ? 'Layout used (from harnessed.config.ts, with detection filling any gaps):'
-        : 'Layout used (detected \u2014 override with the flags in --help if any is wrong):',
-      `  components      ${context.components}`,
-      `  pages           ${context.pages}`,
-      `  harnesses       ${context.harnesses}`,
-      `  widget harness  ${context.widgetHarnesses}`,
-      `  page harness    ${context.pageHarnesses}`,
-      `  test-id attr    ${context.testIdAttribute}`,
-      `  widget test id  ${context.widgetTestId}`,
-      `  page test id    ${context.pageTestId}`,
-      `  runners         ${result.runners.length > 0 ? result.runners.join(', ') : 'none detected'}`,
-      '',
-    ].join('\n'),
-  )
+  process.stdout.write(report(install({ layout, dryRun, overwriteConfig }), dryRun))
 }
 
 try {

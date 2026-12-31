@@ -19,7 +19,7 @@
     "@harnessed-ts/storybook": "workspace:^",
     "@mswjs/interceptors": "^0.45.10",
     "@playwright/test": "^1.66.0",
-    "@storybook/addon-vitest": "10.6.1",
+    "@storybook/addon-vitest": "10.6.2",
     "@storybook/react-vite": "10.6.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/user-event": "^14.6.7",

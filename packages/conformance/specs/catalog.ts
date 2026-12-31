@@ -854,6 +854,20 @@ export const specs: Spec[] = [
     },
   },
   {
+    name: 'should: a chain that is awaited with no assertion rejects',
+    async run(ctx) {
+      const form = new LoginFormHarness(await ctx.show('login'))
+      await assert.rejects(
+        () => Promise.resolve(form.errorText.should.not),
+        /LoginFormHarness\.errorText\.should\.not has no assertion/,
+      )
+      await assert.rejects(
+        () => Promise.resolve(form.should.be),
+        /LoginFormHarness\.should\.be has no assertion/,
+      )
+    },
+  },
+  {
     name: 'should: a method that takes arguments, and deep equality',
     async run(ctx) {
       await withConfig({ retryAssertions: false }, async () => {

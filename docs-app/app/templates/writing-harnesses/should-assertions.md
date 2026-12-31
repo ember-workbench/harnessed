@@ -52,6 +52,9 @@ A terminal without its call, as in Chai's property style (`await form.error.shou
 rejects when you await it. The error is `` `.null` is a call: write `.null()` ``. The assertion does
 not pass without a check.
 
+A chain with no terminal, such as `await form.error.should.not`, also rejects. It has no assertion,
+so it checks nothing. `harnessed/await-should` finds this mistake too.
+
 ## Types
 
 `form.error().should` gets its type from the method. The expected value takes the method's own type.

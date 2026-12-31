@@ -25,7 +25,7 @@ is a call that returns a promise, so **await every one**.
 `@typescript-eslint/no-floating-promises`, or `harnessed/await-should` from
 `@harnessed-ts/eslint-plugin`'s strict config, catches a missing `await`. An
 awaited terminal without its call, `await form.error.should.be.null`, rejects
-and says so.
+and says so. A chain with no terminal, `await form.error.should.not`, does too.
 
 `harness.<method>().should` is typed by the method, so an expected value of the
 wrong type is a compile error. `harness.<method>.should` is not: TypeScript

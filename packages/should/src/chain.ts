@@ -84,12 +84,11 @@ const WORDS = new Set([
 ])
 
 /**
- * Properties tooling reads off any object it prints or awaits. Answering them
- * with `undefined` keeps a chain from throwing inside a reporter. A chain is
- * not thenable: awaiting one asserts nothing, and is the reporter's business,
- * not ours. An uncalled terminal is thenable, and rejects; see `terminalCall`.
+ * Properties tooling reads off any object it prints. Answering them with
+ * `undefined` keeps a chain from throwing inside a reporter. `then` is not one
+ * of them: a chain and an uncalled terminal are thenable, and reject.
  */
-const PROBES = new Set(['then', 'toJSON', 'asymmetricMatch', '$$typeof', 'nodeType', 'constructor'])
+const PROBES = new Set(['toJSON', 'asymmetricMatch', '$$typeof', 'nodeType', 'constructor'])
 
 const RETRY_INTERVAL_MS = 50
 
@@ -177,6 +176,7 @@ function chain(state: ChainState, terminal: (name: string) => Terminal | undefin
     get(_target, prop) {
       if (prop === Symbol.toPrimitive || prop === 'toString') return () => state.path
       if (prop === Symbol.toStringTag) return 'Should'
+      if (prop === 'then') return rejecting(noAssertion(state.path))
       if (typeof prop === 'symbol' || PROBES.has(prop)) return undefined
       if (prop === 'not') return next({ negate: !state.negate }, prop)
       if (prop === 'deep') return next({ deep: true }, prop)
@@ -184,6 +184,15 @@ function chain(state: ChainState, terminal: (name: string) => Terminal | undefin
       return terminalFor(prop, terminal(prop))
     },
   })
+}
+
+const noAssertion = (path: string): string =>
+  `harnessed: ${path} has no assertion, so it checks nothing. End it with a call, such as \`.be.null()\` or \`.be.absent()\`.`
+
+/** A `then` that rejects: an `await` of something that asserts nothing must not pass. */
+function rejecting(message: string) {
+  return <A, B>(_onFulfilled?: unknown, onRejected?: (reason: unknown) => A | B): Promise<A | B> =>
+    Promise.reject(new TypeError(message)).then(undefined, onRejected)
 }
 
 /**
@@ -196,10 +205,7 @@ function terminalCall(
   call: (args: unknown[]) => Promise<void>,
 ): ((...args: unknown[]) => Promise<void>) & PromiseLike<never> {
   return Object.assign((...args: unknown[]) => call(args), {
-    then<A, B>(_onFulfilled?: unknown, onRejected?: (reason: unknown) => A | B): Promise<A | B> {
-      const error = new TypeError(`harnessed: \`.${name}\` is a call: write \`.${name}()\`.`)
-      return Promise.reject(error).then(undefined, onRejected)
-    },
+    then: rejecting(`harnessed: \`.${name}\` is a call: write \`.${name}()\`.`),
   }) as ((...args: unknown[]) => Promise<void>) & PromiseLike<never>
 }
 

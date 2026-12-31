@@ -179,7 +179,7 @@ importers:
         version: 8.0.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(axe-core@4.14.0)(qunit@2.26.0)(supports-color@11.0.0)
       ember-cli:
         specifier: ~7.3.0
-        version: 7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
+        version: 7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
       ember-cli-babel:
         specifier: ^8.3.2
         version: 8.3.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
@@ -224,7 +224,7 @@ importers:
         version: 3.23.0
       testem:
         specifier: ^3.21.0
-        version: 3.21.3(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
+        version: 3.21.3(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1287,7 +1287,7 @@ importers:
         version: 2.13.1(@glint/template@1.11.2)(supports-color@11.0.0)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(uglify-js@3.19.3))
       ember-cli:
         specifier: ~7.3.0
-        version: 7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
+        version: 7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
       ember-cli-babel:
         specifier: ^8.3.2
         version: 8.3.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
@@ -1452,7 +1452,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.7(supports-color@11.0.0))
       ember-cli:
         specifier: ~7.3.0
-        version: 7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
+        version: 7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
       ember-cli-babel:
         specifier: ^8.3.2
         version: 8.3.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
@@ -1485,7 +1485,7 @@ importers:
         version: 2.26.0
       testem:
         specifier: ^3.21.0
-        version: 3.21.3(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
+        version: 3.21.3(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -10400,8 +10400,8 @@ packages:
   growly@1.3.0:
     resolution: {integrity: sha512-+xGQY0YyAWCnqy7Cd++hc2JqMYzlm0dG30Jd0beaA64sROr8C4nt8Yc9V5Ro3avlSUDTN0ulqP/VBKi1/lLygw==}
 
-  handlebars@4.7.9:
-    resolution: {integrity: sha512-4E71E0rpOaQuJR2A3xDZ+GM1HyWYv1clR58tC8emQNeQe3RH7MAzSbat+V0wG78LQBo6m6bzSG/L4pBuCsgnUQ==}
+  handlebars@4.7.10:
+    resolution: {integrity: sha512-P5VJMVM7qgBn6vjXMw8WG9uVI+ncf2pi72j4de4yz5ZULLj2RGqLYaKOYGsgyrViQ0tePOVlN1tDCCXXtFqXKg==}
     engines: {node: '>=0.4.7'}
     hasBin: true
 
@@ -17612,7 +17612,7 @@ snapshots:
       fast-sourcemap-concat: 2.1.1(supports-color@11.0.0)
       fs-extra: 9.1.0
       fs-tree-diff: 2.0.1(supports-color@11.0.0)
-      handlebars: 4.7.9
+      handlebars: 4.7.10
       js-string-escape: 1.0.1
       jsdom: 25.0.1(supports-color@11.0.0)
       lodash: 4.18.1
@@ -21782,7 +21782,7 @@ snapshots:
   broccoli-middleware@2.1.2:
     dependencies:
       ansi-html: 0.0.9
-      handlebars: 4.7.9
+      handlebars: 4.7.10
       has-ansi: 3.0.0
       mime-types: 2.1.35
 
@@ -21932,7 +21932,7 @@ snapshots:
       connect: 3.7.0(supports-color@11.0.0)
       console-ui: 3.1.2
       findup-sync: 5.0.0
-      handlebars: 4.7.9
+      handlebars: 4.7.10
       heimdalljs: 0.2.6
       heimdalljs-logger: 0.1.10(supports-color@11.0.0)
       mime-types: 3.0.2
@@ -22510,11 +22510,11 @@ snapshots:
     dependencies:
       easy-table: 1.1.0
 
-  consolidate@1.0.4(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(underscore@1.13.8):
+  consolidate@1.0.4(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(underscore@1.13.8):
     optionalDependencies:
       '@babel/core': 7.29.7(supports-color@11.0.0)
       ejs: 3.1.10
-      handlebars: 4.7.9
+      handlebars: 4.7.10
       lodash: 4.18.1
       mustache: 4.2.0
       react: 19.3.1
@@ -23228,7 +23228,7 @@ snapshots:
       debug: 4.4.3(supports-color@11.0.0)
       fs-extra: 10.1.0
       fs-tree-diff: 2.0.1(supports-color@11.0.0)
-      handlebars: 4.7.9
+      handlebars: 4.7.10
       is-subdir: 1.2.0
       js-string-escape: 1.0.1
       lodash: 4.18.1
@@ -23322,7 +23322,7 @@ snapshots:
     dependencies:
       '@babel/eslint-parser': 7.29.9(@babel/core@7.29.7(supports-color@11.0.0))(eslint@10.13.0(jiti@2.7.0)(supports-color@11.0.0))
       chalk: 4.1.2
-      ember-cli: 7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
+      ember-cli: 7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
       find-yarn-workspace-root: 2.0.0
       is-git-url: 1.0.0
       resolve: 1.22.12
@@ -23408,7 +23408,7 @@ snapshots:
       - supports-color
       - webpack
 
-  ember-cli@7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8):
+  ember-cli@7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8):
     dependencies:
       '@ember-tooling/blueprint-blueprint': 0.3.0
       '@ember-tooling/blueprint-model': 0.7.1(supports-color@11.0.0)
@@ -23488,7 +23488,7 @@ snapshots:
       silent-error: 1.1.1(supports-color@11.0.0)
       sort-package-json: 3.7.1
       symlink-or-copy: 1.3.1
-      testem: 3.21.3(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
+      testem: 3.21.3(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
       tiny-lr: 2.0.0(supports-color@11.0.0)
       tree-sync: 2.1.0(supports-color@11.0.0)
       walk-sync: 4.0.2
@@ -25132,7 +25132,7 @@ snapshots:
 
   growly@1.3.0: {}
 
-  handlebars@4.7.9:
+  handlebars@4.7.10:
     dependencies:
       minimist: 1.2.8
       neo-async: 2.6.2
@@ -29897,7 +29897,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  testem@3.21.3(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8):
+  testem@3.21.3(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8):
     dependencies:
       '@xmldom/xmldom': 0.9.12
       backbone: 1.6.1
@@ -29905,7 +29905,7 @@ snapshots:
       chokidar: 5.0.0
       commander: 14.0.3
       compression: 1.8.2(supports-color@11.0.0)
-      consolidate: 1.0.4(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(underscore@1.13.8)
+      consolidate: 1.0.4(@babel/core@7.29.7(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(underscore@1.13.8)
       execa: 9.6.1
       express: 5.2.1(supports-color@11.0.0)
       glob: 13.0.6

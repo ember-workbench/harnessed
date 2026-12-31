@@ -327,6 +327,14 @@ describe('retryAssertions', () => {
     await form.errorLine.should.be.absent()
   })
 
+  it('refuses a negated readAs with a g pattern on each retry', async () => {
+    configure({ retryAssertions: true, defaultTimeout: 200 })
+    const form = show(FULL_FORM)
+    expect(await failure(() => form.errorLine.should.not.readAs(/Bad/g))).toBe(
+      'expected the target not to have text /Bad/g',
+    )
+  })
+
   it('retries through a method that throws, then rethrows the last error', async () => {
     configure({ retryAssertions: true, defaultTimeout: 200 })
     const form = show(FULL_FORM)

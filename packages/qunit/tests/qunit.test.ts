@@ -88,7 +88,8 @@ describe('@harnessed-ts/qunit', () => {
     await assert.harness(target('price')).readsAs(/^\$/)
     await assert.harness(target('price')).readsAs('$13')
     await assert.harness(target('price')).doesNotReadAs('$13')
-    expect(pushed.map(entry => entry.result)).toEqual([true, false, true])
+    await assert.harness(target('price')).readsAs(/^€/)
+    expect(pushed.map(entry => entry.result)).toEqual([true, false, true, false])
     expect(pushed[1]).toMatchObject({ actual: '$12', expected: '$13' })
   })
 

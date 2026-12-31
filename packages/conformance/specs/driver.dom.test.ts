@@ -114,3 +114,21 @@ describe('dom driver: all()', () => {
     expect(await second.text()).toBe('d')
   })
 })
+
+describe('dom driver: hover, focus and blur', () => {
+  it('moves the pointer and the focus, not only finds the target', async () => {
+    const field = query('<input data-testid="target">', target)
+    const input = document.querySelector('input')!
+    const seen: string[] = []
+    for (const type of ['mouseover', 'focus', 'blur']) {
+      input.addEventListener(type, () => seen.push(type))
+    }
+    await field.hover()
+    expect(seen).toEqual(['mouseover'])
+    await field.focus()
+    expect(document.activeElement).toBe(input)
+    await field.blur()
+    expect(document.activeElement).toBe(document.body)
+    expect(seen).toEqual(['mouseover', 'focus', 'blur'])
+  })
+})

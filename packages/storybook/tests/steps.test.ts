@@ -50,6 +50,8 @@ class AccessorHarness extends ComponentHarness {
   // An accessor is backed by a private slot: read through the wrong `this`, it throws.
   @ByTestId('name') accessor field!: Query
 
+  accessor note = 'none'
+
   _field(): Query {
     return this.field
   }
@@ -137,13 +139,15 @@ describe('withSteps', () => {
     expect(harness._field()).toStrictEqual(raw.field)
   })
 
-  it('assigns a decorated accessor on the real instance, not the proxy', () => {
+  it('assigns an accessor, decorated or not, on the real instance, not the proxy', () => {
     const { step } = recorder()
     const raw = new AccessorHarness(dom({ user: userEvent.setup() }))
     const harness = withSteps(raw, step)
     expect(() => {
       harness.field = raw.field
     }).not.toThrow()
+    harness.note = 'kept'
+    expect(raw.note).toBe('kept')
   })
 })
 

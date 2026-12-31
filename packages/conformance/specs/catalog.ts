@@ -882,6 +882,10 @@ export const specs: Spec[] = [
       await withConfig({ retryAssertions: false }, async () => {
         const form = new LoginFormHarness(await ctx.show('login-error'))
         await form.errorQuery.should.readAs(/credentials/)
+        await assert.rejects(
+          () => form.errorQuery.should.readAs(/Welcome/),
+          /to have text \/Welcome\/, but it was "Bad credentials"/,
+        )
         await assert.rejects(() => form.errorQuery.should.be.absent(), /1 node\(s\) matched/)
       })
     },

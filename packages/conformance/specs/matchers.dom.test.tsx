@@ -31,6 +31,9 @@ describe('matchers: dom driver', () => {
     const login = new LoginPage(show('login-error'))
     await expect(login.form.errorQuery).toReadAs('Bad credentials')
     await expect(login.form.errorQuery).toReadAs(/credentials/)
+    await expect(expect(login.form.errorQuery).toReadAs(/Welcome/)).rejects.toThrow(
+      /to have text \/Welcome\/, but it was "Bad credentials"/,
+    )
   })
 
   it('toBeSelected reads aria-pressed off a harness host', async () => {

@@ -28,12 +28,16 @@ afterEach(async () => {
 })
 
 describe('ApiMock', () => {
-  it('returns the same mock for the same network and merges options', () => {
+  it('returns the same mock for the same network and merges options', async () => {
     const env = testEnv()
-    const a = mock(env, { latency: 1 })
+    const a = mock(env, { state: { users: 1 } })
     const b = mock({ ...env }, { scope: '/api/**' })
     expect(a).toBe(b)
     api = a
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(api.state).toEqual({ users: 1 })
+    expect((await send({ url: 'http://x/api/users' })).kind).toBe('error')
+    expect((await send({ url: 'http://x/app.js' })).kind).toBe('passthrough')
   })
 
   it('answers with the newest matching handler', async () => {

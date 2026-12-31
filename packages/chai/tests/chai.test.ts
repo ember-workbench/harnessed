@@ -75,6 +75,10 @@ describe('@harnessed-ts/chai', () => {
       await failure(() => expect(target('price')).to.readAs('$13')),
       /but it was "\$12"/,
     )
+    chai.assert.match(
+      await failure(() => expect(target('price')).to.readAs(/^€/)),
+      /to have text \/\^€\/, but it was "\$12"/,
+    )
   })
 
   it('carries actual and expected for a reporter to diff, except on a failed negation', async () => {

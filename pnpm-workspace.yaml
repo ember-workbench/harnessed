@@ -9,6 +9,8 @@ packages:
 strictPeerDependencies: true
 peerDependencyRules:
   allowedVersions:
+    # The Nightwatch React adapter declares Vite 4. Its component tests pass on Vite 6.
+    '@nightwatch/react>vite': '^6.4.6'
     # ember-cli-dependency-checker brings @babel/eslint-parser, which asks for
     # eslint 9 or older; nothing here lints through it, and the repo's eslint
     # is 10. Any install that re-resolves the lockfile reports it otherwise.

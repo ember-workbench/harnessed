@@ -18,10 +18,10 @@
     "@nightwatch/react": "^3.1.2",
     "@nightwatch/vue": "^3.1.2",
     "@types/node": "^26.6.11",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.7.0",
-    "@vitejs/plugin-vue": "^4.6.2",
+    "@vitejs/plugin-vue": "^5.2.4",
     "@vue/test-utils": "^2.5.1",
     "nightwatch": "^3.16.0",
     "react": "^19.3.1",
@@ -29,7 +29,7 @@
     "start-server-and-test": "^3.0.12",
     "test-app-vue": "workspace:*",
     "typescript": "^6.0.3",
-    "vite": "^4.5.14",
+    "vite": "^6.4.6",
     "vite-plugin-nightwatch": "^0.4.6",
     "vue": "^3.5.44"
   }

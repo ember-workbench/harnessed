@@ -1,7 +1,13 @@
 import js from '@eslint/js'
 // Resolved through the workspace link, so this lints against the built plugin.
 import harnessed from '@harnessed-ts/eslint-plugin'
+import emberTemplates from 'eslint-plugin-ember/configs/template-lint-migration'
+import * as ember from 'eslint-plugin-ember/recommended'
 import tseslint from 'typescript-eslint'
+
+// The Ember apps. They are the only test apps and examples that this config lints.
+const emberApps =
+  '{docs-app,examples/storybook-ember,test-apps/{ember-classic,ember-vite,storybook-ember}}'
 
 export default tseslint.config(
   {
@@ -14,11 +20,13 @@ export default tseslint.config(
       // Shipped templates, not source: they reference modules a consumer supplies.
       'packages/claude/assets/**',
       // Each runner's app brings its own tooling and TypeScript project.
-      'test-apps/**',
+      'test-apps/!(ember-classic|ember-vite|storybook-ember)/**',
       // Standalone StackBlitz projects, installed from npm rather than the workspace.
-      'examples/**',
-      // The guide app, like a test-app: Ember tooling and its own `typecheck`.
-      'docs-app/**',
+      'examples/!(storybook-ember)/**',
+      // The build and test config of the Ember apps: plain node files in no TypeScript project.
+      `${emberApps}/**/*.{js,cjs,mjs,mts}`,
+      // The Ember Workbench header and footer: written by scripts/workbench-footer/footer.mjs.
+      'docs-app/app/components/workbench-{footer,header}.gts',
       // The Ember Workbench footer kit: a copy, checked by scripts/workbench-footer.test.mjs.
       'scripts/workbench-footer/**',
       // The Ember Workbench release kit: a copy, checked by scripts/release-kit.test.mjs.
@@ -84,6 +92,28 @@ export default tseslint.config(
       globals: { console: 'readonly', process: 'readonly' },
     },
   },
+  // The Ember apps: `.gts` and `.hbs` need the Ember parsers. These rules do not use type
+  // information. `emberTemplates` has the rules of ember-template-lint.
+  { ...ember.base, files: [`${emberApps}/**/*.{ts,tsx}`] },
+  { ...ember.gts, files: [`${emberApps}/**/*.gts`] },
+  ...emberTemplates.map(config => ({ ...config, files: [`${emberApps}/**/*.gts`] })),
+  {
+    files: [`${emberApps}/**/*.{ts,tsx,gts}`],
+    languageOptions: { parserOptions: { projectService: false, project: null } },
+  },
+  {
+    files: [`${emberApps}/**/*.hbs`],
+    plugins: { ember: ember.plugin },
+    languageOptions: {
+      parser: ember.hbsParser,
+      parserOptions: { projectService: false, project: null },
+    },
+    rules: {
+      ...Object.assign({}, ...emberTemplates.map(config => config.rules)),
+      // A Handlebars file has no imports, and this rule needs the TypeScript parser.
+      '@typescript-eslint/consistent-type-imports': 'off',
+    },
+  },
   {
     files: ['packages/gherkin/src/playwright-bdd.ts'],
     rules: {
@@ -114,6 +144,27 @@ export default tseslint.config(
       // The conformance runners construct harnesses and drive the page directly —
       // that is their job, and there is no harness to route through.
       'harnessed/no-raw-locator-in-test': 'off',
+    },
+  },
+  {
+    // The tests of the Ember driver check queries and matchers, so their harnesses hand out a
+    // Query, and they compare what a query says with the element itself.
+    files: ['test-apps/ember-{classic,vite}/{tests,vitest}/**'],
+    rules: {
+      'harnessed/no-raw-locator-in-test': 'off',
+      'harnessed/harness-public-surface': 'off',
+      'harnessed/behavioural-method-names': 'off',
+      'harnessed/no-component-harness-in-test': 'off',
+    },
+  },
+  {
+    // Each test renders a bare field and finds it by its test id. No person uses these templates, so
+    // a label has no reader. The click test listens for `pointerdown` and `mousedown` because it
+    // checks that the driver sends them.
+    files: ['test-apps/ember-vite/tests/driver/interactions-test.gts'],
+    rules: {
+      'ember/template-require-input-label': 'off',
+      'ember/template-no-pointer-down-event-binding': 'off',
     },
   },
   {

@@ -57,6 +57,33 @@ function isNative(t: TestController): boolean {
   return testRun?.isNativeAutomation === true
 }
 
+function rawRequest({
+  method,
+  url,
+  headers,
+  body,
+  isAjax,
+}: RequestEvent['_requestInfo']): RawRequest {
+  return {
+    method: method.toUpperCase(),
+    url,
+    headers,
+    body: body !== undefined && body.length > 0 ? new Uint8Array(body) : null,
+    kind: isAjax ? 'fetch' : 'other',
+  }
+}
+
+/**
+ * TestCafe can mock a response but not fail one, so the request is sent where
+ * nothing answers — the browser sees the same network error.
+ */
+function sendNowhere(options: RequestEvent['requestOptions']): void {
+  options.hostname = UNREACHABLE.hostname
+  options.host = `${UNREACHABLE.hostname}:${UNREACHABLE.port}`
+  options.port = UNREACHABLE.port
+  options.protocol = 'http:'
+}
+
 class MockHook extends RequestHook {
   readonly #dispatcher: Dispatcher
   readonly #native: boolean
@@ -71,25 +98,11 @@ class MockHook extends RequestHook {
 
   override async onRequest(event: object): Promise<void> {
     if (this.disposed) return
-    const request = (event as RequestEvent)._requestInfo
-    const raw: RawRequest = {
-      method: request.method.toUpperCase(),
-      url: request.url,
-      headers: request.headers,
-      body:
-        request.body !== undefined && request.body.length > 0 ? new Uint8Array(request.body) : null,
-      kind: request.isAjax ? 'fetch' : 'other',
-    }
+    const raw = rawRequest((event as RequestEvent)._requestInfo)
     const result = await this.#dispatcher.dispatch(raw)
     if (result.kind === 'passthrough') return
     if (result.kind === 'error') {
-      // TestCafe can mock a response but not fail one, so the request is sent
-      // where nothing answers — the browser sees the same network error.
-      const options = (event as RequestEvent).requestOptions
-      options.hostname = UNREACHABLE.hostname
-      options.host = `${UNREACHABLE.hostname}:${UNREACHABLE.port}`
-      options.port = UNREACHABLE.port
-      options.protocol = 'http:'
+      sendNowhere((event as RequestEvent).requestOptions)
       return
     }
     const { reply } = result

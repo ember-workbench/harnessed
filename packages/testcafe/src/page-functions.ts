@@ -101,32 +101,38 @@ export type ReadRequest = Omit<PageRequest, 'name' | 'source'>
  */
 export function pageCall(request: PageRequest): PageResult | Promise<PageResult> {
   const { name, source, op, scope, selector, options, arg, lookup } = request
-  let api: PageApi | null = null
-  let home: Window = window
-  let current: Window = window
-  for (;;) {
-    try {
-      const found = (current as unknown as Record<string, PageApi | undefined>)[name]
-      if (found !== undefined) {
-        api = found
-        home = current
+
+  // The top-most window that has the resolver, and the resolver it has.
+  const search = (): { api: PageApi | null; home: Window } => {
+    let api: PageApi | null = null
+    let home: Window = window
+    let current: Window = window
+    for (;;) {
+      try {
+        const found = (current as unknown as Record<string, PageApi | undefined>)[name]
+        if (found !== undefined) {
+          api = found
+          home = current
+        }
+      } catch {
+        // A cross-origin ancestor: the resolver could not cross into it anyway.
+        break
       }
-    } catch {
-      // A cross-origin ancestor: the resolver could not cross into it anyway.
-      break
+      if (current === current.parent) break
+      current = current.parent
     }
-    if (current === current.parent) break
-    current = current.parent
+    return { api, home }
   }
-  if (api === null) {
+  const install = (): PageApi => {
     // NOT_INJECTED, spelled out: page code cannot reach a module constant.
     if (source === null) throw new Error('harnessed:not-injected')
     // The build installs itself as a global of the window it runs in.
     new Function(source)()
-    api = (window as unknown as Record<string, PageApi>)[name]
-    home = window
+    return (window as unknown as Record<string, PageApi>)[name]
   }
-  const resolver: PageApi = api
+  const found = search()
+  const resolver: PageApi = found.api === null ? install() : found.api
+  const home: Window = found.api === null ? window : found.home
   const href = home.location.href
   const done = (value: unknown): PageResult => ({ value, href })
 
@@ -193,129 +199,136 @@ export function pageCall(request: PageRequest): PageResult | Promise<PageResult>
     return matches === null ? { value: null, href, absent: true } : done(read(matches))
   }
 
-  switch (op) {
-    case 'count':
-      return withList(matches => matches.length)
-    case 'texts':
-      return withList(matches => matches.map(node => (node.textContent ?? '').trim()))
-    case 'visible': {
+  // Measured in the node's own document, then offset by each frame up to `home`.
+  const boxOf = (node: Element): unknown => {
+    const box = resolver.box(node)
+    if (box === null) return { x: 0, y: 0, width: 0, height: 0 }
+    let view: Window | null = node.ownerDocument.defaultView
+    while (view !== null && view !== home) {
+      const frame: Element | null = view.frameElement
+      if (frame === null) break
+      const origin = resolver.origin(frame)
+      box.x += origin.x
+      box.y += origin.y
+      view = frame.ownerDocument.defaultView
+    }
+    return box
+  }
+
+  // TestCafe's typeText types into the first editable descendant of a wrapper,
+  // and does nothing at all to a disabled or readonly control; both are refused
+  // before it is asked. So is an <input> that takes no text — a checkbox, a
+  // file — which Playwright's fill refuses too, and a control `aria-disabled`
+  // marks, which `isEnabled()` reads as disabled.
+  const isControl = (node: Element): boolean =>
+    node.localName === 'input' || node.localName === 'textarea'
+  // The tag of a node that takes no text at all, or `null`.
+  const notText = (node: Element): Editable | null => {
+    if (!isControl(node)) {
+      return (node as HTMLElement).isContentEditable ? null : `<${node.localName}>`
+    }
+    if (node.localName !== 'input') return null
+    const type = (node as HTMLInputElement).type.toLowerCase()
+    // Typed into, or set as a value: the types Playwright's fill takes.
+    const fillable =
+      /^(?:|email|number|password|search|tel|text|url|color|date|time|datetime|datetime-local|month|range|week)$/
+    return fillable.test(type) ? null : `<input type="${type}">`
+  }
+  const editable = (node: Element): Editable => {
+    const refused = notText(node)
+    if (refused !== null) return refused
+    const control = isControl(node)
+    if (control && node.matches(':disabled')) return 'disabled'
+    if (node.getAttribute('aria-disabled') === 'true') return 'disabled'
+    return control && (node as HTMLInputElement).readOnly ? 'readonly' : 'ok'
+  }
+
+  // By value first, then by label — what Playwright's selectOption matches.
+  const optionFor = (all: HTMLOptionElement[], value: string, named: string): HTMLOptionElement => {
+    const option =
+      all.find(candidate => candidate.value === value) ??
+      all.find(candidate => candidate.label === value)
+    if (option === undefined) {
+      throw new Error(`harnessed: no <option> of ${named} matches "${value}".`)
+    }
+    return option
+  }
+  const choose = (node: Element): null => {
+    const { values, target: named } = arg as SelectArg
+    if (node.localName !== 'select') {
+      throw new Error(
+        `harnessed: selectOption() needs a <select>, but ${named} is a <${node.localName}>.`,
+      )
+    }
+    const element = node as HTMLSelectElement
+    const all: HTMLOptionElement[] = Array.prototype.slice.call(element.options)
+    const picked = values.map(value => optionFor(all, value, named))
+    if (!element.multiple && picked.length > 1) {
+      throw new Error(
+        `harnessed: selectOption() was given several values for ${named}, a single-select.`,
+      )
+    }
+    // Replaces the selection, as Playwright does, rather than adding to it.
+    for (const option of all) option.selected = picked.includes(option)
+    const view = element.ownerDocument.defaultView ?? window
+    element.dispatchEvent(new view.Event('input', { bubbles: true, composed: true }))
+    element.dispatchEvent(new view.Event('change', { bubbles: true }))
+    return null
+  }
+
+  const operations: Record<PageOp, () => PageResult | Promise<PageResult>> = {
+    count: () => withList(matches => matches.length),
+    texts: () => withList(matches => matches.map(node => (node.textContent ?? '').trim())),
+    visible: () => {
       const node = present()
       return done(node !== null && isVisible(node))
-    }
-    case 'hidden': {
+    },
+    hidden: () => {
       const node = present()
       return done(node === null || !isVisible(node))
-    }
-    case 'text':
-      return withTarget(node => (node.textContent ?? '').trim())
-    case 'value':
-      return withTarget(node => (node as HTMLInputElement).value ?? '')
-    case 'attribute':
-      return withTarget(node => node.getAttribute(arg as string))
-    case 'enabled':
-      // `disabled` is inherited from an ancestor fieldset; `:disabled` sees that
-      // where the element's own attribute does not.
-      return withTarget(node => [
+    },
+    text: () => withTarget(node => (node.textContent ?? '').trim()),
+    value: () => withTarget(node => (node as HTMLInputElement).value ?? ''),
+    attribute: () => withTarget(node => node.getAttribute(arg as string)),
+    // `disabled` is inherited from an ancestor fieldset; `:disabled` sees that
+    // where the element's own attribute does not.
+    enabled: () =>
+      withTarget(node => [
         (node as HTMLInputElement).disabled === true || node.closest(':disabled') !== null,
         node.getAttribute('aria-disabled'),
-      ])
-    case 'checked':
-      return withTarget(node => [
+      ]),
+    checked: () =>
+      withTarget(node => [
         node.getAttribute('aria-checked'),
         Boolean((node as HTMLInputElement).checked),
-      ])
-    case 'selected':
-      return withTarget(node =>
+      ]),
+    selected: () =>
+      withTarget(node =>
         Array.prototype.map.call(
           (node as HTMLSelectElement).selectedOptions ?? [],
           (option: HTMLOptionElement) => option.value,
         ),
-      )
-    case 'resolve':
-      return withTarget(() => null)
-    case 'fileTarget':
-      return withTarget(node => resolver.fileTarget(node))
-    case 'box':
-      // Measured in the node's own document, then offset by each frame up to `home`.
-      return withTarget(node => {
-        const box = resolver.box(node)
-        if (box === null) return { x: 0, y: 0, width: 0, height: 0 }
-        let view: Window | null = node.ownerDocument.defaultView
-        while (view !== null && view !== home) {
-          const frame: Element | null = view.frameElement
-          if (frame === null) break
-          const origin = resolver.origin(frame)
-          box.x += origin.x
-          box.y += origin.y
-          view = frame.ownerDocument.defaultView
-        }
-        return box
-      })
-    case 'editable':
-      // TestCafe's typeText types into the first editable descendant of a
-      // wrapper, and does nothing at all to a disabled or readonly control; both
-      // are refused before it is asked. So is an <input> that takes no text — a
-      // checkbox, a file — which Playwright's fill refuses too, and a control
-      // `aria-disabled` marks, which `isEnabled()` reads as disabled.
-      return withTarget((node): Editable => {
-        const input = node.localName === 'input'
-        const control = input || node.localName === 'textarea'
-        if (!control && !(node as HTMLElement).isContentEditable) return `<${node.localName}>`
-        if (input) {
-          const type = (node as HTMLInputElement).type.toLowerCase()
-          // Typed into, or set as a value: the types Playwright's fill takes.
-          const fillable =
-            /^(?:|email|number|password|search|tel|text|url|color|date|time|datetime|datetime-local|month|range|week)$/
-          if (!fillable.test(type)) return `<input type="${type}">`
-        }
-        if (control && node.matches(':disabled')) return 'disabled'
-        if (node.getAttribute('aria-disabled') === 'true') return 'disabled'
-        if (control && (node as HTMLInputElement).readOnly) return 'readonly'
-        return 'ok'
-      })
-    case 'focus':
-      return withTarget(node => {
+      ),
+    resolve: () => withTarget(() => null),
+    fileTarget: () => withTarget(node => resolver.fileTarget(node)),
+    box: () => withTarget(boxOf),
+    editable: () => withTarget(editable),
+    focus: () =>
+      withTarget(node => {
         ;(node as HTMLElement).focus()
         return null
-      })
-    case 'blur':
-      return withTarget(node => {
+      }),
+    blur: () =>
+      withTarget(node => {
         ;(node as HTMLElement).blur()
         return null
-      })
-    case 'select':
-      return withTarget(node => {
-        const { values, target: named } = arg as SelectArg
-        if (node.localName !== 'select') {
-          throw new Error(
-            `harnessed: selectOption() needs a <select>, but ${named} is a <${node.localName}>.`,
-          )
-        }
-        const element = node as HTMLSelectElement
-        const all: HTMLOptionElement[] = Array.prototype.slice.call(element.options)
-        // By value first, then by label — what Playwright's selectOption matches.
-        const picked = values.map(value => {
-          const option =
-            all.find(candidate => candidate.value === value) ??
-            all.find(candidate => candidate.label === value)
-          if (option === undefined) {
-            throw new Error(`harnessed: no <option> of ${named} matches "${value}".`)
-          }
-          return option
-        })
-        if (!element.multiple && picked.length > 1) {
-          throw new Error(
-            `harnessed: selectOption() was given several values for ${named}, a single-select.`,
-          )
-        }
-        // Replaces the selection, as Playwright does, rather than adding to it.
-        for (const option of all) option.selected = picked.includes(option)
-        const view = element.ownerDocument.defaultView ?? window
-        element.dispatchEvent(new view.Event('input', { bubbles: true, composed: true }))
-        element.dispatchEvent(new view.Event('change', { bubbles: true }))
-        return null
-      })
+      }),
+    select: () => withTarget(choose),
   }
+  // An own name only: `constructor` is on every object and is no operation.
+  if (!Object.prototype.hasOwnProperty.call(operations, op)) return undefined as never
+  const answer = operations[op]
+  return answer()
 }
 
 /**

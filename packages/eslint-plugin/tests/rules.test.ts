@@ -1100,8 +1100,29 @@ describe('await-should', () => {
         code: `cy.get('[data-testid="x"]').should('be.visible').and('contain', 'Hi')`,
       },
       { name: 'a should that is not chained further', code: `checks.should()` },
+      {
+        name: "Chai's property style, which @harnessed-ts/chai makes a promise",
+        code: `await banner.should.be.absent\nawait banner.should.not.be.selected`,
+      },
+      { name: 'a chain kept in a variable', code: `const pending = form.error.should.not` },
+      { name: 'an awaited word that is not on a should', code: `await list.at\nawait items[be]` },
     ],
     invalid: [
+      ...['should', 'should.be', 'should.not', 'should.deep', 'should.to.have'].map(chain => ({
+        name: `an awaited chain with no assertion, .${chain}`,
+        code: `await form.error.${chain}`,
+        errors: [{ messageId: 'noAssertion', data: { word: `.${chain.split('.').at(-1)}` } }],
+      })),
+      {
+        name: 'an awaited chain with no assertion, on the harness and on a called method',
+        code: `async function t() { await form.should.not; const x = await grid.labelAt(1).should.be }`,
+        errors: [{ messageId: 'noAssertion' }, { messageId: 'noAssertion' }],
+      },
+      {
+        name: 'a chain with no assertion and no await',
+        code: `form.error.should.not.be`,
+        errors: [{ messageId: 'noAssertion', data: { word: '.be' } }],
+      },
       {
         name: 'a floating terminal',
         code: `form.error.should.be.null()`,

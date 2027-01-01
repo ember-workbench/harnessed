@@ -290,10 +290,24 @@ describe('mistakes', () => {
     expect(() => Reflect.get(form.should, 'error')).toThrow(/"error" is not a should assertion/)
   })
 
-  it('is not thenable, so a forgotten terminal does not quietly pass', () => {
+  it.each<[string, (form: FormHarness) => unknown]>([
+    ['FormHarness.error.should', form => form.error.should],
+    ['FormHarness.error.should.be', form => form.error.should.be],
+    ['FormHarness.error().should.not.to.be', form => form.error().should.not.to.be],
+    ['FormHarness.should.not', form => form.should.not],
+    ['target.should.be', form => form.errorLine.should.be],
+  ])('rejects %s awaited with no assertion, naming the chain', async (path, chainOf) => {
     const form = show(FULL_FORM)
-    expect(Reflect.get(form.error.should, 'then')).toBeUndefined()
-    expect(Reflect.get(form.should, 'then')).toBeUndefined()
+    await expect(Promise.resolve(chainOf(form))).rejects.toThrow(
+      `harnessed: ${path} has no assertion, so it checks nothing.`,
+    )
+  })
+
+  it('reads as nothing to a reporter that only prints it', () => {
+    const { should } = show(FULL_FORM).error
+    for (const probe of ['toJSON', 'asymmetricMatch', '$$typeof', 'nodeType']) {
+      expect(Reflect.get(should, probe)).toBeUndefined()
+    }
   })
 
   it('rejects a terminal awaited without its call, naming the fix', async () => {

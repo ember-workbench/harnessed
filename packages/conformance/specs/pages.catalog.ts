@@ -292,4 +292,14 @@ export const urlSpecs: UrlSpec[] = [
       )
     },
   },
+  {
+    name: 'assertPathname with a g pattern matches each time it is used',
+    async run({ env }) {
+      const stepTwo = new StepTwoPage(env)
+      await stepTwo.goto({ token: 'abc123' })
+      const pattern = /step-two/g
+      await stepTwo.assertPathname(pattern)
+      await stepTwo.assertPathname(pattern, { timeout: 1_000 })
+    },
+  },
 ]

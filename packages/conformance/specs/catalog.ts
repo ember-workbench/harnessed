@@ -936,4 +936,22 @@ export const specs: Spec[] = [
       })
     },
   },
+  {
+    name: 'should: readAs with a g pattern gives the same answer on each read',
+    async run(ctx) {
+      const form = new LoginFormHarness(await ctx.show('login-error'))
+      // A pattern with the g flag keeps the end of its last match in `lastIndex`.
+      const pattern = /credentials/g
+      await withConfig({ retryAssertions: false }, async () => {
+        await form.errorQuery.should.readAs(pattern)
+        await form.errorQuery.should.readAs(pattern)
+      })
+      await withConfig({ retryAssertions: true, defaultTimeout: 300 }, async () => {
+        await assert.rejects(
+          () => form.errorQuery.should.not.readAs(pattern),
+          /expected the target not to have text \/credentials\/g/,
+        )
+      })
+    },
+  },
 ]

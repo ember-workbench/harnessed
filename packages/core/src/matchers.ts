@@ -67,7 +67,8 @@ export const harnessMatchers = {
    */
   async toReadAs(subject: Assertable, expected: string | RegExp): Promise<MatcherResult> {
     const actual = await asQuery(subject).text()
-    const pass = typeof expected === 'string' ? actual === expected : expected.test(actual)
+    // A search ignores `lastIndex`, so a pattern with the g flag answers the same each time.
+    const pass = typeof expected === 'string' ? actual === expected : actual.search(expected) !== -1
     return {
       pass,
       observed: { actual, expected },

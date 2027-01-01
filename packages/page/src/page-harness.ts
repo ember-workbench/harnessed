@@ -197,8 +197,9 @@ export abstract class PageHarness<Params extends Record<string, string> = Record
   async assertPathname(expected: string | RegExp, options?: WaitOptions): Promise<void> {
     await this.navigation.waitForUrl(
       this._env,
+      // A search ignores `lastIndex`, so a pattern with the g flag answers the same each time.
       ({ pathname }) =>
-        typeof expected === 'string' ? pathname === expected : expected.test(pathname),
+        typeof expected === 'string' ? pathname === expected : pathname.search(expected) !== -1,
       timeoutFor(options?.timeout),
     )
   }

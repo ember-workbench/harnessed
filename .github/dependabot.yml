@@ -26,6 +26,9 @@ updates:
         patterns: ['tsup', 'esbuild', 'vite', 'vitest', '@vitejs/*']
 
   - package-ecosystem: github-actions
+    # No release that is less than a week old.
+    cooldown:
+      default-days: 7
     directory: /
     schedule:
       interval: monthly

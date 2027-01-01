@@ -27,14 +27,14 @@
     "@harnessed-ts/cypress": "workspace:*",
     "@harnessed-ts/dom": "workspace:*",
     "@harnessed-ts/playwright": "workspace:*",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
     "@types/node": "^26.6.11",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "cypress": "^16.4.0",
+    "cypress": "16.6.0",
     "jsdom": "^30.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -42,6 +42,6 @@
     "test-app-cypress-e2e": "workspace:*",
     "test-app-ember-vite": "workspace:*",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.3"
+    "vitest": "5.0.5"
   }
 }

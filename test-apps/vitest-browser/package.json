@@ -12,14 +12,14 @@
     "@harnessed-ts/vitest-browser": "workspace:^",
     "@mswjs/interceptors": "^0.45.10",
     "@testing-library/dom": "^10.4.2",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",
-    "@vitest/browser-playwright": "5.0.3",
-    "playwright": "^1.66.0",
+    "@vitest/browser-playwright": "5.0.5",
+    "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "vitest": "^5.0.3",
+    "vitest": "5.0.5",
     "vitest-browser-react": "^2.3.0"
   }
 }

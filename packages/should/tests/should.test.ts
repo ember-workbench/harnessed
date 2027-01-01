@@ -54,6 +54,9 @@ describe('value assertions on a harness method', () => {
     )
     expect(await failure(() => form.tags.should.equal(['admin', 'editor']))).toMatch(/to equal/)
     await form.tags.should.deep.equal(['admin', 'editor'])
+    expect(await failure(() => form.tags.should.deep.equal(['admin']))).toBe(
+      'expected FormHarness.tags() to deep equal ["admin"], but it was ["admin","editor"]',
+    )
     await form.profile.should.eql({ name: 'Ada', roles: ['admin', 'editor'] })
     await form.profile.should.not.eql({ name: 'Ada', roles: ['admin'] })
   })
@@ -61,6 +64,9 @@ describe('value assertions on a harness method', () => {
   it('match, include and contain', async () => {
     const form = show(FULL_FORM)
     await form.error.should.match(/credentials/)
+    expect(await failure(() => form.error.should.match(/Welcome/))).toBe(
+      'expected FormHarness.error() to match /Welcome/, but it was "Bad credentials"',
+    )
     await form.error.should.include('Bad')
     await form.tags.should.include('admin')
     await form.tags.should.not.contain('owner')
@@ -109,6 +115,12 @@ describe('value assertions on a harness method', () => {
     await form.tags.should.have.lengthOf(2)
     expect(await failure(() => form.attempts.should.be.above(3))).toBe(
       'expected FormHarness.attempts() to be above 3, but it was 3',
+    )
+    expect(await failure(() => form.attempts.should.be.below(3))).toBe(
+      'expected FormHarness.attempts() to be below 3, but it was 3',
+    )
+    expect(await failure(() => form.tags.should.have.length(3))).toBe(
+      'expected FormHarness.tags() to have length 3, but it was ["admin","editor"]',
     )
   })
 
@@ -235,6 +247,9 @@ describe('harness matchers', () => {
     await form.errorLine.should.readAs(/credentials/)
     expect(await failure(() => form.errorLine.should.readAs('Welcome'))).toBe(
       (await harnessMatchers.toReadAs(form.errorLine, 'Welcome')).message(),
+    )
+    expect(await failure(() => form.errorLine.should.readAs(/Welcome/))).toBe(
+      'expected the target to have text /Welcome/, but it was "Bad credentials"',
     )
     expect(await failure(() => form.submitButton.should.not.be.selected())).toBe(
       (await harnessMatchers.toBeSelected(form.submitButton)).message(),

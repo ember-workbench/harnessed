@@ -45,6 +45,16 @@ export class FormHarness extends ComponentHarness {
     return { name: await this.elementBy(testId('name')).text(), roles: await this.tags() }
   }
 
+  /** Not a number. */
+  async ratio(): Promise<number> {
+    return Number.NaN
+  }
+
+  /** An object that nothing can change. */
+  async settings(): Promise<Readonly<{ theme: string }>> {
+    return Object.freeze({ theme: 'dark' })
+  }
+
   async cell(row: number, column: string): Promise<string> {
     return `${row}:${column}`
   }

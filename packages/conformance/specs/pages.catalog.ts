@@ -251,11 +251,15 @@ export const urlSpecs: UrlSpec[] = [
     },
   },
   {
-    name: 'assertPathname resolves once the URL matches',
+    name: 'assertPathname resolves once the URL matches, and rejects when it does not',
     async run({ env }) {
       const stepTwo = new StepTwoPage(env)
       await stepTwo.goto({ token: 'abc123' })
       await stepTwo.assertPathname('/step-two')
+      await assert.rejects(
+        () => stepTwo.assertPathname('/step-one', { timeout: PROBE_MS }),
+        'assertPathname passed on a different pathname',
+      )
     },
   },
   {

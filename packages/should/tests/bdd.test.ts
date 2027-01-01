@@ -42,6 +42,7 @@ describe('bdd: types', () => {
     await form.profile.should.be.an('object')
     await form.tags.should.be.instanceOf(Array)
     await form.tags.should.be.an.instanceof(Array)
+    await form.tags.should.not.be.instanceOf(Map)
     expect(await failure(() => form.attempts.should.be.a('string'))).toBe(
       'expected FormHarness.attempts() to be a string, but it was 3',
     )
@@ -52,6 +53,8 @@ describe('bdd: types', () => {
     const form = show(FULL_FORM)
     await form.attempts.should.be.finite()
     await form.attempts.should.not.be.NaN()
+    await form.ratio.should.be.NaN()
+    await form.ratio.should.not.be.finite()
   })
 })
 
@@ -127,6 +130,9 @@ describe('bdd: numbers', () => {
     await form.attempts.should.be.within(1, 5)
     await form.attempts.should.be.closeTo(3.1, 0.2)
     await form.attempts.should.be.approximately(2.9, 0.2)
+    await form.attempts.should.not.be.at.least(4)
+    await form.attempts.should.not.be.at.most(2)
+    await form.attempts.should.not.be.closeTo(3.3, 0.2)
     expect(await failure(() => form.attempts.should.be.within(4, 5))).toBe(
       'expected FormHarness.attempts() to be within 4..5, but it was 3',
     )
@@ -147,6 +153,9 @@ describe('bdd: predicates and object state', () => {
     await form.profile.should.be.extensible()
     await form.profile.should.not.be.frozen()
     await form.profile.should.not.be.sealed()
+    await form.settings.should.be.frozen()
+    await form.settings.should.be.sealed()
+    await form.settings.should.not.be.extensible()
   })
 })
 

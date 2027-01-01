@@ -19,6 +19,9 @@ test('toReadAs compares a string and a pattern', async ({ page }) => {
   const login = new LoginPage(await playwrightContext(page).show('login-error'))
   await expect(login.form.errorQuery).toReadAs('Bad credentials')
   await expect(login.form.errorQuery).toReadAs(/credentials/)
+  await expect(expect(login.form.errorQuery).toReadAs(/Welcome/)).rejects.toThrow(
+    /to have text \/Welcome\/, but it was "Bad credentials"/,
+  )
 })
 
 test('toBeSelected reads aria-pressed off a harness host', async ({ page }) => {

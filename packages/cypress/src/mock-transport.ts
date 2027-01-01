@@ -1,5 +1,6 @@
 import { registerMockTransport, resetMocks, wsShimScript, WsBridge } from '@harnessed-ts/mock'
-import type { Dispatcher, InstalledTransport, RawRequest } from '@harnessed-ts/mock'
+import type { Dispatcher, InstalledTransport, MockReply, RawRequest } from '@harnessed-ts/mock'
+import type { CyHttpMessages } from 'cypress/types/net-stubbing'
 import { CYPRESS_DRIVER } from './driver-id'
 import type { CypressEnv } from './env'
 
@@ -41,49 +42,58 @@ function bodyOf(body: unknown): RawRequest['body'] {
   return JSON.stringify(body)
 }
 
+function rawRequest(request: CyHttpMessages.IncomingHttpRequest): RawRequest {
+  return {
+    method: request.method,
+    url: request.url,
+    headers: Object.fromEntries(
+      Object.entries(request.headers).map(([name, value]) => [
+        name,
+        Array.isArray(value) ? value.join(', ') : value,
+      ]),
+    ),
+    body: bodyOf(request.body),
+    kind: kindOf(request.resourceType),
+  }
+}
+
+/** Whether a request is the resend of one this transport aborted a moment ago. */
+function isResend(key: string): boolean {
+  const abortedAt = aborted.get(key)
+  return abortedAt !== undefined && Date.now() - abortedAt < RESEND_WINDOW_MS
+}
+
+function replyBody(body: MockReply['body']) {
+  if (body === null) return ''
+  return typeof body === 'string' ? body : Cypress.Buffer.from(body)
+}
+
+async function answer(
+  request: CyHttpMessages.IncomingHttpRequest,
+  dispatcher: Dispatcher,
+): Promise<void> {
+  const key = `${request.method} ${request.url}`
+  if (isResend(key)) {
+    // Aborting the resend closes the connection again, and the browser may
+    // resend again (Electron does several times), so each one renews the mark.
+    aborted.set(key, Date.now())
+    request.destroy()
+    return
+  }
+  const result = await dispatcher.dispatch(rawRequest(request))
+  if (result.kind === 'passthrough') return
+  if (result.kind === 'error') {
+    if (result.fault === 'abort') aborted.set(key, Date.now())
+    request.destroy()
+    return
+  }
+  const { status, headers, body } = result.reply
+  request.reply({ statusCode: status, headers, body: replyBody(body) })
+}
+
 function interceptAll(): void {
   cy.intercept({ url: '**' }, async request => {
-    const dispatcher = live
-    if (dispatcher === undefined) return
-    const key = `${request.method} ${request.url}`
-    const abortedAt = aborted.get(key)
-    if (abortedAt !== undefined && Date.now() - abortedAt < RESEND_WINDOW_MS) {
-      // Aborting the resend closes the connection again, and the browser may
-      // resend again (Electron does several times), so each one renews the mark.
-      aborted.set(key, Date.now())
-      request.destroy()
-      return
-    }
-    const raw: RawRequest = {
-      method: request.method,
-      url: request.url,
-      headers: Object.fromEntries(
-        Object.entries(request.headers).map(([name, value]) => [
-          name,
-          Array.isArray(value) ? value.join(', ') : value,
-        ]),
-      ),
-      body: bodyOf(request.body),
-      kind: kindOf(request.resourceType),
-    }
-    const result = await dispatcher.dispatch(raw)
-    if (result.kind === 'passthrough') return
-    if (result.kind === 'error') {
-      if (result.fault === 'abort') aborted.set(key, Date.now())
-      request.destroy()
-      return
-    }
-    const { reply } = result
-    request.reply({
-      statusCode: reply.status,
-      headers: reply.headers,
-      body:
-        reply.body === null
-          ? ''
-          : typeof reply.body === 'string'
-            ? reply.body
-            : Cypress.Buffer.from(reply.body),
-    })
+    if (live !== undefined) await answer(request, live)
   }).as('harnessed-mock')
 }
 

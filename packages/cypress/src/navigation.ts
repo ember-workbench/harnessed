@@ -40,6 +40,22 @@ function sameDocument(from: string, to: URL): boolean {
   return to.hash !== '' && current.href.split('#')[0] === to.href.split('#')[0]
 }
 
+/** Waits until a new document has taken the place of `leaving`, and is parsed. */
+async function documentAfter(window: Window, leaving: Document, href: string): Promise<void> {
+  // A first load through Vite's dev server can take a while; Cypress's own
+  // budget for a page load is the honest one to wait out.
+  const timeout = Cypress.config('pageLoadTimeout')
+  const deadline = Date.now() + timeout
+  for (;;) {
+    const document = window.document
+    if (document !== leaving && document.readyState !== 'loading') return
+    if (Date.now() > deadline) {
+      throw new Error(`harnessed: ${href} did not load within ${timeout}ms.`)
+    }
+    await sleep(POLL_MS)
+  }
+}
+
 /**
  * Navigates inside the bridge's promise. Assigning `location.href` asks the AUT
  * frame to load a new document; Cypress sees the load the same way it sees a link
@@ -62,20 +78,7 @@ async function goto(env: EnvConfig, url: string): Promise<void> {
   const sameDoc =
     window.location.protocol !== 'about:' && sameDocument(window.location.href, target)
   window.location.href = target.href
-  if (sameDoc) return
-
-  // A first load through Vite's dev server can take a while; Cypress's own
-  // budget for a page load is the honest one to wait out.
-  const timeout = Cypress.config('pageLoadTimeout')
-  const deadline = Date.now() + timeout
-  for (;;) {
-    const document = window.document
-    if (document !== leaving && document.readyState !== 'loading') return
-    if (Date.now() > deadline) {
-      throw new Error(`harnessed: ${target.href} did not load within ${timeout}ms.`)
-    }
-    await sleep(POLL_MS)
-  }
+  if (!sameDoc) await documentAfter(window, leaving, target.href)
 }
 
 /**

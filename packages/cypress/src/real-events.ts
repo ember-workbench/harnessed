@@ -15,6 +15,11 @@ interface KeyDefinition {
   text?: string
 }
 
+interface Point {
+  x: number
+  y: number
+}
+
 /** The named keys a harness presses. Printable characters are derived instead. */
 const NAMED_KEYS: Record<string, KeyDefinition> = {
   Enter: { code: 'Enter', keyCode: 13, text: '\r' },
@@ -80,30 +85,30 @@ function framesDownTo(target: Window, within: Document): HTMLIFrameElement[] | n
   return null
 }
 
+/** A point in a frame's document, as a point in the document that holds the frame. */
+function outOf(frame: HTMLIFrameElement, { x, y }: Point): Point {
+  const box = frame.getBoundingClientRect()
+  const scale = frame.offsetWidth > 0 ? box.width / frame.offsetWidth : 1
+  const style = frame.ownerDocument.defaultView?.getComputedStyle(frame)
+  const insetX = frame.clientLeft + parseFloat(style?.paddingLeft ?? '0')
+  const insetY = frame.clientTop + parseFloat(style?.paddingTop ?? '0')
+  return { x: box.left + (insetX + x) * scale, y: box.top + (insetY + y) * scale }
+}
+
 /**
  * The centre of an element in the top-level viewport, which is where CDP input
  * is addressed. The AUT is a frame inside Cypress's runner — scaled to fit it,
  * in run mode — and a framed harness adds frames of its own, so each level adds
  * its frame's offset and scales by the transform the runner put on it.
  */
-function centreOf(element: Element): { x: number; y: number } {
+function centreOf(element: Element): Point {
   element.scrollIntoView({ block: 'center', inline: 'center' })
   const box = element.getBoundingClientRect()
-  let x = box.left + box.width / 2
-  let y = box.top + box.height / 2
+  const centre = { x: box.left + box.width / 2, y: box.top + box.height / 2 }
   const view = element.ownerDocument.defaultView
   const top = window.top ?? window
   const frames = view === null || view === top ? [] : (framesDownTo(view, top.document) ?? [])
-  for (const frame of frames.reverse()) {
-    const frameBox = frame.getBoundingClientRect()
-    const scale = frame.offsetWidth > 0 ? frameBox.width / frame.offsetWidth : 1
-    const style = frame.ownerDocument.defaultView?.getComputedStyle(frame)
-    const insetX = frame.clientLeft + parseFloat(style?.paddingLeft ?? '0')
-    const insetY = frame.clientTop + parseFloat(style?.paddingTop ?? '0')
-    x = frameBox.left + (insetX + x) * scale
-    y = frameBox.top + (insetY + y) * scale
-  }
-  return { x, y }
+  return frames.reduceRight((point, frame) => outOf(frame, point), centre)
 }
 
 export async function realHover(element: Element): Promise<void> {

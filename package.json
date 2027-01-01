@@ -43,6 +43,7 @@
     "@harnessed-ts/eslint-plugin": "workspace:*",
     "@types/node": "^26.6.11",
     "eslint": "^10.13.0",
+    "eslint-plugin-ember": "^13.6.1",
     "prettier": "^3.10.3",
     "tsup": "^8.5.1",
     "typescript": "^6.0.3",

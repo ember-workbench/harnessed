@@ -9,8 +9,8 @@ Each app:
 
 - is named `test-app-<name>`, outside the `@harnessed-ts/` scope that changesets
   versions as one group, and is `private`;
-- brings its own tooling (TypeScript project, bundler); the root lint and
-  typecheck do not reach into `test-apps/`;
+- brings its own tooling (TypeScript project, bundler); the root typecheck does
+  not reach into `test-apps/`, and the root lint reads only the Ember apps;
 - depends on `@harnessed-ts/conformance` (built) and the driver under test;
 - registers every entry of `specs`, `pageSpecs` and, if its driver can navigate,
   `urlSpecs` with its runner — no opt-outs;

@@ -28,6 +28,7 @@ export default class FramedPanel extends Component {
    * also waits for, so a test sees the framed content once render resolves.
    */
   frame = modifier((element: HTMLIFrameElement) => {
+    // eslint-disable-next-line ember/no-runloop -- settled() waits for the runloop, and not for a timer
     next(() => (this.body = element.contentDocument?.body ?? null));
   });
 

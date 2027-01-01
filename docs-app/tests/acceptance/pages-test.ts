@@ -64,6 +64,7 @@ module('Acceptance | guide pages', function (hooks) {
       await guide.hasTitle.should.be.true()
       // Every code block's language has a grammar loaded in app/highlight.ts. Only Shiki's CSS
       // class marks a highlighted block, and no role or label shows a class.
+      // eslint-disable-next-line harnessed/no-raw-locator-in-test -- a harness has no query for a class
       const plain = [...document.querySelectorAll('.guide-prose pre:not(.shiki) code')]
       assert.deepEqual(
         plain.map(code => code.className),

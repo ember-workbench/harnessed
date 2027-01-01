@@ -445,7 +445,6 @@ module('Ember driver | interactions', function (hooks) {
     await render(
       <template>
         <button type="button" data-testid="before">Before</button>
-        {{! template-lint-disable no-noninteractive-tabindex }}
         <div tabindex="0" data-testid="dialog">
           <button type="button" data-testid="first">First</button>
           <button type="button">Second</button>

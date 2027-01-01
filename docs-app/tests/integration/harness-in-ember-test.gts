@@ -14,6 +14,8 @@ module('Integration | a harness drives an Ember component', function (hooks) {
     await render(
       <template>
         <div data-testid="greeter">
+          {{! The handler is JavaScript, where `this` is the input. }}
+          {{! eslint-disable-next-line ember/template-no-potential-path-strings }}
           <label>Name <input oninput="this.nextElementSibling.textContent = 'Hi ' + this.value" /><output data-testid="greeting"></output></label>
         </div>
       </template>,

@@ -19,7 +19,7 @@
     "@harnessed-ts/storybook": "workspace:^",
     "@mswjs/interceptors": "^0.45.10",
     "@playwright/test": "^1.66.1",
-    "@storybook/addon-vitest": "11.1.2",
+    "@storybook/addon-vitest": "10.6.2",
     "@storybook/react-vite": "10.6.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/user-event": "^14.6.7",
@@ -31,8 +31,8 @@
     "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "storybook": "11.1.2",
-    "vite": "^7.3.8",
+    "storybook": "10.6.2",
+    "vite": "^8.3.2",
     "vitest": "5.0.5"
   }
 }

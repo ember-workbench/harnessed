@@ -57,17 +57,23 @@ export function toError(error: unknown, context?: string): Error {
   return new Error(`harnessed: ${describeFailure(error, context)}.`, { cause: error })
 }
 
+/** What a TestCafe code means, with TestCafe's own explanation when it has one. */
+function meaningOf({ code, reason }: TestCafeError): string {
+  const known = code === undefined ? undefined : REASONS[code]
+  if (known === undefined) return ''
+  const detail = typeof reason === 'string' && reason.trim() !== '' ? `: ${reason.trim()}` : ''
+  return `: ${known}${detail}`
+}
+
 /**
  * TestCafe's own failure, which it renders from a code: say what the code
  * means, and keep the code so its report stays reachable.
  */
 function describeFailure(error: unknown, context?: string): string {
-  const { code, errStack, reason } = (error ?? {}) as TestCafeError
+  const failure = (error ?? {}) as TestCafeError
+  const { code, errStack } = failure
   const what = context === undefined ? 'TestCafe failed' : `TestCafe could not ${context}`
-  const known = code === undefined ? undefined : REASONS[code]
-  const detail = typeof reason === 'string' && reason.trim() !== '' ? `: ${reason.trim()}` : ''
-  const why = known === undefined ? '' : `: ${known}${detail}`
   const which = code === undefined ? '' : ` (TestCafe error ${code})`
   const page = typeof errStack === 'string' ? `: the page raised ${errStack.split('\n')[0]}` : ''
-  return `${what}${why}${which}${page}`
+  return `${what}${meaningOf(failure)}${which}${page}`
 }

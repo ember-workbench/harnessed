@@ -64,10 +64,13 @@ function parts(key: string): string[] {
   return plus ? [...split, '+'] : split
 }
 
+/** What `ControlOrMeta` is on the browser's platform. */
+function controlOrMeta(platform: string | undefined): string {
+  return platform !== undefined && /^(?:Mac|iP)/.test(platform) ? 'meta' : 'ctrl'
+}
+
 function toPart(part: string, platform: string | undefined): string | undefined {
-  if (part === 'ControlOrMeta') {
-    return platform !== undefined && /^(?:Mac|iP)/.test(platform) ? 'meta' : 'ctrl'
-  }
+  if (part === 'ControlOrMeta') return controlOrMeta(platform)
   const code = /^(?:Key([A-Z])|Digit(\d))$/.exec(part)
   if (code !== null) return (code[1] ?? code[2]!).toLowerCase()
   // An own name only: `constructor` is on every object and is no key.

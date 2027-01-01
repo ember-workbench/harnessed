@@ -169,8 +169,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.4)
       axe-core:
-        specifier: ^4.14.0
-        version: 4.14.0
+        specifier: ^4.14.1
+        version: 4.14.1
       babel-plugin-ember-template-compilation:
         specifier: ^4.0.1
         version: 4.0.1
@@ -179,7 +179,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.7(supports-color@11.0.0))
       ember-a11y-testing:
         specifier: ^8.0.1
-        version: 8.0.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(axe-core@4.14.0)(qunit@2.26.0)(supports-color@11.0.0)
+        version: 8.0.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(axe-core@4.14.1)(qunit@2.26.0)(supports-color@11.0.0)
       ember-cli:
         specifier: ~7.3.0
         version: 7.3.0(@babel/core@7.29.7(supports-color@11.0.0))(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(ejs@3.1.10)(handlebars@4.7.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(underscore@1.13.8)
@@ -7679,8 +7679,8 @@ packages:
   aws4@1.13.2:
     resolution: {integrity: sha512-lHe62zvbTB5eEABUVi/AwVh0ZKY9rMMDhmm+eeyuuUQbQ3+J+fONVQOZyj+DdrvD4BY33uYniyRJ4UJIaSKAfw==}
 
-  axe-core@4.14.0:
-    resolution: {integrity: sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ==}
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
     engines: {node: '>=4'}
 
   axios@1.23.0:
@@ -21610,7 +21610,7 @@ snapshots:
 
   aws4@1.13.2: {}
 
-  axe-core@4.14.0: {}
+  axe-core@4.14.1: {}
 
   axios@1.23.0(debug@4.4.3(supports-color@11.0.0))(supports-color@11.0.0):
     dependencies:
@@ -23527,12 +23527,12 @@ snapshots:
 
   email-validator@2.0.4: {}
 
-  ember-a11y-testing@8.0.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(axe-core@4.14.0)(qunit@2.26.0)(supports-color@11.0.0):
+  ember-a11y-testing@8.0.1(@babel/core@7.29.7(supports-color@11.0.0))(@ember/test-helpers@5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@ember/test-waiters@4.1.2(supports-color@11.0.0))(axe-core@4.14.1)(qunit@2.26.0)(supports-color@11.0.0):
     dependencies:
       '@ember/test-helpers': 5.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)
       '@ember/test-waiters': 4.1.2(supports-color@11.0.0)
       '@embroider/addon-shim': 1.10.3(supports-color@11.0.0)
-      axe-core: 4.14.0
+      axe-core: 4.14.1
       decorator-transforms: 2.4.0(@babel/core@7.29.7(supports-color@11.0.0))
     optionalDependencies:
       qunit: 2.26.0
@@ -27617,7 +27617,7 @@ snapshots:
 
   nightwatch-axe-verbose@2.5.1:
     dependencies:
-      axe-core: 4.14.0
+      axe-core: 4.14.1
 
   nightwatch@3.16.0(@cucumber/cucumber@13.2.1)(geckodriver@7.0.0(supports-color@11.0.0))(supports-color@11.0.0):
     dependencies:

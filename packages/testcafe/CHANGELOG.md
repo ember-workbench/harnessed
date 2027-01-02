@@ -1,5 +1,22 @@
 # @harnessed-ts/testcafe
 
+## 0.15.0
+
+### Patch Changes
+
+- c1d612d: The long functions of the Cypress and TestCafe drivers are now named steps. Their behavior does not
+  change.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- 94c41bb: `check()` and `uncheck()` stay within one timeout. A mocked reply that sets several cookies sends each
+  of them when TestCafe runs with its proxy, and fails with a clear message under native automation,
+  where the request had no answer. `press('constructor')` is refused as an unknown key.
+- Updated dependencies [2f78fb5]
+- Updated dependencies [b5f6498]
+- Updated dependencies [584111e]
+  - @harnessed-ts/core@0.15.0
+  - @harnessed-ts/mock@0.15.0
+  - @harnessed-ts/resolve@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

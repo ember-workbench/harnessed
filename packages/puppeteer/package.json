@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/puppeteer",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Puppeteer driver for @harnessed-ts/core: the shared resolver injected into the page, ElementHandle actions, and frames entered with contentFrame().",
   "keywords": [
     "testing",

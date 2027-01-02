@@ -1,5 +1,32 @@
 # @harnessed-ts/conformance
 
+## 0.15.0
+
+### Patch Changes
+
+- 1dddb23: The spec "attribute() returns null for an attribute that is not set" now reads an attribute that is
+  not set. Before, a driver that gave an empty string passed it. The catalog's own `deepEqual` tells an
+  array with holes from an empty one.
+- 6938d9c: Two specs are more strict. `assertPathname` must reject when the pathname is a different one.
+  `should.readAs` must reject when the text does not match the pattern. Before, a driver that always
+  passed these two checks also passed the specs.
+- e408056: A `should` chain with no assertion at its end no longer passes. `await form.error.should.not` rejects
+  and names the chain. Before, it checked nothing and the test passed. `await-should` reports such a
+  chain too. It does not report Chai's property style, such as `await banner.should.be.absent`.
+- 2f78fb5: A pattern with the `g` flag gives the same answer each time. Before, with `retryAssertions`,
+  `should.not.readAs(/Bad/g)` passed on a target with that text, and a pattern that `readAs`,
+  `toReadAs` or `assertPathname` used twice could fail the second time. The catalog has a spec for each.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [e408056]
+- Updated dependencies [2f78fb5]
+- Updated dependencies [b5f6498]
+- Updated dependencies [584111e]
+- Updated dependencies [393b236]
+  - @harnessed-ts/should@0.15.0
+  - @harnessed-ts/core@0.15.0
+  - @harnessed-ts/page@0.15.0
+  - @harnessed-ts/mock@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @harnessed-ts/skills
 
+## 0.15.0
+
+### Patch Changes
+
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+
 ## 0.14.0
 
 No changes in this release.

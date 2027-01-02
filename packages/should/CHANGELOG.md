@@ -1,5 +1,20 @@
 # @harnessed-ts/should
 
+## 0.15.0
+
+### Patch Changes
+
+- e408056: A `should` chain with no assertion at its end no longer passes. `await form.error.should.not` rejects
+  and names the chain. Before, it checked nothing and the test passed. `await-should` reports such a
+  chain too. It does not report Chai's property style, such as `await banner.should.be.absent`.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- 393b236: `eql` and `deep.equal` no longer pass for two errors, URLs or `URLSearchParams` with different text,
+  or for two sets with a different number of equal members. `include` no longer passes for a property
+  that the object does not have. A failure message can print a date that is not valid.
+- Updated dependencies [2f78fb5]
+- Updated dependencies [584111e]
+  - @harnessed-ts/core@0.15.0
+
 ## 0.14.0
 
 ### Minor Changes

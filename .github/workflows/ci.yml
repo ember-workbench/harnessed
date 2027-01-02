@@ -15,10 +15,7 @@ permissions:
 
 jobs:
   health:
-    if: &run-tests >-
-      github.event.pull_request.draft != true ||
-      github.head_ref != 'changeset-release/main' ||
-      github.event.pull_request.head.repo.full_name != github.repository
+    if: &run-tests github.event.pull_request.draft != true
     name: health
     runs-on: ubuntu-latest
     steps:
@@ -190,11 +187,7 @@ jobs:
   # Require this single check on main. Report failures even when a dependency fails.
   ci:
     needs: [health, static, typecheck, rules, examples, conformance-dom, conformance-playwright]
-    if: >-
-      always() &&
-      (github.event.pull_request.draft != true ||
-       github.head_ref != 'changeset-release/main' ||
-       github.event.pull_request.head.repo.full_name != github.repository)
+    if: always() && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     steps:
       - name: Verify all jobs passed

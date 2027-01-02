@@ -6,14 +6,32 @@ on:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  health:
+    if: &run-tests >-
+      github.head_ref != 'changeset-release/main' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    name: health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pipx install lizard==1.26.2
+      - run: npx -y @skillsaw/cli@0.26.0 quality gate
+
   static:
+    if: *run-tests
     name: lint, format, build
     runs-on: ubuntu-latest
     steps:
@@ -33,6 +51,7 @@ jobs:
       # include only src), so this is the only gate that typechecks them.
       - run: pnpm typecheck:tools
 
+  # Keep each required matrix check name. Skip its steps on version PRs.
   typecheck:
     name: typecheck (ts ${{ matrix.typescript }})
     runs-on: ubuntu-latest
@@ -44,21 +63,28 @@ jobs:
         # promise means anything.
         typescript: ['5.2', '6', 'latest']
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: *run-tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - if: *run-tests
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: *run-tests
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm add -Dw typescript@${{ matrix.typescript }}
+      - if: *run-tests
+        run: pnpm install --frozen-lockfile
+      - if: *run-tests
+        run: pnpm add -Dw typescript@${{ matrix.typescript }}
       # Only the published packages: the peer range is a promise about them, and
       # the conformance package pulls in build-tooling types that need newer TS.
-      - run: pnpm typecheck:packages
+      - if: *run-tests
+        run: pnpm typecheck:packages
 
   rules:
+    if: *run-tests
     # Branch protection on main requires a check by this exact name; the job
     # also runs the package unit tests, but renaming it would leave that
     # required check unreported and every PR into main blocked.
@@ -80,10 +106,11 @@ jobs:
       - run: pnpm test:rules
       # Package unit tests: the Babel plugin through both Ember decorator
       # pipelines, the injectable resolver from its built file, the chai, should
-      # and qunit assertion adapters, and the release script's publish plan.
+      # and qunit assertion adapters, and repository scripts.
       - run: pnpm test:units
 
   examples:
+    if: *run-tests
     # The homepage embeds these in StackBlitz, which installs @harnessed-ts/* from
     # npm. Running them the same way keeps the embeds from rotting.
     name: examples (${{ matrix.example }})
@@ -115,18 +142,25 @@ jobs:
         node: [22, 24]
         testing-library: ['10', 'latest']
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: *run-tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - if: *run-tests
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: *run-tests
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter conformance add -D @testing-library/dom@${{ matrix.testing-library }}
-      - run: pnpm build
-      - run: pnpm test:dom
+      - if: *run-tests
+        run: pnpm install --frozen-lockfile
+      - if: *run-tests
+        run: pnpm --filter conformance add -D @testing-library/dom@${{ matrix.testing-library }}
+      - if: *run-tests
+        run: pnpm build
+      - if: *run-tests
+        run: pnpm test:dom
 
   conformance-playwright:
     name: conformance/playwright (node ${{ matrix.node }}, pw ${{ matrix.playwright }})
@@ -137,25 +171,33 @@ jobs:
         node: [22, 24]
         playwright: ['1.62', 'latest']
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: *run-tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - if: *run-tests
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: *run-tests
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - if: *run-tests
+        run: pnpm install --frozen-lockfile
       # Every package that compiles against Playwright, not just conformance:
       # each one's own devDependency is what its .d.ts resolves `Page` and
       # `TestType` against (gherkin's for `withWorld`). Upgrading only some
       # leaves two playwright-core copies in the store and every Page/TestType
       # becomes a distinct type, so the conformance build fails before a test
       # runs.
-      - run: pnpm --filter conformance --filter @harnessed-ts/playwright --filter @harnessed-ts/gherkin add -D @playwright/test@${{ matrix.playwright }}
-      - run: pnpm build
-      - run: pnpm --filter conformance exec playwright install --with-deps chromium
-      - run: pnpm test:playwright
+      - if: *run-tests
+        run: pnpm --filter conformance --filter @harnessed-ts/playwright --filter @harnessed-ts/gherkin add -D @playwright/test@${{ matrix.playwright }}
+      - if: *run-tests
+        run: pnpm build
+      - if: *run-tests
+        run: pnpm --filter conformance exec playwright install --with-deps chromium
+      - if: *run-tests
+        run: pnpm test:playwright
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

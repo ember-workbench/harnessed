@@ -13,6 +13,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
+      '_site/**',
       '**/*.d.ts',
       '**/.features-gen/**',
       // Agent worktrees: whole separate checkouts that CI never sees.
@@ -29,8 +30,6 @@ export default tseslint.config(
       'docs-app/app/components/workbench-{footer,header}.gts',
       // The Ember Workbench footer kit: a copy, checked by scripts/workbench-footer.test.mjs.
       'scripts/workbench-footer/**',
-      // The Ember Workbench release kit: a copy, checked by scripts/release-kit.test.mjs.
-      'scripts/release-kit/**',
       // skillsaw pages: the skillsaw CLI writes them and docs/prd/_assets/.
       'docs/prd/**',
       // The copy CLI's registry: build output, copies of package sources linted where they live.

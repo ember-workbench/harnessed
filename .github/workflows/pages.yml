@@ -29,14 +29,14 @@ permissions:
 
 jobs:
   pages:
-    # The release workflow also runs after CI to prepare the version PR.
+    # Refresh Pages only after a successful tag run.
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push' &&
         startsWith(github.event.workflow_run.head_branch, 'v')))
-    uses: ember-workbench/release-kit/.github/workflows/pages.yml@186ef401b54da3838ea7a468f2df776302906e6a
+    uses: ember-workbench/release-kit/.github/workflows/pages.yml@422bfc178d2ced54c4f8619d0ec3219e31296b08
     with:
       build: pnpm build:pages
       directory: _site

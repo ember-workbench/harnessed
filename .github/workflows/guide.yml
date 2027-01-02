@@ -3,6 +3,7 @@ name: guide
 # The guide (docs-app): every page renders, and the app typechecks.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -15,9 +16,7 @@ permissions:
 
 jobs:
   test:
-    if: >-
-      github.head_ref != 'changeset-release/main' ||
-      github.event.pull_request.head.repo.full_name != github.repository
+    if: github.event.pull_request.draft != true
     name: guide typecheck and tests
     runs-on: ubuntu-latest
     steps:

@@ -1,5 +1,18 @@
 # @harnessed-ts/claude
 
+## 0.15.0
+
+### Patch Changes
+
+- 5bef5a7: The command refuses an option that it does not know, and writes nothing. It took `--dryrun` as a
+  word to ignore, and installed. It also reads a `packages:` list on one line in
+  `pnpm-workspace.yaml`, and takes an `undefined` layout override of `install()` as not given. The
+  generated `harnessed.config.ts` says which tools read it.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [fffade2]
+- Updated dependencies [584111e]
+  - @harnessed-ts/config@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

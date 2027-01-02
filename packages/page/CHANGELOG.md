@@ -1,5 +1,17 @@
 # @harnessed-ts/page
 
+## 0.15.0
+
+### Patch Changes
+
+- 2f78fb5: A pattern with the `g` flag gives the same answer each time. Before, with `retryAssertions`,
+  `should.not.readAs(/Bad/g)` passed on a target with that text, and a pattern that `readAs`,
+  `toReadAs` or `assertPathname` used twice could fail the second time. The catalog has a spec for each.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [2f78fb5]
+- Updated dependencies [584111e]
+  - @harnessed-ts/core@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

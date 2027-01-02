@@ -1,5 +1,22 @@
 # @harnessed-ts/eslint-plugin
 
+## 0.15.0
+
+### Patch Changes
+
+- 55f877c: `await-mock-install` no longer stops ESLint with an error on a variable that has no initial value,
+  such as `let app` before `app.use(…)`. `require-host` knows `@core.Harness(…)`. A harness or test
+  directory can start with `./` or end with `/`, and a `testFiles` glob can have a wildcard in
+  braces. `meta.version` is the version of the package, so the ESLint cache starts again after an
+  upgrade.
+- e408056: A `should` chain with no assertion at its end no longer passes. `await form.error.should.not` rejects
+  and names the chain. Before, it checked nothing and the test passed. `await-should` reports such a
+  chain too. It does not report Chai's property style, such as `await banner.should.be.absent`.
+- 584111e: Publish through the Ember Workbench release kit (OIDC trusted publishing).
+- Updated dependencies [fffade2]
+- Updated dependencies [584111e]
+  - @harnessed-ts/config@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

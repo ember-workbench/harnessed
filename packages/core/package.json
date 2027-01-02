@@ -1,6 +1,6 @@
 {
   "name": "@harnessed-ts/core",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Component harnesses that run under any test driver — the driver-free core.",
   "keywords": [
     "testing",

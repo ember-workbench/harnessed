@@ -36,7 +36,7 @@ jobs:
        (github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push' &&
         startsWith(github.event.workflow_run.head_branch, 'v')))
-    uses: ember-workbench/release-kit/.github/workflows/pages.yml@422bfc178d2ced54c4f8619d0ec3219e31296b08
+    uses: ember-workbench/release-kit/.github/workflows/pages.yml@7891561277fdf22fed0f00abc9a292d80f93ffff
     with:
       build: pnpm build:pages
       directory: _site

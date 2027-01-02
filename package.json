@@ -31,7 +31,7 @@
     "guide:start": "pnpm --filter docs-app start",
     "test:dom": "pnpm --filter conformance test:dom",
     "test:playwright": "pnpm --filter conformance test:playwright",
-    "release": "pnpm build && node scripts/release-kit/publish.mjs",
+    "build:pages": "bash scripts/build-pages.sh",
     "test:rules": "pnpm --filter @harnessed-ts/eslint-plugin test",
     "clean": "pnpm -r --filter './packages/*' run clean && rm -rf tsconfig.tsbuildinfo",
     "test:scripts": "node --test scripts/*.test.mjs",

@@ -30,6 +30,9 @@ permissions:
 
 jobs:
   conformance:
+    if: >-
+      github.head_ref != 'changeset-release/main' ||
+      github.event.pull_request.head.repo.full_name != github.repository
     name: conformance/${{ inputs.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30

@@ -6,14 +6,32 @@ on:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  health:
+    if: &run-tests >-
+      github.head_ref != 'changeset-release/main' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    name: health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pipx install lizard==1.26.2
+      - run: npx -y @skillsaw/cli@0.26.0 quality gate
+
   static:
+    if: *run-tests
     name: lint, format, build
     runs-on: ubuntu-latest
     steps:
@@ -34,6 +52,7 @@ jobs:
       - run: pnpm typecheck:tools
 
   typecheck:
+    if: *run-tests
     name: typecheck (ts ${{ matrix.typescript }})
     runs-on: ubuntu-latest
     strategy:
@@ -59,9 +78,7 @@ jobs:
       - run: pnpm typecheck:packages
 
   rules:
-    # Branch protection on main requires a check by this exact name; the job
-    # also runs the package unit tests, but renaming it would leave that
-    # required check unreported and every PR into main blocked.
+    if: *run-tests
     name: eslint rule tests
     runs-on: ubuntu-latest
     steps:
@@ -80,10 +97,11 @@ jobs:
       - run: pnpm test:rules
       # Package unit tests: the Babel plugin through both Ember decorator
       # pipelines, the injectable resolver from its built file, the chai, should
-      # and qunit assertion adapters, and the release script's publish plan.
+      # and qunit assertion adapters, and repository scripts.
       - run: pnpm test:units
 
   examples:
+    if: *run-tests
     # The homepage embeds these in StackBlitz, which installs @harnessed-ts/* from
     # npm. Running them the same way keeps the embeds from rotting.
     name: examples (${{ matrix.example }})
@@ -107,6 +125,7 @@ jobs:
       - run: npm run test:run
 
   conformance-dom:
+    if: *run-tests
     name: conformance/dom (node ${{ matrix.node }}, tl-dom ${{ matrix.testing-library }})
     runs-on: ubuntu-latest
     strategy:
@@ -129,6 +148,7 @@ jobs:
       - run: pnpm test:dom
 
   conformance-playwright:
+    if: *run-tests
     name: conformance/playwright (node ${{ matrix.node }}, pw ${{ matrix.playwright }})
     runs-on: ubuntu-latest
     strategy:
@@ -164,3 +184,18 @@ jobs:
             packages/conformance/test-results/
             packages/conformance/playwright-report/
           retention-days: 7
+
+  # Require this single check on main. Report failures even when a dependency fails.
+  ci:
+    needs: [health, static, typecheck, rules, examples, conformance-dom, conformance-playwright]
+    if: >-
+      always() &&
+      (github.head_ref != 'changeset-release/main' ||
+       github.event.pull_request.head.repo.full_name != github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify all jobs passed
+        run: |
+          for result in ${{ join(needs.*.result, ' ') }}; do
+            test "$result" = success || exit 1
+          done

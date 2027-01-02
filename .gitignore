@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/_site/
 # Ember's compat prebuild and the guide's harness/React declaration output.
 docs-app/tmp/
 *.tsbuildinfo

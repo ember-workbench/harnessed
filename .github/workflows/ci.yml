@@ -2,6 +2,7 @@ name: ci
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -15,6 +16,7 @@ permissions:
 jobs:
   health:
     if: &run-tests >-
+      github.event.pull_request.draft != true ||
       github.head_ref != 'changeset-release/main' ||
       github.event.pull_request.head.repo.full_name != github.repository
     name: health
@@ -190,7 +192,8 @@ jobs:
     needs: [health, static, typecheck, rules, examples, conformance-dom, conformance-playwright]
     if: >-
       always() &&
-      (github.head_ref != 'changeset-release/main' ||
+      (github.event.pull_request.draft != true ||
+       github.head_ref != 'changeset-release/main' ||
        github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
     steps:

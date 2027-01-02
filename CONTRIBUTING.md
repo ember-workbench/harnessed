@@ -167,8 +167,10 @@ npx @skillsaw/cli@0.6 publish tree --assets files --out /tmp/harnessed-site/docs
 ## Releasing
 
 The [release kit](https://github.com/ember-workbench/release-kit) manages the version PR and the tag.
-After CI passes on the latest commit on `main`, the release App updates the version PR.
-Only PRs from the local `changeset-release/main` branch skip product tests.
+Each push to `main` starts release preparation alongside CI.
+When changesets remain, the release App opens a draft version PR or updates the existing PR.
+Only draft PRs from the local `changeset-release/main` branch skip product tests.
+Select **Ready for review** to run the tests. Later updates keep the PR ready and run the tests again.
 The guide and driver workflows run independently of the release gate.
 
 When you merge the version PR, CI tests the merge commit.

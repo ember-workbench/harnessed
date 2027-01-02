@@ -39,3 +39,50 @@ See [Should assertions](../writing-harnesses/should-assertions.md).
 
 **Mocking:** call `mock(pw(page))` from `@harnessed-ts/playwright/mock` before `goto()`. See
 [Mocking APIs](../mocking/mocking-apis.md).
+
+## Use an external Chromium browser
+
+Pass `pw(hostedPage)` to your existing harness when a test needs a page in a dedicated
+Chromium browser. Set `TEST_BROWSER_CDP` to the browser-level CDP endpoint. Keep credentialed
+endpoints out of source control and logs.
+
+For a local trial, start Chrome with `--remote-debugging-port=9222` and set
+`--user-data-dir` to a separate test directory. Use `http://127.0.0.1:9222` as the endpoint.
+
+Save this fixture as `hosted-test.ts`:
+
+```ts
+import { chromium, test as base, type Browser, type Page } from '@playwright/test'
+
+export const test = base.extend<{ hostedPage: Page }>({
+  hostedPage: async ({}, use) => {
+    const endpoint = process.env.TEST_BROWSER_CDP
+    if (!endpoint) throw new Error('Set TEST_BROWSER_CDP to a test browser endpoint')
+
+    let browser: Browser
+    try {
+      browser = await chromium.connectOverCDP(endpoint, { timeout: 10000 })
+    } catch {
+      throw new Error('Could not attach to the test browser')
+    }
+
+    try {
+      const context = await browser.newContext({ serviceWorkers: 'block' })
+      try {
+        await use(await context.newPage())
+      } finally {
+        await context.close()
+      }
+    } finally {
+      await browser.close()
+    }
+  },
+})
+```
+
+Import `test` from `./hosted-test` in your spec and pass `pw(hostedPage)` to the harness.
+The fixture closes its test context and disconnects after each test.
+
+The Chromium browser must be able to reach the app URL. A remote browser's loopback address
+refers to the remote machine. For a backend-free test, fulfill the document with
+`hostedPage.route()`. Install API mocks on `pw(hostedPage)` before navigating.
